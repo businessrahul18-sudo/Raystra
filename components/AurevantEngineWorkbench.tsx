@@ -57,6 +57,7 @@ import type {
   EngineEntityKind,
   EngineProject
 } from "../lib/aurevant-engine/types";
+import GamePublishModal from "./GamePublishModal";
 import "../app/games-studio/engine/engine.css";
 
 const AUTOSAVE_KEY = "aurevant-engine-autosave-v4";
@@ -115,6 +116,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
   const [playing, setPlaying] = useState(false);
   const [playSession, setPlaySession] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [messages, setMessages] = useState<EngineChatMessage[]>([]);
@@ -833,6 +835,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
           <nav className="av-nav-pills">
             <Link href="/">Company</Link>
             <Link href="/marketplace">Marketplace</Link>
+            <Link href="/play">Game Center</Link>
           </nav>
           <div className="av-project-pill">
             <input
@@ -868,6 +871,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
           <button className="av-btn" onClick={() => downloadProject(project)} title="Save .aurevant.json">
             <Download size={13} /> Save
           </button>
+          <button className="av-btn primary" onClick={() => setPublishOpen(true)} title="Publish to AUREVANT Game Center (2–5% revenue share)"><Rocket size={13} /> Publish</button>
           <button className="av-btn" onClick={() => importRef.current?.click()} title="Import .aurevant.json">
             <Upload size={13} /> Import
           </button>
@@ -1588,50 +1592,23 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                       )}
                     </>
                   )}
-
                   {/* BUILD & EXPORT TAB */}
                   {drawerTab === "build" && (
                     <>
-                      <div className="av-section-head"><span>Export & Readiness</span></div>
-                      <div className="av-card">
-                        <strong>Standalone Web Build ({project.dimension})</strong>
-                        <div className="av-card">
-                        <div className="av-section-head"><span>Free CC0 3D Models (Poly Haven)</span></div>
-                        <div style={{ display: "flex", gap: 6 }}>
-                          <input
-                            className="av-input"
-                            value={polyQuery}
-                            onChange={(e) => setPolyQuery(e.target.value)}
-                            onKeyDown={(e) => { if (e.key === "Enter") void searchPolyHaven(); }}
-                            placeholder="Search lantern, barrel, chair, crate…"
-                          />
-                          <button className="av-btn primary" onClick={() => void searchPolyHaven()} disabled={polyLoading}>
-                            {polyLoading ? "…" : "Search"}
-                          </button>
-                        </div>
-                        {polyResults.length > 0 && (
-                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, maxHeight: 240, overflowY: "auto" }}>
-                            {polyResults.slice(0, 8).map((item) => (
-                              <div key={item.slug} style={{ border: "1px solid var(--border-subtle)", borderRadius: 8, padding: 6, background: "var(--bg-root)", display: "flex", flexDirection: "column", gap: 5 }}>
-                                <img src={item.thumb} alt={item.name} style={{ width: "100%", height: 68, objectFit: "cover", borderRadius: 6 }} />
-                                <strong style={{ fontSize: 11, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</strong>
-                                <div style={{ display: "flex", gap: 4 }}>
-                                  <button className="av-btn primary" style={{ height: 24, fontSize: 10.5, flex: 1, padding: "0 6px" }} disabled={polyApplying === item.slug} onClick={() => void applyPolyHavenModel(item, true)}>
-                                    {polyApplying === item.slug ? "…" : "+ Spawn"}
-                                  </button>
-                                  {chosen && (
-                                    <button className="av-btn" style={{ height: 24, fontSize: 10.5, padding: "0 6px" }} disabled={polyApplying === item.slug} onClick={() => void applyPolyHavenModel(item, false)} title={`Replace ${chosen.name} mesh`}>
-                                      Apply
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
+                      <div className="av-section-head"><span>Commercial Launch &amp; Export</span></div>
+                      <div className="av-card" style={{ borderColor: "rgba(213,181,116,0.4)" }}>
+                        <strong style={{ color: "#f0d99a" }}>Publish to AUREVANT Game Center</strong>
+                        <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
+                          Creation is 100% free. Launch commercially with a shareable link at 5% Indie or 2% Studio Pro revenue share.
+                        </p>
+                        <button className="av-btn primary" onClick={() => setPublishOpen(true)}>
+                          <Rocket size={13} /> Launch &amp; Publish Game
+                        </button>
                       </div>
 
-                      <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
+                      <div className="av-card">
+                        <strong>Standalone Web Build ({project.dimension})</strong>
+                        <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
                           Exports a single playable HTML5 file for {project.dimension} browser testing.
                         </p>
                         <button
@@ -1647,43 +1624,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
 
                       <div className="av-card">
                         <strong>Project Backup (.aurevant.json)</strong>
-                        <div className="av-card">
-                        <div className="av-section-head"><span>Free CC0 3D Models (Poly Haven)</span></div>
-                        <div style={{ display: "flex", gap: 6 }}>
-                          <input
-                            className="av-input"
-                            value={polyQuery}
-                            onChange={(e) => setPolyQuery(e.target.value)}
-                            onKeyDown={(e) => { if (e.key === "Enter") void searchPolyHaven(); }}
-                            placeholder="Search lantern, barrel, chair, crate…"
-                          />
-                          <button className="av-btn primary" onClick={() => void searchPolyHaven()} disabled={polyLoading}>
-                            {polyLoading ? "…" : "Search"}
-                          </button>
-                        </div>
-                        {polyResults.length > 0 && (
-                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, maxHeight: 240, overflowY: "auto" }}>
-                            {polyResults.slice(0, 8).map((item) => (
-                              <div key={item.slug} style={{ border: "1px solid var(--border-subtle)", borderRadius: 8, padding: 6, background: "var(--bg-root)", display: "flex", flexDirection: "column", gap: 5 }}>
-                                <img src={item.thumb} alt={item.name} style={{ width: "100%", height: 68, objectFit: "cover", borderRadius: 6 }} />
-                                <strong style={{ fontSize: 11, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</strong>
-                                <div style={{ display: "flex", gap: 4 }}>
-                                  <button className="av-btn primary" style={{ height: 24, fontSize: 10.5, flex: 1, padding: "0 6px" }} disabled={polyApplying === item.slug} onClick={() => void applyPolyHavenModel(item, true)}>
-                                    {polyApplying === item.slug ? "…" : "+ Spawn"}
-                                  </button>
-                                  {chosen && (
-                                    <button className="av-btn" style={{ height: 24, fontSize: 10.5, padding: "0 6px" }} disabled={polyApplying === item.slug} onClick={() => void applyPolyHavenModel(item, false)} title={`Replace ${chosen.name} mesh`}>
-                                      Apply
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
+                        <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
                           Full Format v4 schema with levels, lighting, AI parameters, and scripts.
                         </p>
                         <button className="av-btn" onClick={() => downloadProject(project)}>
@@ -1703,12 +1644,12 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                       </div>
 
                       <div className="av-card" style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-                        <strong style={{ color: "var(--text-primary)" }}>Honest Platform Status</strong>
-                        <span>• Browser 3D PBR & 2D Play Runtime: <b style={{ color: "var(--emerald)" }}>Live</b></span>
-                        <span>• Enemy Vision/Hearing AI & Audio: <b style={{ color: "var(--emerald)" }}>Live</b></span>
+                        <strong style={{ color: "var(--text-primary)" }}>Platform Status</strong>
+                        <span>• Browser 3D PBR &amp; 2D Play Runtime: <b style={{ color: "var(--emerald)" }}>Live</b></span>
+                        <span>• Enemy Vision/Hearing AI &amp; Audio: <b style={{ color: "var(--emerald)" }}>Live</b></span>
+                        <span>• Commercial Game Center Publishing (2–5% Share): <b style={{ color: "var(--emerald)" }}>Live</b></span>
                         <span>• Standalone 2D/3D Web HTML Export: <b style={{ color: "var(--emerald)" }}>Live</b></span>
-                        <span>• Windows/Android/iOS Native Builds: <b style={{ color: "var(--amber)" }}>Planned (Godot/Cloud Runner)</b></span>
-                        <span>• Dedicated Multiplayer Server: <b style={{ color: "var(--amber)" }}>Planned</b></span>
+                        <span>• Windows/Android/iOS Native Builds: <b style={{ color: "var(--amber)" }}>Planned</b></span>
                       </div>
                     </>
                   )}
@@ -1718,6 +1659,8 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
           </>
         )}
       </div>
+
+      {publishOpen && <GamePublishModal project={project} onClose={() => setPublishOpen(false)} />}
 
       {/* Slim Bottom Status Bar */}
       <footer className="av-status-bar">

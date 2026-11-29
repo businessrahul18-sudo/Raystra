@@ -8,7 +8,7 @@ function escapeHtml(text: string): string {
 /**
  * Generates a standalone single-file HTML5 playable bundle for 2D or 3D AUREVANT projects.
  */
-export function exportStandaloneWebBuild(project: EngineProject): void {
+export function buildStandaloneWebHtml(project: EngineProject): string {
   const safeTitle = escapeHtml(project.title);
   const serialized = JSON.stringify(project).replace(/</g, "\\u003c");
 
@@ -94,6 +94,11 @@ requestAnimationFrame(loop);
 </head><body><main><h2>${safeTitle}</h2><canvas id="game" width="${project.settings.width}" height="${project.settings.height}"></canvas><p>Move: A/D or Arrows · Jump: Space/W</p></main>
 <script>const P=${serialized};const c=document.getElementById('game'),x=c.getContext('2d'),keys=new Set();let pl=P.entities.find(e=>e.kind==='player'||e.kind==='vehicle');let px=pl?pl.x:90,py=pl?pl.y:285,vy=0,ground=false,last=0;addEventListener('keydown',e=>keys.add(e.key.toLowerCase()));addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));function frame(t){const dt=Math.min((t-last)/1000||0,.033);last=t;x.fillStyle=P.settings.background;x.fillRect(0,0,c.width,c.height);if(pl){let vx=(keys.has('d')||keys.has('arrowright')?220:0)-(keys.has('a')||keys.has('arrowleft')?220:0);if((keys.has(' ')||keys.has('w'))&&ground){vy=-410;ground=false}vy+=P.settings.gravity*dt;px+=vx*dt;py+=vy*dt;ground=false;for(const e of P.entities.filter(e=>e.visible&&(e.kind==='platform'||e.kind==='terrain'))){if(vy>=0&&px+pl.width>e.x&&px<e.x+e.width&&py+pl.height>=e.y&&py+pl.height-vy*dt<=e.y+12){py=e.y-pl.height;vy=0;ground=true}}px=Math.max(0,Math.min(c.width-pl.width,px));if(py>c.height+100){px=pl.x;py=pl.y;vy=0}}for(const e of P.entities){if(!e.visible||e.kind==='camera'||e.kind==='sound'||e.kind==='ui')continue;const a=pl&&e.id===pl.id?px:e.x,b=pl&&e.id===pl.id?py:e.y;x.fillStyle=e.color;x.fillRect(a,b,e.width,e.height);x.fillStyle='#eee';x.font='11px system-ui';x.fillText(e.name,a,b-6)}requestAnimationFrame(frame)}requestAnimationFrame(frame);</script></body></html>`;
 
+  return html;
+}
+
+export function exportStandaloneWebBuild(project: EngineProject): void {
+  const html = buildStandaloneWebHtml(project);
   const blob = new Blob([html], { type: "text/html" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
