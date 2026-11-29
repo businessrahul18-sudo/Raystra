@@ -1,0 +1,102 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { routeForAction, runAurevantCommand } from "@/lib/aurevant-ai/intent-router";
+
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const message = typeof body?.message === "string" ? body.message.trim() : "";
+    const history = Array.isArray(body?.history)
+      ? body.history.filter((item: any) =>
+          item &&
+          (item.role === "assistant" || item.role === "user") &&
+          typeof item.content === "string"
+        ).slice(-8).map((item: any) => ({ role: item.role, content: item.content.slice(0, 1200) }))
+      : [];
+
+    if (!message) {
+      return NextResponse.json({ error: "Please enter a message." }, { status: 400 });
+    }
+    if (message.length > 18000) {
+      return NextResponse.json({ error: "Please keep your message under 18,000 characters." }, { status: 413 });
+    }
+
+    const attachments = Array.isArray(body?.attachments)
+      ? body.attachments.slice(0, 5).filter((item: any) =>
+          item && typeof item.name === "string" &&
+          typeof item.mimeType === "string" && item.mimeType.startsWith("image/") &&
+          typeof item.dataUrl === "string" && item.dataUrl.startsWith(`data:${item.mimeType};base64,`) &&
+          item.dataUrl.length <= 7_000_000
+        ).map((item: any) => ({ name: item.name.slice(0, 160), mimeType: item.mimeType, dataUrl: item.dataUrl }))
+      : [];
+
+    let approvedListings: any[] = [];
+    const url = process.env.SUPABASE_URL;
+    const secretKey = process.env.SUPABASE_SECRET_KEY;
+
+    if (url && secretKey) {
+      const adminClient = createClient(url, secretKey, {
+        auth: { persistSession: false, autoRefreshToken: false }
+      });
+      const { data, error } = await adminClient
+        .from("listings")
+        .select("id, title, category, description, price, currency, condition, city, country, image_urls, listing_type, created_at, seller_id")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (error) {
+        console.error("AUREVANT AI listing lookup failed:", error.message);
+      } else {
+        const rows = data ?? [];
+        const sellerIds = [...new Set(rows.map((row) => row.seller_id).filter(Boolean))];
+        let verifiedIds = new Set<string>();
+        if (sellerIds.length) {
+          const { data: profiles, error: profileError } = await adminClient
+            .from("profiles")
+            .select("id, verification_status")
+            .in("id", sellerIds);
+          if (!profileError) {
+            verifiedIds = new Set((profiles ?? [])
+              .filter((profile) => profile.verification_status === "verified")
+              .map((profile) => profile.id));
+          }
+        }
+        approvedListings = rows.map(({ seller_id, ...listing }) => ({
+          ...listing,
+          seller_verification_status: verifiedIds.has(seller_id) ? "verified" : "unverified"
+        }));
+      }
+    }
+
+    const result = await runAurevantCommand(message, history, approvedListings);
+    const gameCreationRequest = /\b(make|create|build|develop|design|start|generate)\b[\s\S]{0,120}\b(game|video game|gameplay|rpg|horror game|racing game|platformer|shooter)\b|\b(game|video game)\b[\s\S]{0,100}\b(make|create|build|develop|design|start)\b/i.test(message);
+    const destination = gameCreationRequest
+      ? `/games-studio/engine?create=${encodeURIComponent(message.slice(0, 1800))}`
+      : routeForAction(result.action);
+
+    return NextResponse.json({
+      reply: result.reply,
+      listings: result.listings,
+      destination,
+      actionLabel: destination
+        ? gameCreationRequest ? "Start creating this game"
+        : result.action === "sell" ? "Open listing form"
+          : result.action === "orders" ? "Open my orders"
+          : result.action === "login" ? "Open sign in"
+          : result.action === "buyer_dashboard" ? "Open buyer dashboard"
+          : result.action === "seller_dashboard" ? "Open seller dashboard"
+          : result.action === "games_studio" ? "Explore Games Studio"
+          : "Explore Marketplace"
+        : null,
+      mode: process.env.AUREVANT_AI_BASE_URL && process.env.AUREVANT_AI_API_KEY && process.env.AUREVANT_AI_MODEL ? "model-or-fallback" : "grounded-fallback"
+    });
+  } catch (error) {
+    console.error("AUREVANT AI command error:", error);
+    return NextResponse.json({ error: "AUREVANT AI could not process that message. Please try again." }, { status: 400 });
+  }
+}
+
+
+

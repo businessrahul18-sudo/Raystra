@@ -1,0 +1,32 @@
+AUREVANT Marketplace feature restoration patch
+
+Includes:
+- Accounts menu on /marketplace linking Buyer Dashboard, Seller Dashboard, My Orders, Seller Studio, Admin and Login/Create Account.
+- Live indicative FX converter on /marketplace using the existing /api/fx-rates route.
+- Discover Buy Now now opens the existing /checkout?listing_id=... route for approved database listings instead of keeping the buyer in the old inline modal.
+- Existing full Discover page, filters, account menu, listing details and enquiry logic are retained from the supplied marketplace upgrade source.
+
+Install from the project root C:\Users\Pc\aurevant. Close the dev server first. Back up the target files, then copy these files preserving folders:
+  app/marketplace/page.tsx
+  app/marketplace/discover/page.tsx
+  components/AurevantFxConverter.tsx
+
+Do NOT replace app/api/fx-rates/route.ts or any Supabase/API files. The existing FX endpoint from the source project is used.
+
+PowerShell commands (run from project root):
+  New-Item -ItemType Directory -Force .\backups\marketplace-feature-restore | Out-Null
+  Copy-Item .\app\marketplace\page.tsx .\backups\marketplace-feature-restore\marketplace-page.tsx.bak
+  Copy-Item .\app\marketplace\discover\page.tsx .\backups\marketplace-feature-restore\discover-page.tsx.bak
+  New-Item -ItemType Directory -Force .\components | Out-Null
+
+After copying, run:
+  npm.cmd run build
+  npm.cmd run dev
+
+Test:
+1. /marketplace shows Accounts and FX converter.
+2. Accounts menu links to each existing account area. Access remains protected by each route/API.
+3. /marketplace/discover -> select an approved DB listing -> Buy Now opens /checkout?listing_id=<id>.
+4. Checkout currently remains sandbox-only; no live payment or payout is activated by this patch.
+
+Important: this patch does not change database schema, RLS, environment variables, authentication, or payment APIs.

@@ -1,0 +1,121 @@
+/* AUREVANT home interaction polish — preserves existing palette and layout */
+.av-hero-orbit{animation:avOrbitFloat 24s ease-in-out infinite alternate;transform-origin:center}
+.av-orbit-b{animation-duration:30s;animation-direction:alternate-reverse}
+.av-hero-glow{animation:avGlowPulse 6s ease-in-out infinite}
+.av-hero-chat-live{width:min(760px,100%);margin:0 auto 76px;position:relative;z-index:4}
+.av-live-ai{width:100%;position:relative;text-align:left}
+.av-live-ai-shell{height:68px;width:100%;padding:0 12px 0 25px;display:flex;align-items:center;gap:16px;border:1px solid rgba(240,192,111,.9);border-radius:50px;background:linear-gradient(100deg,rgba(17,15,12,.97),rgba(20,17,14,.84));box-shadow:0 0 0 4px rgba(223,168,83,.06),0 0 38px rgba(224,166,78,.25),inset 0 0 25px #dba64d10;transition:box-shadow .25s,border-color .25s,transform .25s}
+.av-live-ai-shell:focus-within{border-color:#ffe2a1;box-shadow:0 0 0 5px #dba64d19,0 0 48px #e0a64e55,inset 0 0 25px #dba64d18;transform:translateY(-1px)}
+.av-live-ai-spark{font-size:27px;color:#ffe3a5;text-shadow:0 0 20px #e9b456;animation:avSpark 3s ease-in-out infinite}
+.av-live-ai-form{display:flex;align-items:center;gap:12px;flex:1;min-width:0;height:100%}
+.av-live-ai-form input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#f8f0df;font:inherit;font-size:15px}
+.av-live-ai-form input::placeholder{color:#aaa39a}
+.av-live-ai-form button{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff0c4,#d79a3c);color:#17110a;font-size:24px;cursor:pointer;box-shadow:0 0 22px #dba64d88;transition:transform .2s,box-shadow .2s}
+.av-live-ai-form button:hover:not(:disabled){transform:rotate(45deg) scale(1.06);box-shadow:0 0 30px #f1bd64}
+.av-live-ai-form button:disabled{opacity:.55;cursor:not-allowed}
+.av-ai-spinner{width:17px;height:17px;border:2px solid #38260e55;border-top-color:#38260e;border-radius:50%;animation:avSpin .7s linear infinite}
+.av-live-ai-starters{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px auto 0;max-width:760px;opacity:.88}
+.av-live-ai-starters button{border:1px solid #b88c4b66;border-radius:30px;padding:7px 12px;background:#0c0b09b8;color:#d8c49f;font-size:10px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.av-live-ai-starters button:hover{background:#2a1d0e;border-color:#e2b96f;transform:translateY(-2px)}
+.av-live-ai-starters button span{color:#efc779;margin-left:5px}
+.av-live-ai-conversation{max-height:340px;overflow:auto;margin:14px auto 0;padding:14px;border:1px solid #bd914d77;border-radius:18px;background:rgba(8,8,8,.94);box-shadow:0 18px 55px #000b,0 0 30px #d49a3a16;backdrop-filter:blur(16px);animation:avChatReveal .28s ease both}
+.av-live-ai-conversation-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 10px;border-bottom:1px solid #ffffff18;color:#d9bd83;font-size:9px;letter-spacing:1.5px}
+.av-live-ai-conversation-head span{display:flex;align-items:center;gap:7px}.av-live-ai-conversation-head i{width:6px;height:6px;border-radius:50%;background:#9bd69a;box-shadow:0 0 9px #9bd69a}
+.av-live-ai-conversation-head button{border:0;background:transparent;color:#aaa092;cursor:pointer;font-size:11px}
+.av-live-ai-message{max-width:88%;margin:12px 0;padding:11px 14px;border-radius:13px;font-size:12px;line-height:1.65;white-space:pre-wrap;animation:avMessageIn .24s ease both}
+.av-live-ai-message p{margin:0}.av-live-ai-message.user{margin-left:auto;background:#332516;border:1px solid #b98b4d55;color:#fff0d2}.av-live-ai-message.assistant{margin-right:auto;background:#141515;border:1px solid #ffffff17;color:#eee8dc}
+.av-live-ai-action{margin-top:9px;padding:8px 12px;border:1px solid #c39a59;border-radius:30px;background:#c39a59;color:#17110a;font-size:10px;cursor:pointer}
+.av-live-ai-listings{display:grid;gap:8px;margin-top:10px}.av-live-ai-listing{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:8px;border:1px solid #b88c4b55;border-radius:10px;background:#0c0c0b}.av-live-ai-listing img,.av-live-ai-listing-placeholder{width:64px;height:64px;object-fit:cover;border-radius:7px}.av-live-ai-listing-placeholder{display:grid;place-items:center;background:#282014;color:#d8b879;font:24px Georgia}.av-live-ai-listing div{display:grid;gap:3px}.av-live-ai-listing b{font-size:11px}.av-live-ai-listing small{font-size:9px;color:#aaa092}.av-live-ai-listing strong{font-size:11px;color:#e7c17d}
+.av-live-ai-thinking{display:flex;align-items:center;gap:5px;margin:12px;color:#c9b58f;font-size:10px}.av-live-ai-thinking i{width:5px;height:5px;border-radius:50%;background:#e5bd74;animation:avDot 1s infinite}.av-live-ai-thinking i:nth-child(2){animation-delay:.15s}.av-live-ai-thinking i:nth-child(3){animation-delay:.3s}
+.av-live-ai-error{margin:10px;color:#f0a79d;font-size:11px}.av-live-ai-caption{margin:9px auto 0;color:#8d8373;font-size:9px;letter-spacing:.5px;text-align:center}
+.av-division-card{animation:avCardRise .7s ease both}.av-games{animation-delay:.12s}.av-trust-strip{animation:avCardRise .8s .2s ease both}
+@keyframes avOrbitFloat{from{translate:-1.2% -1%;rotate:-1deg}to{translate:1.2% 1%;rotate:1deg}}
+@keyframes avGlowPulse{0%,100%{opacity:.55;scale:.96}50%{opacity:1;scale:1.06}}
+@keyframes avSpark{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.14);filter:brightness(1.35)}}
+@keyframes avSpin{to{transform:rotate(360deg)}}
+@keyframes avChatReveal{from{opacity:0;transform:translateY(-8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes avMessageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes avDot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@keyframes avCardRise{from{opacity:.65;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.av-hero-chat-live{margin-bottom:52px}.av-live-ai-shell{height:60px;padding-left:17px}.av-live-ai-form input{font-size:13px}.av-live-ai-form button{width:40px;height:40px;flex-basis:40px}.av-live-ai-starters{gap:6px}.av-live-ai-starters button{font-size:9px;padding:7px 9px}.av-live-ai-conversation{max-height:300px;padding:10px}}
+@media(prefers-reduced-motion:reduce){.av-hero-orbit,.av-hero-glow,.av-live-ai-spark,.av-division-card,.av-trust-strip{animation:none!important}.av-live-ai-message{animation:none!important}}
+
+.av-account-menu{position:relative}.av-account-menu .av-account-panel{min-width:230px}.av-account-state{display:block;padding:11px 12px;color:#a99e8a;font-size:11px;overflow-wrap:anywhere;border-bottom:1px solid #ffffff12}.av-account-panel button{display:block;width:100%;padding:12px;border:0;border-top:1px solid #ffffff12;background:transparent;color:#e8d7b5;text-align:left;font:inherit;font-size:12px;cursor:pointer}.av-account-panel button:hover{background:#c59a4a18}.av-account-error{display:block;padding:9px;color:#e9a39a;font-size:11px}
+
+
+
+/* Conversation-first homepage chat: no separate floating/boxed transcript panel. */
+.av-live-ai{display:flex;flex-direction:column;gap:0}
+.av-live-ai-thread{width:100%;margin:0 auto 14px;padding:2px 4px 0;max-height:none;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;animation:avChatReveal .28s ease both}
+.av-live-ai-thread-top{display:flex;align-items:center;justify-content:space-between;margin:0 auto 14px;padding:0 4px;color:#d9bd83;font-size:9px;letter-spacing:1.5px}
+.av-live-ai-thread-top span{display:flex;align-items:center;gap:8px}.av-live-ai-thread-top i{width:6px;height:6px;border-radius:50%;background:#9bd69a;box-shadow:0 0 9px #9bd69a}
+.av-live-ai-thread-top button{border:0;background:transparent;color:#bba783;font-size:10px;cursor:pointer}
+.av-live-ai-message{display:flex;align-items:flex-start;gap:9px;max-width:100%;width:100%;margin:13px 0;padding:0;border:0;background:transparent;animation:avMessageIn .24s ease both}
+.av-live-ai-message.user{justify-content:flex-end}
+.av-live-ai-message.assistant{justify-content:flex-start}
+.av-live-ai-message-avatar{flex:0 0 28px;width:28px;height:28px;border:1px solid #9f7942;border-radius:50%;display:grid;place-items:center;background:#17120a;color:#e8c47f;font:14px Georgia,serif}
+.av-live-ai-message-body{max-width:min(88%,680px);padding:12px 16px;border-radius:17px;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.av-live-ai-message.user .av-live-ai-message-body{background:linear-gradient(135deg,#3a2a17,#261c11);border:1px solid #b98b4d55;color:#fff0d2;border-bottom-right-radius:5px}
+.av-live-ai-message.assistant .av-live-ai-message-body{background:rgba(18,18,17,.72);border:1px solid #ffffff12;color:#eee8dc;border-bottom-left-radius:5px}
+.av-live-ai-message-body p{margin:0}
+.av-live-ai-shell{order:2}
+.av-live-ai-thread{order:1}
+.av-live-ai-starters{order:3}
+.av-live-ai-caption{order:4}
+.av-live-ai.is-chatting .av-live-ai-shell{margin-top:2px}
+.av-live-ai.is-chatting .av-live-ai-starters,.av-live-ai.is-chatting .av-live-ai-caption{display:none}
+.av-live-ai-listings{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.av-live-ai-listing{grid-template-columns:58px 1fr}
+.av-live-ai-listing img,.av-live-ai-listing-placeholder{width:58px;height:58px}
+@media(max-width:700px){.av-live-ai-message-body{max-width:92%;font-size:12px;padding:10px 12px}.av-live-ai-thread{padding-inline:0}.av-live-ai-listings{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.av-live-ai-thread,.av-live-ai-message{animation:none!important}}
+
+
+/* AUREVANT 3-Division Showcase & Silicon Card */
+.av-division-cards.av-three-col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.av-division-cards.av-three-col .av-division-card {
+  min-height: 204px;
+  padding: 20px 22px;
+  gap: 16px;
+}
+
+.av-division-cards.av-three-col .av-card-art {
+  width: 28%;
+  flex: 0 0 28%;
+  height: 110px;
+  font-size: 72px;
+}
+
+.av-silicon-card {
+  border: 1px solid #38bdf8;
+  background: linear-gradient(115deg, rgba(10, 34, 48, 0.97), rgba(9, 13, 22, 0.97) 68%);
+  box-shadow: 0 12px 48px rgba(56, 189, 248, 0.16), inset 0 0 35px rgba(56, 189, 248, 0.08);
+}
+
+.av-silicon-card:hover {
+  box-shadow: 0 15px 55px rgba(56, 189, 248, 0.28);
+}
+
+.av-chip-art {
+  color: #7dd3fc;
+  text-shadow: 0 0 18px #38bdf8, 0 0 48px rgba(56, 189, 248, 0.65);
+}
+
+.av-silicon-card .av-card-copy small {
+  color: #7dd3fc;
+}
+
+.av-silicon-card .av-card-copy b {
+  color: #bae6fd;
+  border-color: #38bdf8;
+}
+
+@media (max-width: 1024px) {
+  .av-division-cards.av-three-col {
+    grid-template-columns: 1fr;
+  }
+}
