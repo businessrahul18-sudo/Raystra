@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
+import { BUYER_MEMBERSHIP_TIERS } from "@/lib/aurevant-commerce/plans";
 
 type Membership = {
   id?: string;
@@ -713,6 +714,51 @@ useEffect(() => {
                   </div>
                 </>
               )}
+
+              <div className="section-heading membership-heading">
+                <div>
+                  <div className="eyebrow">AUREVANT ECOSYSTEM TIERS</div>
+                  <h2>Compare buyer memberships &amp; booking privileges</h2>
+                </div>
+              </div>
+
+              <div className="offers-grid" style={{ marginBottom: 24 }}>
+                {BUYER_MEMBERSHIP_TIERS.map((tier) => {
+                  const isCurrent = tier.code === planCode;
+                  return (
+                    <article
+                      key={tier.code}
+                      className="offer-card"
+                      style={{
+                        borderColor: isCurrent ? "rgba(231,210,160,.85)" : undefined,
+                        background: isCurrent
+                          ? "linear-gradient(145deg,rgba(200,169,106,.16),rgba(20,19,15,.95))"
+                          : undefined,
+                      }}
+                    >
+                      <div className="offer-top">
+                        <span className="gold-kicker">{isCurrent ? "CURRENT TIER" : tier.badge}</span>
+                        <span className="offer-symbol">{isCurrent ? "✦" : "✧"}</span>
+                      </div>
+                      <div className="offer-discount" style={{ fontSize: 22, margin: "14px 0 6px" }}>
+                        {tier.name}
+                      </div>
+                      <p style={{ minHeight: "auto", color: "#d9c496", marginBottom: 10 }}>
+                        {tier.priceLabel} · {tier.depositRule}
+                      </p>
+                      <ul style={{ margin: "0 0 12px", paddingLeft: 16, color: "#b6b1a4", fontSize: 11, lineHeight: 1.7 }}>
+                        {tier.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+                      <div className="offer-validity" style={{ marginTop: 10 }}>
+                        <span>KEY ADVANTAGE</span>
+                        <strong>{tier.commissionOrRoyalty}</strong>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
 
               <div className="membership-help">
                 <div>

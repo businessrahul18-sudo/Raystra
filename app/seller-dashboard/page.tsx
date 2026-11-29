@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { SELLER_MEMBERSHIP_TIERS } from "@/lib/aurevant-commerce/plans";
 
 type Listing = {
   id: string;
@@ -83,6 +84,11 @@ function statusColor(status: string) {
 }
 
 export default function SellerDashboardPage() {
+  const supabase = useMemo(() => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    return url && key ? createClient(url, key) : null;
+  }, []);
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -102,13 +108,68 @@ export default function SellerDashboardPage() {
   const [feeAgreementsLoading, setFeeAgreementsLoading] = useState(true);
   const [feeAgreementsError, setFeeAgreementsError] = useState("");
   const [updatingAgreementId, setUpdatingAgreementId] = useState("");
+  const [sellerOffers, setSellerOffers] = useState<Array<{ id: string; title: string; discount_type: string; discount_value: number | string; currency: string; status: string; listing_id: string }>>([]);
+  const [offerListingId, setOfferListingId] = useState("");
+  const [offerTitle, setOfferTitle] = useState("");
+  const [offerDiscountType, setOfferDiscountType] = useState<"percentage" | "fixed">("percentage");
+  const [offerDiscountValue, setOfferDiscountValue] = useState("5");
+  const [offerSubmitting, setOfferSubmitting] = useState(false);
+  const [offerMessage, setOfferMessage] = useState("");
 
-  const supabase = useMemo(() => {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    return url && key ? createClient(url, key) : null;
-  }, []);
+  const loadSellerOffers = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return;
+      const res = await fetch("/api/membership/offers", {
+        method: "GET",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      setSellerOffers(Array.isArray(json.offers) ? json.offers : []);
+    } catch {
+      // Ignore silent background load errors
+    }
+  }, [supabase]);
 
+  const submitMemberOffer = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!supabase) return;
+    setOfferSubmitting(true);
+    setOfferMessage("");
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Please sign in first.");
+      const targetListing = listings.find((l) => l.id === offerListingId);
+      if (!targetListing) throw new Error("Select one of your approved listings first.");
+      const res = await fetch("/api/membership/offers", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          listing_id: targetListing.id,
+          title: offerTitle.trim(),
+          discount_type: offerDiscountType,
+          discount_value: Number(offerDiscountValue),
+          currency: String(targetListing.currency || "USD").toUpperCase(),
+          eligible_plan_codes: ["signature", "obsidian", "founders_circle"],
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not submit member offer.");
+      setOfferMessage(json.message || "Member offer submitted for admin approval.");
+      setOfferTitle("");
+      await loadSellerOffers();
+    } catch (err) {
+      setOfferMessage(err instanceof Error ? err.message : "Could not submit offer.");
+    } finally {
+      setOfferSubmitting(false);
+    }
+  };
 const loadVerificationStatus = useCallback(async () => {
   if (!supabase) return;
 
@@ -370,9 +431,8 @@ const respondToAgreement = async (
 };
   useEffect(() => { void loadListings(); }, [loadListings]);
   useEffect(() => { void loadEnquiries(); }, [loadEnquiries]);
-useEffect(() => {
-  void loadFeeAgreements();
-}, [loadFeeAgreements]);
+useEffect(() => { void loadFeeAgreements(); }, [loadFeeAgreements]);
+useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
 
   const visibleListings = listings.filter((listing) => filter === "all" || listing.status === filter);
   const pendingCount = listings.filter((listing) => listing.status === "pending").length;
@@ -785,7 +845,111 @@ useEffect(() => {
   )}
 </section>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14, marginBottom: 28 }}>
+            <section style={{ ...panel, padding: 22, marginBottom: 28 }}>
+  <p style={{ color: gold, fontSize: 10, letterSpacing: 2, margin: "0 0 8px" }}>
+    SELLER MEMBERSHIP &amp; BOOKING SETTLEMENT
+  </p>
+  <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 28, margin: "0 0 10px" }}>
+    Seller Tiers, Commission &amp; 10%+ Buyer Deposit Flow
+  </h2>
+  <p style={{ color: "#aaa598", lineHeight: 1.7, marginBottom: 18 }}>
+    Buyers on AUREVANT can purchase your approved listing in full (100%) or reserve it with at least a <strong style={{ color: gold }}>10% booking deposit</strong>. Once a booking deposit is recorded, AUREVANT coordinates buyer verification, inspection, and remaining balance settlement with you under your accepted fee agreement.
+  </p>
+  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14, marginBottom: 22 }}>
+    {SELLER_MEMBERSHIP_TIERS.map((tier) => (
+      <article key={tier.code} style={{ border: "1px solid #38352c", background: "#0b0b09", borderRadius: 6, padding: 18 }}>
+        <p style={{ color: gold, fontSize: 10, letterSpacing: 1.5, margin: "0 0 6px" }}>{tier.badge}</p>
+        <h3 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 22, margin: "0 0 6px" }}>{tier.name}</h3>
+        <p style={{ color: "#e8d7b3", fontSize: 13, margin: "0 0 10px" }}>{tier.priceLabel} · {tier.commissionOrRoyalty}</p>
+        <p style={{ color: "#9f988b", fontSize: 12, lineHeight: 1.6, margin: "0 0 10px" }}>{tier.depositRule}</p>
+        <ul style={{ margin: 0, paddingLeft: 16, color: "#bdb5a7", fontSize: 12, lineHeight: 1.7 }}>
+          {tier.highlights.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </article>
+    ))}
+  </div>
+
+  <div style={{ borderTop: "1px solid #2b2820", paddingTop: 18 }}>
+    <p style={{ color: gold, fontSize: 10, letterSpacing: 2, margin: "0 0 6px" }}>
+      MEMBER-EXCLUSIVE OFFERS (SIGNATURE SELLER / PRIVATE PARTNER)
+    </p>
+    <p style={{ color: "#aaa598", fontSize: 13, lineHeight: 1.6, margin: "0 0 14px" }}>
+      Offer private privileges on your approved listings to verified Signature, Obsidian &amp; Founders Circle buyers.
+    </p>
+    <form onSubmit={(e) => void submitMemberOffer(e)} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, alignItems: "end" }}>
+      <div>
+        <label style={{ display: "block", fontSize: 11, color: "#aaa598", marginBottom: 6 }}>Approved Listing</label>
+        <select
+          value={offerListingId}
+          onChange={(e) => setOfferListingId(e.target.value)}
+          style={{ width: "100%", padding: 10, background: "#0b0b09", color: "#f5f0e5", border: "1px solid #38352c", borderRadius: 4 }}
+        >
+          <option value="">Select approved listing…</option>
+          {listings.filter((l) => l.status === "approved").map((l) => (
+            <option key={l.id} value={l.id}>{l.title} ({l.currency})</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label style={{ display: "block", fontSize: 11, color: "#aaa598", marginBottom: 6 }}>Offer Title</label>
+        <input
+          value={offerTitle}
+          onChange={(e) => setOfferTitle(e.target.value)}
+          placeholder="e.g., Private Client 5% Privilege"
+          required
+          style={{ width: "100%", padding: 10, background: "#0b0b09", color: "#f5f0e5", border: "1px solid #38352c", borderRadius: 4 }}
+        />
+      </div>
+      <div>
+        <label style={{ display: "block", fontSize: 11, color: "#aaa598", marginBottom: 6 }}>Discount Type</label>
+        <select
+          value={offerDiscountType}
+          onChange={(e) => setOfferDiscountType(e.target.value as "percentage" | "fixed")}
+          style={{ width: "100%", padding: 10, background: "#0b0b09", color: "#f5f0e5", border: "1px solid #38352c", borderRadius: 4 }}
+        >
+          <option value="percentage">Percentage (%)</option>
+          <option value="fixed">Fixed Amount</option>
+        </select>
+      </div>
+      <div>
+        <label style={{ display: "block", fontSize: 11, color: "#aaa598", marginBottom: 6 }}>Value</label>
+        <input
+          type="number"
+          min="1"
+          step="any"
+          value={offerDiscountValue}
+          onChange={(e) => setOfferDiscountValue(e.target.value)}
+          required
+          style={{ width: "100%", padding: 10, background: "#0b0b09", color: "#f5f0e5", border: "1px solid #38352c", borderRadius: 4 }}
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={offerSubmitting}
+        style={{ ...linkButton, background: "#292417", cursor: offerSubmitting ? "wait" : "pointer" }}
+      >
+        {offerSubmitting ? "Submitting..." : "Submit Member Offer"}
+      </button>
+    </form>
+    {offerMessage && (
+      <p role="status" style={{ color: gold, fontSize: 12, marginTop: 12 }}>{offerMessage}</p>
+    )}
+    {sellerOffers.length > 0 && (
+      <div style={{ display: "grid", gap: 8, marginTop: 14 }}>
+        {sellerOffers.slice(0, 5).map((of) => (
+          <div key={of.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", border: "1px solid #2b2820", borderRadius: 4, background: "#0b0b09", fontSize: 12 }}>
+            <span><strong>{of.title}</strong> · {of.discount_type === "percentage" ? `${of.discount_value}%` : `${of.currency} ${of.discount_value}`}</span>
+            <span style={{ color: gold, textTransform: "uppercase", fontSize: 10 }}>{of.status}</span>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14, marginBottom: 28 }}>
               {[
                 { label: "TOTAL LISTINGS", value: listings.length },
                 { label: "PENDING REVIEW", value: pendingCount },

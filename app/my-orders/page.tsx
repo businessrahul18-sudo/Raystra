@@ -20,6 +20,10 @@ type Order = {
   status: string;
   created_at: string;
   my_role: "buyer" | "seller";
+  payment_mode?: string | null;
+  deposit_percent?: number | string | null;
+  amount_paid_now?: number | string | null;
+  remaining_balance?: number | string | null;
   payment: {
     status: string;
     payment_method?: string;
@@ -418,6 +422,10 @@ export default function MyOrdersPage() {
             <div className="aur-list">
               {visibleOrders.map((order, index) => {
                 const isOpen = expanded === order.id;
+                const isBookingDeposit = order.payment_mode === "booking_deposit";
+                const depositPct = Number(order.deposit_percent || 100);
+                const paidNow = order.amount_paid_now != null ? Number(order.amount_paid_now) : Number(order.amount);
+                const remaining = order.remaining_balance != null ? Number(order.remaining_balance) : 0;
 
                 return (
                   <article
@@ -428,7 +436,7 @@ export default function MyOrdersPage() {
                     <div className="aur-order-main">
                       <div>
                         <div className="aur-order-kicker">
-                          {order.my_role === "buyer" ? "◆ Acquisition" : "◆ Private Sale"}
+                          {order.my_role === "buyer" ? "◆ Acquisition" : "◆ Private Sale"}{isBookingDeposit && (<span style={{ marginLeft: 10, border: "1px solid rgba(213,181,116,.5)", background: "rgba(213,181,116,.14)", color: "#f1dcb0", padding: "2px 8px", borderRadius: 20, fontSize: 9 }}>BOOKING DEPOSIT · {depositPct}%</span>)}
                         </div>
                         <h2 className="aur-order-title">{order.asset_title}</h2>
                         <div className="aur-order-meta">
@@ -444,8 +452,8 @@ export default function MyOrdersPage() {
                       </div>
 
                       <div className="aur-order-right">
-                        <div className="aur-amount-label">Recorded order amount</div>
-                        <div className="aur-amount">{money(order.amount, order.currency)}</div>
+                        <div className="aur-amount-label">{isBookingDeposit ? `Deposit (${depositPct}%) of ${money(order.amount, order.currency)}` : "Recorded order amount"}</div>
+                        <div className="aur-amount">{isBookingDeposit ? money(paidNow, order.currency) : money(order.amount, order.currency)}</div>
                         <Status value={order.status} />
                       </div>
                     </div>
@@ -464,6 +472,14 @@ export default function MyOrdersPage() {
                           <div className="aur-bottom-label">Seller payout</div>
                           <Status value={order.payout?.status} />
                         </div>
+                        {isBookingDeposit && remaining > 0 && (
+                          <div>
+                            <div className="aur-bottom-label">Balance to close</div>
+                            <div className="aur-bottom-value" style={{ color: "#e4c987", fontWeight: 600 }}>
+                              {money(remaining, order.currency)}
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       <button
@@ -484,9 +500,29 @@ export default function MyOrdersPage() {
                             <div className="aur-bottom-value">{order.order_number}</div>
                           </div>
                           <div className="aur-detail-box">
-                            <div className="aur-bottom-label">Order amount</div>
+                            <div className="aur-bottom-label">Full asset price</div>
                             <div className="aur-bottom-value">{money(order.amount, order.currency)}</div>
                           </div>
+                          <div className="aur-detail-box">
+                            <div className="aur-bottom-label">Payment structure</div>
+                            <div className="aur-bottom-value">
+                              {isBookingDeposit ? "Booking Deposit (" + depositPct + "%)" : "Full Payment (100%)"}
+                            </div>
+                          </div>
+                          {isBookingDeposit && (
+                            <>
+                              <div className="aur-detail-box">
+                                <div className="aur-bottom-label">Booking deposit recorded</div>
+                                <div className="aur-bottom-value" style={{ color: "#e4c987" }}>
+                                  {money(paidNow, order.currency)}
+                                </div>
+                              </div>
+                              <div className="aur-detail-box">
+                                <div className="aur-bottom-label">Remaining balance</div>
+                                <div className="aur-bottom-value">{money(remaining, order.currency)}</div>
+                              </div>
+                            </>
+                          )}
                           <div className="aur-detail-box">
                             <div className="aur-bottom-label">Recorded AUREVANT fee</div>
                             <div className="aur-bottom-value">{money(order.commission_amount, order.currency)}</div>
