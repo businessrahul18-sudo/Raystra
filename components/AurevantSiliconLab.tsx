@@ -23,13 +23,16 @@ import {
   estimateSiliconMetrics,
   generateMacPeVerilog,
   generateSystolicCoreVerilog,
+  generateOpenLaneConfigJson,
   generateTestbenchVerilog,
+  generateTinyTapeoutYaml,
   getNodeSpecs,
   sanitizeModuleName,
   type SiliconConfig,
   type SiliconPrecision,
   type SiliconProcessNode
 } from "../lib/aurevant-silicon/verilog-gen";
+import SiliconArchitectPanel from "./SiliconArchitectPanel";
 import "../app/silicon/silicon.css";
 
 const PRESETS: Array<{ label: string; config: SiliconConfig }> = [
@@ -93,7 +96,7 @@ const WEIGHTS_4X4 = [
 export default function AurevantSiliconLab() {
   const [config, setConfig] = useState<SiliconConfig>(PRESETS[0].config);
   const [tab, setTab] = useState<"simulator" | "verilog" | "roadmap">("simulator");
-  const [rtlFile, setRtlFile] = useState<"pe" | "core" | "tb">("core");
+  const [rtlFile, setRtlFile] = useState<"pe" | "core" | "tb" | "openlane" | "tinytapeout">("core");
   const [copied, setCopied] = useState(false);
 
   // Interactive 4x4 Systolic Array Neuron Simulation State
@@ -109,7 +112,9 @@ export default function AurevantSiliconLab() {
     () => ({
       pe: { filename: `${sanitizeModuleName(config.coreName)}_pe.v`, code: generateMacPeVerilog(config) },
       core: { filename: `${sanitizeModuleName(config.coreName)}_systolic.v`, code: generateSystolicCoreVerilog(config) },
-      tb: { filename: `tb_${sanitizeModuleName(config.coreName)}.v`, code: generateTestbenchVerilog(config) }
+      tb: { filename: `tb_${sanitizeModuleName(config.coreName)}.v`, code: generateTestbenchVerilog(config) },
+      openlane: { filename: "config.json (OpenLane)", code: generateOpenLaneConfigJson(config) },
+      tinytapeout: { filename: "info.yaml (Tiny Tapeout)", code: generateTinyTapeoutYaml(config) }
     }),
     [config]
   );
@@ -204,6 +209,7 @@ export default function AurevantSiliconLab() {
           <Link href="/">Company</Link>
           <Link href="/marketplace">Marketplace</Link>
           <Link href="/games-studio">Games Studio</Link>
+          <Link href="/play">Game Center</Link>
           <Link href="/silicon" className="active">Silicon Lab</Link>
         </nav>
         <button className="av-sil-btn primary" onClick={downloadAllBundle}>
@@ -232,6 +238,8 @@ export default function AurevantSiliconLab() {
             ))}
           </div>
         </section>
+
+        <SiliconArchitectPanel config={config} onApplyConfig={(next) => setConfig(next)} />
 
         {/* Architecture KPI Estimates */}
         <section className="av-sil-kpis" aria-label="Estimated hardware metrics">
@@ -481,13 +489,19 @@ export default function AurevantSiliconLab() {
                     <button className={`av-sil-btn ${rtlFile === "tb" ? "active" : ""}`} onClick={() => setRtlFile("tb")}>
                       {verilogFiles.tb.filename}
                     </button>
+                    <button className={`av-sil-btn ${rtlFile === "openlane" ? "active" : ""}`} onClick={() => setRtlFile("openlane")}>
+                      config.json
+                    </button>
+                    <button className={`av-sil-btn ${rtlFile === "tinytapeout" ? "active" : ""}`} onClick={() => setRtlFile("tinytapeout")}>
+                      info.yaml
+                    </button>
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
                     <button className="av-sil-btn" onClick={() => void copyVerilog()}>
                       {copied ? <Check size={13} color="#34d399" /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
                     </button>
                     <button className="av-sil-btn primary" onClick={() => downloadVerilog(activeFile.filename, activeFile.code)}>
-                      <Download size={13} /> Download .v
+                      <Download size={13} /> Download File
                     </button>
                   </div>
                 </div>
