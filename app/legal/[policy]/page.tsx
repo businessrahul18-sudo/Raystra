@@ -1,3 +1,8 @@
+import React from "react";
+import Link from "next/link";
+import RaystraLogo from "@/components/RaystraLogo";
+import "../../raystra-redesign.css";
+
 export function generateStaticParams() {
   return [
     { policy: "privacy-policy" },
@@ -5,7 +10,6 @@ export function generateStaticParams() {
     { policy: "refund-booking-policy" },
   ];
 }
-import React from "react";
 
 const BRAND = "RAYSTRA";
 const DOMAIN = "raystra.com";
@@ -19,55 +23,102 @@ export default async function LegalPolicyPage({
 }) {
   const { policy: slug } = await params;
 
-  if (slug === "privacy-policy") {
-    return (
-      <main className="mx-auto max-w-4xl px-6 py-12 space-y-6">
-        <h1 className="text-3xl font-bold">{BRAND} Privacy Policy</h1>
-        <p className="text-sm opacity-75">Effective Date: {EFFECTIVE_DATE} · Contact: {CONTACT_EMAIL}</p>
-        <p>
-          {BRAND} operates across four divisions: <strong>Raystra Vault</strong> (luxury marketplace),{" "}
-          <strong>Raystra Arcade</strong> (games at /play), <strong>Raystra Silicon</strong> (fabless silicon
-          lab), and <strong>Raystra Core</strong> (AI engine).
-        </p>
-        <h2 className="text-xl font-semibold">1. Information We Collect</h2>
-        <p>
-          We collect account details, booking deposit metadata, gameplay telemetry, and support inquiries.
-          Payments are processed securely via Razorpay; {BRAND} does not store raw card numbers or CVVs.
-        </p>
-        <h2 className="text-xl font-semibold">2. Contact</h2>
-        <p>For privacy requests, email {CONTACT_EMAIL} or visit https://{DOMAIN}.</p>
-      </main>
-    );
-  }
-
-  if (slug === "refund-booking-policy") {
-    return (
-      <main className="mx-auto max-w-4xl px-6 py-12 space-y-6">
-        <h1 className="text-3xl font-bold">{BRAND} Refund &amp; Booking Deposit Policy</h1>
-        <p className="text-sm opacity-75">Effective Date: {EFFECTIVE_DATE} · Contact: payments@{DOMAIN}</p>
-        <h2 className="text-xl font-semibold">1. Raystra Vault Booking Deposits</h2>
-        <p>
-          High-value listings require a minimum 10% booking deposit. Refund eligibility follows the item
-          terms displayed at checkout. Approved refunds are processed back to the original payment method
-          within 5-7 business days.
-        </p>
-        <h2 className="text-xl font-semibold">2. Digital &amp; Silicon Services</h2>
-        <p>
-          Digital items in Raystra Arcade and custom exports in Raystra Silicon are non-refundable once
-          delivered, except in cases of duplicate or failed payment charges.
-        </p>
-      </main>
-    );
-  }
-
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12 space-y-6">
-      <h1 className="text-3xl font-bold">{BRAND} Terms &amp; Conditions</h1>
-      <p className="text-sm opacity-75">Effective Date: {EFFECTIVE_DATE} · Contact: {CONTACT_EMAIL}</p>
-      <p>
-        By using {BRAND} ({DOMAIN}) across Raystra Vault, Raystra Arcade, Raystra Silicon, and Raystra Core,
-        you agree to these terms and applicable Indian laws.
-      </p>
+    <main className="rs-page">
+      <div className="rs-bg-glow" aria-hidden="true" />
+      <div className="rs-legal-wrap">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
+          <Link href="/" className="rs-logo-wrap">
+            <RaystraLogo size={34} />
+          </Link>
+          <Link href="/" className="rs-btn-secondary">
+            &larr; Back to RAYSTRA
+          </Link>
+        </div>
+
+        <article className="rs-legal-card">
+          {slug === "privacy-policy" ? (
+            <>
+              <h1>{BRAND} Privacy Policy</h1>
+              <p className="rs-legal-meta">
+                Effective Date: {EFFECTIVE_DATE} &middot; Contact: {CONTACT_EMAIL}
+              </p>
+              <p>
+                {BRAND} operates across four divisions: <strong>Raystra Vault</strong> (luxury &amp;
+                compute marketplace), <strong>Raystra Arcade</strong> (games at /play),{" "}
+                <strong>Raystra Silicon</strong> (fabless silicon R&amp;D lab), and{" "}
+                <strong>Raystra Core</strong> (AI engine).
+              </p>
+              <h2>1. Information We Collect</h2>
+              <p>
+                We collect account details, booking deposit metadata, gameplay telemetry, hardware
+                design inputs, and support inquiries. Payments are processed securely via authorized
+                payment gateways such as Razorpay; {BRAND} does not store raw card numbers or CVVs.
+              </p>
+              <h2>2. How We Use Information</h2>
+              <p>
+                We use collected data to manage booking deposits, deliver game studio and silicon
+                export artifacts, send transactional notifications, prevent fraud, and comply with
+                applicable Indian and international laws.
+              </p>
+              <h2>3. Contact</h2>
+              <p>
+                For privacy requests, email {CONTACT_EMAIL} or visit https://{DOMAIN}.
+              </p>
+            </>
+          ) : slug === "refund-booking-policy" ? (
+            <>
+              <h1>{BRAND} Refund &amp; Booking Deposit Policy</h1>
+              <p className="rs-legal-meta">
+                Effective Date: {EFFECTIVE_DATE} &middot; Contact: payments@{DOMAIN}
+              </p>
+              <h2>1. Raystra Vault &mdash; Booking Deposits</h2>
+              <p>
+                High-value listings require a minimum 10% booking deposit. Refund eligibility follows
+                the listing terms shown at checkout. Approved refunds are processed back to the
+                original payment method within 5&ndash;7 business days.
+              </p>
+              <h2>2. Raystra Arcade &amp; Raystra Silicon</h2>
+              <p>
+                Digital game items and custom silicon/RTL export packages are delivered digitally and
+                are non-refundable once fulfilled, except in cases of duplicate charges or failed
+                payment transactions.
+              </p>
+            </>
+          ) : (
+            <>
+              <h1>{BRAND} Terms &amp; Conditions</h1>
+              <p className="rs-legal-meta">
+                Effective Date: {EFFECTIVE_DATE} &middot; Contact: {CONTACT_EMAIL}
+              </p>
+              <p>
+                By accessing {BRAND} ({DOMAIN}) across Raystra Vault, Raystra Arcade, Raystra
+                Silicon, and Raystra Core, you agree to these Terms and applicable Indian laws.
+              </p>
+              <h2>1. Division Guidelines</h2>
+              <ul>
+                <li>
+                  <strong>Raystra Vault:</strong> Booking deposits reserve inventory subject to final
+                  verification and settlement.
+                </li>
+                <li>
+                  <strong>Raystra Arcade:</strong> Fair-play rules apply across /play and Games
+                  Studio exports.
+                </li>
+                <li>
+                  <strong>Raystra Silicon:</strong> Generated Verilog RTL and simulation outputs are
+                  for engineering evaluation; independent DRC/LVS verification is required before
+                  fabrication.
+                </li>
+                <li>
+                  <strong>Raystra Core:</strong> AI outputs should be independently reviewed before
+                  production or financial decisions.
+                </li>
+              </ul>
+            </>
+          )}
+        </article>
+      </div>
     </main>
   );
 }
