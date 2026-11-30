@@ -436,7 +436,7 @@ function CheckoutContent() {
               </span>
             </label>
 
-            <button className="aur-button" onClick={() => void (paymentMethod === "razorpay" ? startRazorpayPayment() : startSandboxPayment())} disabled={loading || loadingListing || !listing || !!result}>
+            <button className="aur-button" onClick={() => void (paymentMethod !== "sandbox" ? startRazorpayPayment() : startSandboxPayment())} disabled={loading || loadingListing || !listing || !!result}>
               {loading ? "PROCESSING DEMO…" : result ? "DEMO ORDER CREATED" : paymentMode === "booking_deposit" ? `CONFIRM ${safeDepositPercent}% BOOKING DEPOSIT (DEMO)  →` : "CONFIRM FULL PAYMENT (DEMO)  →"}
             </button>
 
