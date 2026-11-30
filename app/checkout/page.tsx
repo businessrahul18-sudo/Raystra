@@ -360,11 +360,11 @@ function CheckoutContent() {
               <>
                 <div className="aur-mode-grid">
                   <button type="button" className={`aur-mode-card ${paymentMode === "booking_deposit" ? "active" : ""}`} onClick={() => setPaymentMode("booking_deposit")}>
-                    <strong>Booking Deposit (Min. 10%)</strong>
+                    <strong>Book Now (Deposit · Min. 10%)</strong>
                     <small>Reserve this real asset now; settle remaining balance during RAYSTRA closing.</small>
                   </button>
                   <button type="button" className={`aur-mode-card ${paymentMode === "full" ? "active" : ""}`} onClick={() => setPaymentMode("full")}>
-                    <strong>Full Amount (100%)</strong>
+                    <strong>Buy Now (100% Full)</strong>
                     <small>Commit the entire listing price upfront for direct settlement processing.</small>
                   </button>
                 </div>
