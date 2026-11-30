@@ -289,7 +289,7 @@ export default function LoginPage() {
             <span style={{ flex: 1, height: "1px", background: "#2d2922" }} />
           </div>
 
-          <form onSubmit={handleSubmit}
+          <form onSubmit={handleSubmit}>
             {isSignup && (
               <>
                 <label
