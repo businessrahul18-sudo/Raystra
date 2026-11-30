@@ -1,5 +1,5 @@
-// Lightweight procedural Web Audio API sound engine for AUREVANT Engine v4
-class AurevantAudioEngine {
+// Lightweight procedural Web Audio API sound engine for RAYSTRA Engine v4
+class RaystraAudioEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
 
@@ -108,4 +108,4 @@ class AurevantAudioEngine {
   }
 }
 
-export const engineAudio = new AurevantAudioEngine();
+export const engineAudio = new RaystraAudioEngine();

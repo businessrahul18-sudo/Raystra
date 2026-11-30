@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { callAurevantLLM, hasConfiguredLlmProvider } from "@/lib/aurevant-ai/provider-router";
-import { applyAgentOperations, extractJsonObject } from "@/lib/aurevant-engine/agent-ops";
-import { applyNaturalCommand } from "@/lib/aurevant-engine/commands";
-import { generateFromPrompt, migrateProject } from "@/lib/aurevant-engine/project";
-import type { EngineAgentStep, EngineProject } from "@/lib/aurevant-engine/types";
+import { callRaystraLLM, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
+import { applyAgentOperations, extractJsonObject } from "@/lib/raystra-engine/agent-ops";
+import { applyNaturalCommand } from "@/lib/raystra-engine/commands";
+import { generateFromPrompt, migrateProject } from "@/lib/raystra-engine/project";
+import type { EngineAgentStep, EngineProject } from "@/lib/raystra-engine/types";
 
 type ChatItem = { role: "user" | "assistant"; content: string };
 
@@ -52,7 +52,7 @@ function buildAgentSystemPrompt(project: EngineProject | null): string {
     : "null";
 
   return [
-    "You are AUREVANT Games AI, a technical director and autonomous game-engine agent operating AUREVANT Engine v4 (Three.js 3D PBR + 2D Canvas runtime).",
+    "You are RAYSTRA Games AI, a technical director and autonomous game-engine agent operating RAYSTRA Engine v4 (Three.js 3D PBR + 2D Canvas runtime).",
     "Coordinate space: X is 0..900 (450 is center), Y is 0..450 (392 is ground surface, smaller Y is higher up), Z is -200..200 (negative is further back). Always include a terrain/platform floor at y=392 when building a new world.",
     "Respond ONLY with valid JSON (no markdown fences) matching:",
     '{ "reply": "Concise, honest technical summary of what you built or changed", "operations": [ ... ] }',
@@ -62,7 +62,7 @@ function buildAgentSystemPrompt(project: EngineProject | null): string {
     '- { "op": "add_entity", "kind": "player|platform|enemy|goal|npc|vehicle|building|prop|light|camera|trigger|spawn|terrain|water|weapon|collectible|decoration|sound|waypoint", "name": "...", "x": 120, "y": 340, "z": 0, "width": 40, "height": 56, "depth": 36, "color": "#c92a42", "role": "player|patrol|chase|guard|collect|finish|none", "speed": 120, "detectionRadius": 220, "hearingRadius": 280, "attackRange": 48, "damage": 25, "lightFlicker": true }',
     '- { "op": "update_entity", "targetNameOrId": "selected or exact name", "x": 200, "y": 340, "color": "#ff4455", "speed": 150, "hearingRadius": 320 }',
     '- { "op": "remove_entity", "targetNameOrId": "exact name or selected" }',
-    '- { "op": "add_level", "name": "Level 2 · Basement", "description": "...", "background": "#08090f", "fogDensity": 0.035, "switchTo": true }',
+    '- { "op": "add_level", "name": "Level 2 Â· Basement", "description": "...", "background": "#08090f", "fogDensity": 0.035, "switchTo": true }',
     '- { "op": "switch_level", "levelNameOrId": "..." }',
     '- { "op": "upsert_script", "name": "StalkerAI.js", "source": "// clean JS code", "attachToEntity": "Supernatural Stalker" }',
     '- { "op": "set_system", "system": "physics|audio|ai|navigation|multiplayer", "enabled": true }',
@@ -132,14 +132,14 @@ export async function POST(request: Request) {
       : [];
 
     const existingProject: EngineProject | null =
-      body?.project?.format === "aurevant-project" ? migrateProject(body.project) : null;
+      body?.project?.format === "raystra-project" ? migrateProject(body.project) : null;
     const selectedId = typeof body?.selectedId === "string" ? body.selectedId : undefined;
     const isCreation = createPattern.test(message);
 
     // 1. Multi-Provider Free LLM Tool Agent (Groq / Gemini / OpenRouter / NIM / FreeModel / Ollama)
-    if (hasConfiguredLlmProvider() && process.env.AUREVANT_AI_ENABLE_GAMES_PROVIDER === "true") {
+    if (hasConfiguredLlmProvider() && process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER === "true") {
       const seedProject = existingProject ?? migrateProject(generateFromPrompt(message));
-      const llm = await callAurevantLLM({
+      const llm = await callRaystraLLM({
         temperature: 0.25,
         maxTokens: 1800,
         timeoutMs: 24000,
@@ -188,7 +188,7 @@ export async function POST(request: Request) {
           { label: "Generated Gameplay Scripts", detail: `${project.scripts.length} script(s) created in Code workspace`, status: "done" }
         ];
         return NextResponse.json({
-          reply: `Created an editable ${project.genre} ${project.dimension} project (“${project.title}”) with ${project.entities.length} scene objects, ${project.levels.length} level(s), atmospheric lighting/fog, and ${project.scripts.length} script(s). Press Play to test or open Assets to attach real CC0 3D models.`,
+          reply: `Created an editable ${project.genre} ${project.dimension} project (â€œ${project.title}â€) with ${project.entities.length} scene objects, ${project.levels.length} level(s), atmospheric lighting/fog, and ${project.scripts.length} script(s). Press Play to test or open Assets to attach real CC0 3D models.`,
           project,
           steps,
           changed: true,
@@ -220,7 +220,7 @@ export async function POST(request: Request) {
       created: false
     });
   } catch (error) {
-    console.error("AUREVANT Games AI error:", error);
-    return NextResponse.json({ error: "AUREVANT Games AI could not process this request." }, { status: 400 });
+    console.error("RAYSTRA Games AI error:", error);
+    return NextResponse.json({ error: "RAYSTRA Games AI could not process this request." }, { status: 400 });
   }
 }

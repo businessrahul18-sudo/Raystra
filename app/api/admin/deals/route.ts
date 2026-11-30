@@ -81,7 +81,7 @@ export async function GET(request: Request) {
 
     const { data: orders, error: ordersError } =
       await adminClient
-        .from("aurevant_orders")
+        .from("raystra_orders")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(200);
@@ -126,7 +126,7 @@ export async function GET(request: Request) {
       profilesResult,
     ] = await Promise.all([
       adminClient
-        .from("aurevant_payments")
+        .from("raystra_payments")
         .select(
           "id, order_id, payment_method, provider, amount, currency, status, created_at"
         )
@@ -134,7 +134,7 @@ export async function GET(request: Request) {
         .order("created_at", { ascending: false }),
 
       adminClient
-        .from("aurevant_escrows")
+        .from("raystra_escrows")
         .select(
           "id, order_id, amount, currency, status, locked_at, released_at, created_at"
         )
@@ -142,7 +142,7 @@ export async function GET(request: Request) {
         .order("created_at", { ascending: false }),
 
       adminClient
-        .from("aurevant_payouts")
+        .from("raystra_payouts")
         .select(
           "id, order_id, seller_id, amount, currency, status, created_at"
         )

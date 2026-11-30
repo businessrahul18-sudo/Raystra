@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import AurevantAccountMenu from "@/components/AurevantAccountMenu";
-import AurevantFxConverter from "@/components/AurevantFxConverter";
+import RaystraAccountMenu from "@/components/RaystraAccountMenu";
+import RaystraFxConverter from "@/components/RaystraFxConverter";
 import { getSupabaseClient } from "../../../lib/supabase";
 
 type SavedSearch = { id: number; name: string; query: string; category: string; collection: string; location: string; condition: string; maxPrice: string; createdAt: string };
@@ -85,7 +85,7 @@ const assetPriceLabel = (asset: Asset) => {
   return money(asset.price, asset.currency);
 };
 
-export default function AurevantMarketplaceDiscoverPage() {
+export default function RaystraMarketplaceDiscoverPage() {
   const [query, setQuery] = useState("");
   const [dbAssets, setDbAssets] = useState<Asset[]>([]);
   const [listingLoadState, setListingLoadState] = useState<"loading" | "ready" | "error">("loading");
@@ -204,9 +204,9 @@ export default function AurevantMarketplaceDiscoverPage() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("aurevant-watchlist-v1");
+      const saved = window.localStorage.getItem("raystra-watchlist-v1");
       if (saved) setFavorites(JSON.parse(saved) as (string | number)[]);
-      const savedSearchData = window.localStorage.getItem("aurevant-saved-searches-v1");
+      const savedSearchData = window.localStorage.getItem("raystra-saved-searches-v1");
       if (savedSearchData) setSavedSearches(JSON.parse(savedSearchData) as SavedSearch[]);
     } catch { /* Local storage optional */ }
   }, []);
@@ -215,7 +215,7 @@ export default function AurevantMarketplaceDiscoverPage() {
     setFavorites((current) => {
       const exists = current.some((item) => String(item) === String(id));
       const next = exists ? current.filter((item) => String(item) !== String(id)) : [...current, id];
-      try { window.localStorage.setItem("aurevant-watchlist-v1", JSON.stringify(next)); } catch { /* optional */ }
+      try { window.localStorage.setItem("raystra-watchlist-v1", JSON.stringify(next)); } catch { /* optional */ }
       return next;
     });
   };
@@ -251,23 +251,23 @@ export default function AurevantMarketplaceDiscoverPage() {
     const item: SavedSearch = { id: Date.now(), name: name.trim().slice(0, 80), query, category, collection, location, condition, maxPrice, createdAt: new Date().toLocaleDateString() };
     setSavedSearches((current) => {
       const next = [item, ...current].slice(0, 20);
-      try { window.localStorage.setItem("aurevant-saved-searches-v1", JSON.stringify(next)); } catch { /* optional */ }
+      try { window.localStorage.setItem("raystra-saved-searches-v1", JSON.stringify(next)); } catch { /* optional */ }
       return next;
     });
-    setNotice(`Saved search “${item.name}” on this browser.`);
+    setNotice(`Saved search â€œ${item.name}â€ on this browser.`);
   };
 
   const applySavedSearch = (item: SavedSearch) => {
     setQuery(item.query); setCategory(item.category); setCollection(item.collection);
     setLocation(item.location); setCondition(item.condition); setMaxPrice(item.maxPrice);
-    setShowFavorites(false); setNotice(`Applied saved search “${item.name}”.`);
+    setShowFavorites(false); setNotice(`Applied saved search â€œ${item.name}â€.`);
     document.getElementById("discover")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const deleteSavedSearch = (id: number) => {
     setSavedSearches((current) => {
       const next = current.filter((item) => item.id !== id);
-      try { window.localStorage.setItem("aurevant-saved-searches-v1", JSON.stringify(next)); } catch { /* optional */ }
+      try { window.localStorage.setItem("raystra-saved-searches-v1", JSON.stringify(next)); } catch { /* optional */ }
       return next;
     });
   };
@@ -323,7 +323,7 @@ export default function AurevantMarketplaceDiscoverPage() {
   const outlineButton: React.CSSProperties = { ...buttonStyle, background: "transparent", color: "#d8bd85" };
 
   return (
-    <main className="aurevant-marketplace" style={{ minHeight: "100vh", background: "#080808", color: "#f5f0e6", fontFamily: "Arial, Helvetica, sans-serif" }}>
+    <main className="raystra-marketplace" style={{ minHeight: "100vh", background: "#080808", color: "#f5f0e6", fontFamily: "Arial, Helvetica, sans-serif" }}>
       <style>{`
         @keyframes avFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
         .av-hero { animation: avFadeUp .7s ease both; }
@@ -340,27 +340,27 @@ export default function AurevantMarketplaceDiscoverPage() {
       `}</style>
 
       <header style={{ position: "relative", zIndex: 100, borderBottom: "1px solid #2b251a", padding: "18px clamp(18px, 5vw, 72px)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 18, flexWrap: "wrap", background: "#080808" }}>
-        <Link href="/marketplace" style={{ color: "#d7b873", textDecoration: "none", letterSpacing: 5, fontSize: 22, fontWeight: 800 }}>AUREVANT</Link>
+        <Link href="/marketplace" style={{ color: "#d7b873", textDecoration: "none", letterSpacing: 5, fontSize: 22, fontWeight: 800 }}>RAYSTRA</Link>
         <nav style={{ display: "flex", alignItems: "center", gap: 15, flexWrap: "wrap", fontSize: 13 }}>
           <Link href="/" style={{ color: "#c9c0b0", textDecoration: "none" }}>Company</Link>
           <Link href="/marketplace" style={{ color: "#c9c0b0", textDecoration: "none" }}>Marketplace Home</Link>
           <Link href="/games-studio" style={{ color: "#c9c0b0", textDecoration: "none" }}>Games Studio</Link>
           <Link href="/silicon" style={{ color: "#c9c0b0", textDecoration: "none" }}>Silicon Lab</Link>
-          <Link href="/sell" style={{ color: "#d7b873", textDecoration: "none" }}>Sell an Asset ↗</Link>
+          <Link href="/sell" style={{ color: "#d7b873", textDecoration: "none" }}>Sell an Asset â†—</Link>
           <button type="button" style={outlineButton} onClick={() => { setShowFavorites((v) => !v); window.scrollTo({ top: 450, behavior: "smooth" }); }}>
             {showFavorites ? "View all assets" : `Watchlist (${favorites.length})`}
           </button>
-          <AurevantAccountMenu />
+          <RaystraAccountMenu />
         </nav>
       </header>
 
       <section className="av-hero" style={{ padding: "34px clamp(18px, 5vw, 72px) 22px", background: "radial-gradient(ellipse at 75% 10%, #292216 0%, #0b0b0a 42%, #080808 75%)" }}>
-        <p style={{ color: "#d7b873", letterSpacing: 4, textTransform: "uppercase", fontSize: 11, fontWeight: 700 }}>The AUREVANT private marketplace</p>
+        <p style={{ color: "#d7b873", letterSpacing: 4, textTransform: "uppercase", fontSize: 11, fontWeight: 700 }}>The RAYSTRA private marketplace</p>
         <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: "clamp(34px, 5vw, 58px)", lineHeight: 1.02, maxWidth: 850, margin: "12px 0" }}>Exceptional assets.<br/><em style={{ color: "#d7b873" }}>Considered acquisitions.</em></h1>
         <p style={{ color: "#aaa397", lineHeight: 1.65, maxWidth: 640, fontSize: 14, margin: "10px 0" }}>Discover approved opportunities across supercars, aviation, yachts, luxury real estate, business equity, and enterprise AI compute infrastructure.</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16 }}>
-          <a href="#discover" style={{ ...buttonStyle, textDecoration: "none" }}>Discover assets ↓</a>
-          <Link href="/sell" style={{ ...outlineButton, textDecoration: "none" }}>List an asset ↗</Link>
+          <a href="#discover" style={{ ...buttonStyle, textDecoration: "none" }}>Discover assets â†“</a>
+          <Link href="/sell" style={{ ...outlineButton, textDecoration: "none" }}>List an asset â†—</Link>
         </div>
       </section>
 
@@ -380,8 +380,8 @@ export default function AurevantMarketplaceDiscoverPage() {
       <section id="discover" style={{ padding: "20px clamp(18px, 5vw, 72px) 60px", scrollMarginTop: 78 }}>
         <div className="av-quick-search" style={{ padding: "12px 0", marginBottom: 20 }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center", maxWidth: 1000 }}>
-            <div style={{ color: "#d7b873", fontSize: 18 }}>⌕</div>
-            <input aria-label="Search all marketplace assets" className="av-market-input" style={{ ...fieldStyle, flex: 1, borderRadius: 999, padding: "14px 18px", background: "#11100e" }} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search supercars, yachts, jets, AI GPU clusters, companies or locations…" />
+            <div style={{ color: "#d7b873", fontSize: 18 }}>âŒ•</div>
+            <input aria-label="Search all marketplace assets" className="av-market-input" style={{ ...fieldStyle, flex: 1, borderRadius: 999, padding: "14px 18px", background: "#11100e" }} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search supercars, yachts, jets, AI GPU clusters, companies or locationsâ€¦" />
             <button type="button" className="av-action" style={{ ...buttonStyle, borderRadius: 999, padding: "13px 20px" }} onClick={() => document.getElementById("av-advanced-filters")?.scrollIntoView({ behavior: "smooth", block: "center" })}>Filters</button>
           </div>
         </div>
@@ -390,7 +390,7 @@ export default function AurevantMarketplaceDiscoverPage() {
           <div>
             <p style={{ color: "#d7b873", letterSpacing: 3, fontSize: 10, textTransform: "uppercase" }}>Explore the collection</p>
             <h2 style={{ fontSize: "clamp(27px, 4vw, 40px)", fontWeight: 400, margin: "8px 0" }}>{showFavorites ? "Your watchlist" : "The marketplace"}</h2>
-            <p style={{ color: "#999184", fontSize: 13 }}>{listingLoadState === "loading" ? "Loading approved listings…" : `${filteredAssets.length} matching listing${filteredAssets.length === 1 ? "" : "s"}`}</p>
+            <p style={{ color: "#999184", fontSize: 13 }}>{listingLoadState === "loading" ? "Loading approved listingsâ€¦" : `${filteredAssets.length} matching listing${filteredAssets.length === 1 ? "" : "s"}`}</p>
           </div>
           <button style={outlineButton} onClick={resetFilters}>Reset filters</button>
         </div>
@@ -403,7 +403,7 @@ export default function AurevantMarketplaceDiscoverPage() {
             <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Location<input className="av-market-input" style={fieldStyle} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Dubai, Monaco, Mumbai" /></label>
             <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Condition<select className="av-market-input" style={fieldStyle} value={condition} onChange={(e) => setCondition(e.target.value)}>{["Any condition", "New", "Excellent", "Good", "Pre-owned", "Early-stage", "Growth-stage", "Established business", "Not applicable"].map((item) => <option key={item}>{item}</option>)}</select></label>
             <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Maximum asking price<input className="av-market-input" style={fieldStyle} type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} /></label>
-            <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Sort by<select className="av-market-input" style={fieldStyle} value={sort} onChange={(e) => setSort(e.target.value)}><option value="featured">Featured first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name A–Z</option></select></label>
+            <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Sort by<select className="av-market-input" style={fieldStyle} value={sort} onChange={(e) => setSort(e.target.value)}><option value="featured">Featured first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name Aâ€“Z</option></select></label>
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16 }}><button type="button" style={outlineButton} onClick={saveCurrentSearch}>Save this search</button><span style={{ color: "#8e8679", alignSelf: "center", fontSize: 12 }}>Saved searches are stored locally on this browser.</span></div>
           <div style={{ display: "flex", gap: 20, flexWrap: "wrap", marginTop: 16, color: "#d2c8b7", fontSize: 13 }}>
@@ -413,9 +413,9 @@ export default function AurevantMarketplaceDiscoverPage() {
         </div>
 
         {savedSearches.length > 0 && <div style={{ border: "1px solid #30291e", background: "#0c0c0b", borderRadius: 9, padding: 16, marginBottom: 24 }}>
-          <div style={{ color: "#d7b873", fontSize: 10, letterSpacing: 2, marginBottom: 12 }}>YOUR SAVED SEARCHES · THIS BROWSER ONLY</div>
+          <div style={{ color: "#d7b873", fontSize: 10, letterSpacing: 2, marginBottom: 12 }}>YOUR SAVED SEARCHES Â· THIS BROWSER ONLY</div>
           <div style={{ display: "grid", gap: 9 }}>{savedSearches.map((item) => <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, borderTop: "1px solid #282319", paddingTop: 10 }}>
-            <div><div style={{ color: "#eee4d2", fontSize: 13 }}>{item.name}</div><div style={{ color: "#8e8679", fontSize: 11, marginTop: 4 }}>{[item.query, item.category !== "All categories" ? item.category : "", item.location, item.maxPrice ? `Up to ${Number(item.maxPrice).toLocaleString("en-US")}` : ""].filter(Boolean).join(" · ")}</div></div>
+            <div><div style={{ color: "#eee4d2", fontSize: 13 }}>{item.name}</div><div style={{ color: "#8e8679", fontSize: 11, marginTop: 4 }}>{[item.query, item.category !== "All categories" ? item.category : "", item.location, item.maxPrice ? `Up to ${Number(item.maxPrice).toLocaleString("en-US")}` : ""].filter(Boolean).join(" Â· ")}</div></div>
             <div style={{ display: "flex", gap: 8 }}><button type="button" style={outlineButton} onClick={() => applySavedSearch(item)}>Apply</button><button type="button" style={{ ...outlineButton, borderColor: "#49312b", color: "#d4a49b" }} onClick={() => deleteSavedSearch(item.id)}>Delete</button></div>
           </div>)}</div>
         </div>}
@@ -445,7 +445,7 @@ export default function AurevantMarketplaceDiscoverPage() {
                     onClick={(event) => { event.stopPropagation(); toggleFavorite(asset.id); }}
                     style={{ position: "absolute", top: 12, right: 12, border: "1px solid #75613b", background: "#090909e8", color: favorites.some((id) => String(id) === String(asset.id)) ? "#e5bb68" : "#f5f0e6", borderRadius: "50%", width: 40, height: 40, fontSize: 20, cursor: "pointer" }}
                   >
-                    {favorites.some((id) => String(id) === String(asset.id)) ? "♥" : "♡"}
+                    {favorites.some((id) => String(id) === String(asset.id)) ? "â™¥" : "â™¡"}
                   </button>
                 </div>
                 <div style={{ padding: 18, display: "flex", flexDirection: "column", flex: 1 }}>
@@ -455,12 +455,12 @@ export default function AurevantMarketplaceDiscoverPage() {
                   </div>
                   <h3 style={{ fontSize: 20, fontWeight: 500, margin: "10px 0 6px", fontFamily: "Georgia, serif" }}>{asset.name}</h3>
                   <div style={{ color: "#e0c486", fontSize: 18, fontFamily: "Georgia, serif", marginBottom: 8 }}>{assetPriceLabel(asset)}</div>
-                  <p style={{ color: "#9e978a", fontSize: 12, margin: "0 0 10px" }}>⌖ {asset.location}</p>
-                  <p style={{ color: "#b8b0a3", fontSize: 13, lineHeight: 1.6, flex: 1 }}>{asset.description.slice(0, 140)}{asset.description.length > 140 ? "…" : ""}</p>
+                  <p style={{ color: "#9e978a", fontSize: 12, margin: "0 0 10px" }}>âŒ– {asset.location}</p>
+                  <p style={{ color: "#b8b0a3", fontSize: 13, lineHeight: 1.6, flex: 1 }}>{asset.description.slice(0, 140)}{asset.description.length > 140 ? "â€¦" : ""}</p>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "8px 0 14px" }}>
                     <span style={{ border: "1px solid #413827", padding: "5px 7px", borderRadius: 4, color: "#c6bdad", fontSize: 10 }}>{asset.condition || "Not specified"}</span>
                     {asset.seller_verification_status === "verified" && (
-                      <span style={{ border: "1px solid #52674a", padding: "5px 7px", borderRadius: 4, color: "#b9d6aa", fontSize: 10, fontWeight: 700 }}>✓ VERIFIED SELLER</span>
+                      <span style={{ border: "1px solid #52674a", padding: "5px 7px", borderRadius: 4, color: "#b9d6aa", fontSize: 10, fontWeight: 700 }}>âœ“ VERIFIED SELLER</span>
                     )}
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
@@ -476,7 +476,7 @@ export default function AurevantMarketplaceDiscoverPage() {
                         setBuyAsset(asset);
                       }}
                     >
-                      Buy Now (Sandbox) →
+                      Buy Now (Sandbox) â†’
                     </button>
                   </div>
                 </div>
@@ -485,7 +485,7 @@ export default function AurevantMarketplaceDiscoverPage() {
           </div>
         ) : (
           <div style={{ border: "1px solid #30291e", borderRadius: 8, padding: 35, textAlign: "center", color: "#aaa397" }}>
-            {listingLoadState === "loading" ? "Connecting to the approved marketplace collection…"
+            {listingLoadState === "loading" ? "Connecting to the approved marketplace collectionâ€¦"
               : listingLoadState === "error" ? <><strong style={{ color: "#e6c98f" }}>Marketplace connection issue</strong><p>{listingLoadError}</p><button type="button" className="av-action" style={buttonStyle} onClick={() => window.location.reload()}>Retry loading</button></>
               : dbAssets.length === 0 ? "There are no approved live listings in the database yet. Pending submissions appear after admin approval."
               : "No matching assets. Try changing your filters or reset them."}
@@ -493,18 +493,18 @@ export default function AurevantMarketplaceDiscoverPage() {
         )}
       </section>
 
-      <AurevantFxConverter />
+      <RaystraFxConverter />
 
       <section style={{ margin: "40px clamp(18px, 5vw, 72px) 60px", padding: "30px clamp(18px, 4vw, 42px)", border: "1px solid #4a3b25", borderRadius: 10, background: "linear-gradient(120deg, #17130d, #0d0d0c)" }}>
-        <p style={{ color: "#d7b873", letterSpacing: 3, fontSize: 10 }}>SELL WITH AUREVANT</p>
+        <p style={{ color: "#d7b873", letterSpacing: 3, fontSize: 10 }}>SELL WITH RAYSTRA</p>
         <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 32, margin: "10px 0" }}>Have an exceptional asset or AI hardware cluster?</h2>
         <p style={{ color: "#aaa397", lineHeight: 1.8, maxWidth: 650, fontSize: 14 }}>Prepare a listing for review. Ownership, authenticity and transaction checks are required before any listing is approved.</p>
-        <Link href="/sell" style={{ ...buttonStyle, display: "inline-block", textDecoration: "none", marginTop: 10 }}>Open Seller Studio ↗</Link>
+        <Link href="/sell" style={{ ...buttonStyle, display: "inline-block", textDecoration: "none", marginTop: 10 }}>Open Seller Studio â†—</Link>
       </section>
 
       <footer style={{ borderTop: "1px solid #2b251a", padding: "25px clamp(18px, 5vw, 72px)", color: "#81796c", fontSize: 11, lineHeight: 1.8 }}>
-        <div style={{ color: "#d7b873", letterSpacing: 4, marginBottom: 10 }}>AUREVANT</div>
-        Only approved listings from the AUREVANT platform are shown here. Any acquisition requires independent legal, title, and authenticity due diligence.
+        <div style={{ color: "#d7b873", letterSpacing: 4, marginBottom: 10 }}>RAYSTRA</div>
+        Only approved listings from the RAYSTRA platform are shown here. Any acquisition requires independent legal, title, and authenticity due diligence.
       </footer>
 
       {(selected || enquiryAsset || notice || buyAsset) && (
@@ -512,25 +512,25 @@ export default function AurevantMarketplaceDiscoverPage() {
           <div className="av-modal" onClick={(e) => e.stopPropagation()} style={{ width: "min(100%, 700px)", maxHeight: "92vh", overflowY: "auto", background: "#10100f", border: "1px solid #5a4728", borderRadius: 12, padding: 24, boxShadow: "0 20px 80px #000b" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, borderBottom: "1px solid #30291e", paddingBottom: 16 }}>
               <div>
-                <div style={{ color: "#d7b873", letterSpacing: 3, fontSize: 12, fontFamily: "Georgia, serif" }}>AUREVANT</div>
+                <div style={{ color: "#d7b873", letterSpacing: 3, fontSize: 12, fontFamily: "Georgia, serif" }}>RAYSTRA</div>
                 <div style={{ color: "#81796c", fontSize: 9, letterSpacing: 2, marginTop: 5 }}>PRIVATE ASSET MARKETPLACE</div>
               </div>
-              <button type="button" style={outlineButton} onClick={closeAllModals}>Close ✕</button>
+              <button type="button" style={outlineButton} onClick={closeAllModals}>Close âœ•</button>
             </div>
 
             {notice ? (
               <div style={{ padding: "30px 5px" }}>
-                <div style={{ color: "#b9d6aa", fontSize: 30, marginBottom: 15 }}>✓</div>
+                <div style={{ color: "#b9d6aa", fontSize: 30, marginBottom: 15 }}>âœ“</div>
                 <h2 style={{ color: "#e8dfcf", fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 26 }}>{notice}</h2>
                 <button type="button" style={{ ...buttonStyle, marginTop: 14 }} onClick={closeAllModals}>Continue exploring</button>
               </div>
             ) : buyAsset ? (
               <div style={{ paddingTop: 20 }}>
-                <p style={{ color: "#d7b873", letterSpacing: 3, fontSize: 10 }}>PRIVATE ACQUISITION · SANDBOX</p>
+                <p style={{ color: "#d7b873", letterSpacing: 3, fontSize: 10 }}>PRIVATE ACQUISITION Â· SANDBOX</p>
                 <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 28, margin: "8px 0" }}>Sandbox Checkout</h2>
                 {buyAsset.image && <img src={buyAsset.image} alt={buyAsset.name} style={{ width: "100%", height: 210, objectFit: "cover", borderRadius: 8, margin: "14px 0" }} />}
                 <h3 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 22, margin: "6px 0" }}>{buyAsset.name}</h3>
-                <p style={{ color: "#aaa397", fontSize: 12 }}>{buyAsset.category} · {buyAsset.location}</p>
+                <p style={{ color: "#aaa397", fontSize: 12 }}>{buyAsset.category} Â· {buyAsset.location}</p>
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: "1px solid #30291e", fontSize: 13 }}>
                   <span style={{ color: "#aaa397" }}>Asset price</span>
                   <strong>{assetPriceLabel(buyAsset)}</strong>
@@ -541,7 +541,7 @@ export default function AurevantMarketplaceDiscoverPage() {
                   <div style={{ border: "1px solid #52674a", background: "#152016", borderRadius: 8, padding: 16, marginTop: 16 }}>
                     <p style={{ color: "#b9d6aa", fontSize: 15, margin: "0 0 8px" }}>Sandbox order created</p>
                     <p style={{ color: "#aaa397", fontSize: 12, margin: "0 0 6px" }}>Reference: {buyResult.order_number || buyResult.order_id || "Created"}</p>
-                    <p style={{ color: "#d7b873", fontSize: 11, margin: 0 }}>Demo transaction only · No real payment processed.</p>
+                    <p style={{ color: "#d7b873", fontSize: 11, margin: 0 }}>Demo transaction only Â· No real payment processed.</p>
                   </div>
                 )}
 
@@ -572,11 +572,11 @@ export default function AurevantMarketplaceDiscoverPage() {
                       }
                     }}
                   >
-                    {buyLoading ? "Creating sandbox order…" : buyResult ? "Sandbox Order Created" : "Confirm Sandbox Order →"}
+                    {buyLoading ? "Creating sandbox orderâ€¦" : buyResult ? "Sandbox Order Created" : "Confirm Sandbox Order â†’"}
                   </button>
                   {buyAsset.listingId && (
                     <Link href={`/checkout?listing_id=${encodeURIComponent(buyAsset.listingId)}`} style={{ ...outlineButton, display: "block", textAlign: "center", textDecoration: "none" }}>
-                      Open Full Checkout Page (with FX summary) ↗
+                      Open Full Checkout Page (with FX summary) â†—
                     </Link>
                   )}
                 </div>
@@ -600,8 +600,8 @@ export default function AurevantMarketplaceDiscoverPage() {
                         <img src={selectedImages[activeImageIndex]} alt={`${selected.name} - Photo ${activeImageIndex + 1}`} style={{ width: "100%", height: 340, objectFit: "cover", display: "block" }} draggable={false} />
                         {selectedImages.length > 1 && (
                           <>
-                            <button type="button" disabled={activeImageIndex === 0} onClick={() => setActiveImageIndex((i) => i - 1)} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", background: "#090909dd", color: "#d7b873", border: "1px solid #75613b", borderRadius: "50%", width: 40, height: 40, cursor: "pointer" }}>←</button>
-                            <button type="button" disabled={activeImageIndex === selectedImages.length - 1} onClick={() => setActiveImageIndex((i) => i + 1)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "#090909dd", color: "#d7b873", border: "1px solid #75613b", borderRadius: "50%", width: 40, height: 40, cursor: "pointer" }}>→</button>
+                            <button type="button" disabled={activeImageIndex === 0} onClick={() => setActiveImageIndex((i) => i - 1)} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", background: "#090909dd", color: "#d7b873", border: "1px solid #75613b", borderRadius: "50%", width: 40, height: 40, cursor: "pointer" }}>â†</button>
+                            <button type="button" disabled={activeImageIndex === selectedImages.length - 1} onClick={() => setActiveImageIndex((i) => i + 1)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "#090909dd", color: "#d7b873", border: "1px solid #75613b", borderRadius: "50%", width: 40, height: 40, cursor: "pointer" }}>â†’</button>
                           </>
                         )}
                       </div>
@@ -619,8 +619,8 @@ export default function AurevantMarketplaceDiscoverPage() {
                 </div>
                 <p style={{ color: "#aaa397", lineHeight: 1.8, fontSize: 14, whiteSpace: "pre-wrap" }}>{selected.description}</p>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 18 }}>
-                  <button type="button" style={{ ...outlineButton, width: "100%" }} onClick={() => { setEnquiryAsset(selected); setSelected(null); }}>Private enquiry →</button>
-                  <button type="button" style={{ ...buttonStyle, width: "100%", background: "linear-gradient(100deg, #b89a54, #f0d99a, #c4a65e)" }} onClick={() => { const target = selected; setSelected(null); setBuyAsset(target); }}>Start sandbox acquisition →</button>
+                  <button type="button" style={{ ...outlineButton, width: "100%" }} onClick={() => { setEnquiryAsset(selected); setSelected(null); }}>Private enquiry â†’</button>
+                  <button type="button" style={{ ...buttonStyle, width: "100%", background: "linear-gradient(100deg, #b89a54, #f0d99a, #c4a65e)" }} onClick={() => { const target = selected; setSelected(null); setBuyAsset(target); }}>Start sandbox acquisition â†’</button>
                 </div>
               </>
             ) : enquiryAsset ? (
@@ -631,7 +631,7 @@ export default function AurevantMarketplaceDiscoverPage() {
                   <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 13 }}>Full name<input required maxLength={100} style={fieldStyle} value={buyerName} onChange={(e) => setBuyerName(e.target.value)} /></label>
                   <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 13 }}>Email address<input required type="email" maxLength={254} style={fieldStyle} value={buyerEmail} onChange={(e) => setBuyerEmail(e.target.value)} /></label>
                   <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 13 }}>Message<textarea required minLength={10} maxLength={1500} rows={4} style={fieldStyle} value={buyerMessage} onChange={(e) => setBuyerMessage(e.target.value)} placeholder="Tell us about your interest in this asset..." /></label>
-                  <button type="submit" style={{ ...buttonStyle, width: "100%" }}>Submit Private Enquiry →</button>
+                  <button type="submit" style={{ ...buttonStyle, width: "100%" }}>Submit Private Enquiry â†’</button>
                 </form>
               </>
             ) : null}

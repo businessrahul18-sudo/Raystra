@@ -1,5 +1,5 @@
-import AurevantEngineWorkbench from "@/components/AurevantEngineWorkbench";
+import RaystraEngineWorkbench from "@/components/RaystraEngineWorkbench";
 
 export default function GamesStudioPage() {
-  return <AurevantEngineWorkbench initialMode="chat" />;
+  return <RaystraEngineWorkbench initialMode="chat" />;
 }

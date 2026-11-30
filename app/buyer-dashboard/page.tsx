@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
-import { BUYER_MEMBERSHIP_TIERS } from "@/lib/aurevant-commerce/plans";
+import { BUYER_MEMBERSHIP_TIERS } from "@/lib/raystra-commerce/plans";
 
 type Membership = {
   id?: string;
@@ -58,7 +58,7 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 const defaultBenefits: Record<string, string[]> = {
   private: [
-    "Browse the AUREVANT luxury marketplace",
+    "Browse the RAYSTRA luxury marketplace",
     "Save your favourite assets",
     "Send standard purchase enquiries",
   ],
@@ -98,7 +98,7 @@ function formatDate(value?: string | null) {
 
 function money(value: number | string | undefined, currency = "INR") {
   const amount = Number(value);
-  if (!Number.isFinite(amount)) return "—";
+  if (!Number.isFinite(amount)) return "â€”";
 
   try {
     return new Intl.NumberFormat("en-IN", {
@@ -246,7 +246,7 @@ useEffect(() => {
       }
 
       try {
-        const saved = localStorage.getItem("aurevant-watchlist-v1");
+        const saved = localStorage.getItem("raystra-watchlist-v1");
         if (saved) {
           const parsed = JSON.parse(saved);
           setWatchlistCount(Array.isArray(parsed) ? parsed.length : 0);
@@ -270,7 +270,7 @@ useEffect(() => {
 
     const handleWatchlistUpdate = () => {
       try {
-        const saved = localStorage.getItem("aurevant-watchlist-v1");
+        const saved = localStorage.getItem("raystra-watchlist-v1");
         const parsed = saved ? JSON.parse(saved) : [];
         setWatchlistCount(Array.isArray(parsed) ? parsed.length : 0);
       } catch {
@@ -324,16 +324,16 @@ useEffect(() => {
   const displayOrders = orders.slice(0, 4);
 
   const navigation = [
-    { id: "overview", label: "Overview", icon: "◈" },
-    { id: "membership", label: "My Membership", icon: "✧" },
-    { id: "orders", label: "My Acquisitions", icon: "▤" },
-    { id: "offers", label: "Private Offers", icon: "◇" },
+    { id: "overview", label: "Overview", icon: "â—ˆ" },
+    { id: "membership", label: "My Membership", icon: "âœ§" },
+    { id: "orders", label: "My Acquisitions", icon: "â–¤" },
+    { id: "offers", label: "Private Offers", icon: "â—‡" },
   ];
 
   if (loading) {
     return (
       <main className="buyer-shell loading-shell">
-        <div className="loading-logo">AUREVANT</div>
+        <div className="loading-logo">RAYSTRA</div>
         <div className="loading-orbit" />
         <p>Preparing your private experience...</p>
         <div className="loading-line" />
@@ -349,7 +349,7 @@ useEffect(() => {
 
       <header className="topbar">
         <Link href="/marketplace" className="brand">
-          AUREVANT<span>®</span>
+          RAYSTRA<span>Â®</span>
           <small>THE PRIVATE MARKETPLACE</small>
         </Link>
 
@@ -367,7 +367,7 @@ useEffect(() => {
             onClick={() => setMobileMenuOpen((value) => !value)}
             aria-label="Toggle navigation"
           >
-            ☰
+            â˜°
           </button>
         </div>
       </header>
@@ -380,7 +380,7 @@ useEffect(() => {
             </div>
             <div className="profile-info">
               <strong>{userName}</strong>
-              <span>{userEmail || "AUREVANT Client"}</span>
+              <span>{userEmail || "RAYSTRA Client"}</span>
             </div>
           </div>
 
@@ -409,23 +409,23 @@ useEffect(() => {
 
           <div className="sidebar-bottom">
             <div className="concierge-card">
-              <div className="concierge-icon">✦</div>
+              <div className="concierge-icon">âœ¦</div>
               <strong>Personal Concierge</strong>
               <p>Need assistance with an exceptional acquisition?</p>
               <Link href="/marketplace" className="concierge-link">
-                Explore assets <span>↗</span>
+                Explore assets <span>â†—</span>
               </Link>
             </div>
 
             <Link href="/marketplace" className="side-footer-link">
-              ← Back to Marketplace
+              â† Back to Marketplace
             </Link>
           </div>
         </aside>
 
         <section className="main-content">
           <div className="mobile-greeting">
-            <span>YOUR AUREVANT ACCOUNT</span>
+            <span>YOUR RAYSTRA ACCOUNT</span>
             <strong>Hello, {userName}</strong>
           </div>
 
@@ -471,7 +471,7 @@ useEffect(() => {
                 <div className="membership-decoration">A</div>
                 <div className="membership-content">
                   <div className="membership-topline">
-                    <span className="gold-kicker">AUREVANT PRIVILEGE</span>
+                    <span className="gold-kicker">RAYSTRA PRIVILEGE</span>
                     <span className="membership-status">
                       <span className="status-dot" />
                       {titleCase(membershipStatus)}
@@ -487,7 +487,7 @@ useEffect(() => {
                           : "Discover a more personal way to acquire exceptional assets."}
                       </p>
                     </div>
-                    <div className="membership-emblem">✧</div>
+                    <div className="membership-emblem">âœ§</div>
                   </div>
 
                   <div className="membership-bottom">
@@ -509,7 +509,7 @@ useEffect(() => {
                       className="membership-action"
                       onClick={() => setActiveTab("membership")}
                     >
-                      Explore privileges <span>↗</span>
+                      Explore privileges <span>â†—</span>
                     </button>
                   </div>
                 </div>
@@ -517,25 +517,25 @@ useEffect(() => {
 
               <section className="stats-grid reveal delay-two">
                 <StatCard
-                  icon="◇"
+                  icon="â—‡"
                   label="SAVED ASSETS"
                   value={watchlistCount.toString()}
                   description="Your personal shortlist"
                 />
                 <StatCard
-                  icon="▤"
+                  icon="â–¤"
                   label="ACQUISITIONS"
                   value={orders.length.toString()}
                   description="Your order history"
                 />
                 <StatCard
-                  icon="✧"
+                  icon="âœ§"
                   label="COMPLETED"
                   value={completedOrders.toString()}
                   description="Completed orders"
                 />
                 <StatCard
-                  icon="♢"
+                  icon="â™¢"
                   label="PRIVATE OFFERS"
                   value={activeOffers.length.toString()}
                   description="Eligible active offers"
@@ -552,7 +552,7 @@ useEffect(() => {
                     className="text-action"
                     onClick={() => setActiveTab("membership")}
                   >
-                    View all <span>↗</span>
+                    View all <span>â†—</span>
                   </button>
                 </div>
 
@@ -560,7 +560,7 @@ useEffect(() => {
                   {visibleBenefits.slice(0, 4).map((benefit, index) => (
                     <div className="benefit-card" key={`${benefit}-${index}`}>
                       <div className="benefit-icon">
-                        {["✧", "◇", "♢", "✦"][index % 4]}
+                        {["âœ§", "â—‡", "â™¢", "âœ¦"][index % 4]}
                       </div>
                       <div>
                         <strong>{benefit}</strong>
@@ -581,7 +581,7 @@ useEffect(() => {
                     className="text-action"
                     onClick={() => setActiveTab("orders")}
                   >
-                    View all <span>↗</span>
+                    View all <span>â†—</span>
                   </button>
                 </div>
 
@@ -595,10 +595,10 @@ useEffect(() => {
                             {order.listing?.title ||
                               order.listing_title ||
                               order.title ||
-                              "AUREVANT acquisition"}
+                              "RAYSTRA acquisition"}
                           </strong>
                           <span>
-                            Order #{order.id.slice(0, 8)} ·{" "}
+                            Order #{order.id.slice(0, 8)} Â·{" "}
                             {formatDate(order.created_at)}
                           </span>
                         </div>
@@ -620,7 +620,7 @@ useEffect(() => {
                   </div>
                 ) : (
                   <EmptyState
-                    icon="◇"
+                    icon="â—‡"
                     title="Your next extraordinary acquisition awaits"
                     description="Explore exceptional assets and begin building your private collection."
                     action="Explore marketplace"
@@ -639,7 +639,7 @@ useEffect(() => {
                   </p>
                 </div>
                 <Link href="/marketplace" className="gold-button">
-                  Explore marketplace <span>↗</span>
+                  Explore marketplace <span>â†—</span>
                 </Link>
               </section>
             </>
@@ -650,7 +650,7 @@ useEffect(() => {
               <div className="eyebrow">A MORE PERSONAL EXPERIENCE</div>
               <h1>My <em>Membership</em></h1>
               <p className="tab-intro">
-                Your AUREVANT membership brings exceptional opportunities
+                Your RAYSTRA membership brings exceptional opportunities
                 closer, with privileges designed around your acquisitions.
               </p>
 
@@ -675,7 +675,7 @@ useEffect(() => {
                   </p>
                 )}
                 <p className="small-note">
-                  Membership activation is subject to AUREVANT verification.
+                  Membership activation is subject to RAYSTRA verification.
                   Online membership payments are not enabled yet.
                 </p>
               </div>
@@ -690,7 +690,7 @@ useEffect(() => {
               <div className="full-benefit-list">
                 {visibleBenefits.map((benefit, index) => (
                   <div className="full-benefit" key={`${benefit}-${index}`}>
-                    <span className="check-mark">✦</span>
+                    <span className="check-mark">âœ¦</span>
                     <span>{benefit}</span>
                   </div>
                 ))}
@@ -707,7 +707,7 @@ useEffect(() => {
                   <div className="full-benefit-list">
                     {purchasePerks.map((perk, index) => (
                       <div className="full-benefit" key={`${perk}-${index}`}>
-                        <span className="check-mark">✧</span>
+                        <span className="check-mark">âœ§</span>
                         <span>{perk}</span>
                       </div>
                     ))}
@@ -717,7 +717,7 @@ useEffect(() => {
 
               <div className="section-heading membership-heading">
                 <div>
-                  <div className="eyebrow">AUREVANT ECOSYSTEM TIERS</div>
+                  <div className="eyebrow">RAYSTRA ECOSYSTEM TIERS</div>
                   <h2>Compare buyer memberships &amp; booking privileges</h2>
                 </div>
               </div>
@@ -738,13 +738,13 @@ useEffect(() => {
                     >
                       <div className="offer-top">
                         <span className="gold-kicker">{isCurrent ? "CURRENT TIER" : tier.badge}</span>
-                        <span className="offer-symbol">{isCurrent ? "✦" : "✧"}</span>
+                        <span className="offer-symbol">{isCurrent ? "âœ¦" : "âœ§"}</span>
                       </div>
                       <div className="offer-discount" style={{ fontSize: 22, margin: "14px 0 6px" }}>
                         {tier.name}
                       </div>
                       <p style={{ minHeight: "auto", color: "#d9c496", marginBottom: 10 }}>
-                        {tier.priceLabel} · {tier.depositRule}
+                        {tier.priceLabel} Â· {tier.depositRule}
                       </p>
                       <ul style={{ margin: "0 0 12px", paddingLeft: 16, color: "#b6b1a4", fontSize: 11, lineHeight: 1.7 }}>
                         {tier.highlights.map((h) => (
@@ -764,12 +764,12 @@ useEffect(() => {
                 <div>
                   <strong>Interested in a higher membership?</strong>
                   <p>
-                    Contact AUREVANT to learn about available membership
+                    Contact RAYSTRA to learn about available membership
                     options and eligibility.
                   </p>
                 </div>
                 <Link href="/marketplace" className="gold-button">
-                  Explore AUREVANT <span>↗</span>
+                  Explore RAYSTRA <span>â†—</span>
                 </Link>
               </div>
             </section>
@@ -780,7 +780,7 @@ useEffect(() => {
               <div className="eyebrow">YOUR ACQUISITION HISTORY</div>
               <h1>My <em>Acquisitions</em></h1>
               <p className="tab-intro">
-                Keep track of your AUREVANT orders and acquisition journey.
+                Keep track of your RAYSTRA orders and acquisition journey.
               </p>
 
               {orders.length > 0 ? (
@@ -793,10 +793,10 @@ useEffect(() => {
                           {order.listing?.title ||
                             order.listing_title ||
                             order.title ||
-                            "AUREVANT acquisition"}
+                            "RAYSTRA acquisition"}
                         </strong>
                         <span>
-                          Order #{order.id.slice(0, 8)} ·{" "}
+                          Order #{order.id.slice(0, 8)} Â·{" "}
                           {formatDate(order.created_at)}
                         </span>
                       </div>
@@ -818,7 +818,7 @@ useEffect(() => {
                 </div>
               ) : (
                 <EmptyState
-                  icon="▤"
+                  icon="â–¤"
                   title="No acquisitions yet"
                   description="Your order history will appear here once you make an acquisition."
                   action="Explore marketplace"
@@ -833,7 +833,7 @@ useEffect(() => {
               <div className="eyebrow">EXCLUSIVE OPPORTUNITIES</div>
               <h1>Private <em>Offers</em></h1>
               <p className="tab-intro">
-                Seller-approved privileges available to eligible AUREVANT
+                Seller-approved privileges available to eligible RAYSTRA
                 members. Offers are subject to their individual terms.
               </p>
 
@@ -843,7 +843,7 @@ useEffect(() => {
                     <article className="offer-card" key={offer.id}>
                       <div className="offer-top">
                         <span className="gold-kicker">MEMBER PRIVILEGE</span>
-                        <span className="offer-symbol">✧</span>
+                        <span className="offer-symbol">âœ§</span>
                       </div>
                       <div className="offer-discount">
                         {getOfferDiscount(offer)}
@@ -851,7 +851,7 @@ useEffect(() => {
                       <h3>{offer.title || "Exclusive member offer"}</h3>
                       <p>
                         {offer.description ||
-                          "A seller-approved offer for eligible AUREVANT members."}
+                          "A seller-approved offer for eligible RAYSTRA members."}
                       </p>
                       <div className="offer-validity">
                         <span>VALID UNTIL</span>
@@ -864,14 +864,14 @@ useEffect(() => {
                           )}`}
                           className="gold-button offer-button"
                         >
-                          View asset <span>↗</span>
+                          View asset <span>â†—</span>
                         </Link>
                       ) : (
                         <Link
                           href="/marketplace"
                           className="gold-button offer-button"
                         >
-                          Explore assets <span>↗</span>
+                          Explore assets <span>â†—</span>
                         </Link>
                       )}
                     </article>
@@ -879,7 +879,7 @@ useEffect(() => {
                 </div>
               ) : (
                 <EmptyState
-                  icon="✧"
+                  icon="âœ§"
                   title="Your next private opportunity is being curated"
                   description="When a seller-approved offer becomes available for your active membership, it will appear here."
                   action="Explore marketplace"
@@ -896,9 +896,9 @@ useEffect(() => {
           )}
 
           <footer className="dashboard-footer">
-            <span>© {new Date().getFullYear()} AUREVANT</span>
+            <span>Â© {new Date().getFullYear()} RAYSTRA</span>
             <span>THE WORLD OF EXCEPTIONAL ASSETS</span>
-            <Link href="/marketplace">Return to marketplace ↗</Link>
+            <Link href="/marketplace">Return to marketplace â†—</Link>
           </footer>
         </section>
       </div>
@@ -910,7 +910,7 @@ useEffect(() => {
         aria-label="Refresh dashboard"
         title="Refresh dashboard"
       >
-        {refreshing ? "…" : "↻"}
+        {refreshing ? "â€¦" : "â†»"}
       </button>
 
       <style jsx>{styles}</style>
@@ -960,7 +960,7 @@ function EmptyState({
       <h3>{title}</h3>
       <p>{description}</p>
       <Link href={href} className="gold-button">
-        {action} <span>↗</span>
+        {action} <span>â†—</span>
       </Link>
     </div>
   );

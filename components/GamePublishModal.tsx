@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, Copy, ExternalLink, Rocket, X } from "lucide-react";
 import { getSupabaseClient } from "@/lib/supabase";
-import { GAMES_PUBLISHING_TIERS } from "@/lib/aurevant-commerce/plans";
-import type { EngineProject } from "@/lib/aurevant-engine/types";
+import { GAMES_PUBLISHING_TIERS } from "@/lib/raystra-commerce/plans";
+import type { EngineProject } from "@/lib/raystra-engine/types";
 
 type Props = {
   project: EngineProject;
@@ -15,7 +15,7 @@ type Props = {
 export default function GamePublishModal({ project, onClose }: Props) {
   const [title, setTitle] = useState(project.title || "Untitled Game");
   const [description, setDescription] = useState(
-    `${project.genre} ${project.dimension} game built in AUREVANT Games Studio.`
+    `${project.genre} ${project.dimension} game built in RAYSTRA Games Studio.`
   );
   const [tier, setTier] = useState<"indie_launch" | "studio_pro">("indie_launch");
   const [agreed, setAgreed] = useState(false);
@@ -42,7 +42,7 @@ export default function GamePublishModal({ project, onClose }: Props) {
       const { data, error: sessionErr } = await supabase.auth.getSession();
       if (sessionErr || !data.session?.access_token) {
         setNeedsLogin(true);
-        setError("Please sign in with your AUREVANT account to publish to Game Center.");
+        setError("Please sign in with your RAYSTRA account to publish to Game Center.");
         return;
       }
 
@@ -97,13 +97,13 @@ export default function GamePublishModal({ project, onClose }: Props) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
           <div>
             <span style={{ fontSize: 10, letterSpacing: "0.22em", color: "#d5b56d", textTransform: "uppercase" }}>
-              AUREVANT GAME CENTER · COMMERCIAL LAUNCH
+              RAYSTRA GAME CENTER Â· COMMERCIAL LAUNCH
             </span>
             <h2 style={{ margin: "6px 0 4px", fontSize: 22, fontFamily: "Georgia, serif", fontWeight: 400 }}>
               Publish &amp; Monetize Your Game
             </h2>
             <p style={{ margin: 0, fontSize: 12.5, color: "#9aa6bc" }}>
-              Building &amp; testing in AUREVANT Games Studio is <strong>100% Free</strong>. Commercial release uses a transparent <strong>2%–5% revenue share</strong> — you keep 95%–98% of earnings.
+              Building &amp; testing in RAYSTRA Games Studio is <strong>100% Free</strong>. Commercial release uses a transparent <strong>2%â€“5% revenue share</strong> â€” you keep 95%â€“98% of earnings.
             </p>
           </div>
           <button className="av-btn icon-only" onClick={onClose} aria-label="Close publish dialog">
@@ -114,10 +114,10 @@ export default function GamePublishModal({ project, onClose }: Props) {
         {publishedUrl ? (
           <div style={{ border: "1px solid rgba(52,211,153,0.4)", background: "rgba(16,185,129,0.08)", borderRadius: 12, padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#34d399", fontWeight: 600 }}>
-              <CheckCircle2 size={18} /> Game Published to AUREVANT Game Center!
+              <CheckCircle2 size={18} /> Game Published to RAYSTRA Game Center!
             </div>
             <p style={{ margin: 0, fontSize: 13, color: "#cbd5e1" }}>
-              Active commercial plan: <strong>{tier === "studio_pro" ? "AUREVANT Studio Pro (2% share)" : "Indie Commercial Launch (5% share)"}</strong>. Anyone can play your game directly in the browser:
+              Active commercial plan: <strong>{tier === "studio_pro" ? "RAYSTRA Studio Pro (2% share)" : "Indie Commercial Launch (5% share)"}</strong>. Anyone can play your game directly in the browser:
             </p>
             <div style={{ display: "flex", gap: 8, alignItems: "center", background: "#070b12", border: "1px solid #243045", borderRadius: 8, padding: "8px 10px" }}>
               <code style={{ flex: 1, fontSize: 12, color: "#f0d99a", overflow: "hidden", textOverflow: "ellipsis" }}>{fullUrl}</code>
@@ -160,7 +160,7 @@ export default function GamePublishModal({ project, onClose }: Props) {
                   >
                     <span style={{ fontSize: 10, letterSpacing: "0.14em", color: "#d5b56d" }}>{t.badge}</span>
                     <strong style={{ fontSize: 15 }}>{t.name}</strong>
-                    <span style={{ fontSize: 12.5, color: "#f0d99a", fontWeight: 600 }}>{t.priceLabel} · {t.commissionOrRoyalty}</span>
+                    <span style={{ fontSize: 12.5, color: "#f0d99a", fontWeight: 600 }}>{t.priceLabel} Â· {t.commissionOrRoyalty}</span>
                     <ul style={{ margin: "4px 0 0", paddingLeft: 16, fontSize: 11.5, color: "#9aa6bc", lineHeight: 1.55 }}>
                       {t.highlights.map((h) => <li key={h}>{h}</li>)}
                     </ul>
@@ -190,7 +190,7 @@ export default function GamePublishModal({ project, onClose }: Props) {
             <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 12, color: "#cbd5e1", background: "#090d16", padding: 12, borderRadius: 10, border: "1px solid #243045", cursor: "pointer" }}>
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: 2 }} />
               <span>
-                I accept the <strong>AUREVANT Commercial Game Publishing Agreement</strong>: building in Games Studio is free, and commercial earnings generated through this launch carry a <strong>{royaltyPct}% AUREVANT platform revenue share</strong> ({100 - royaltyPct}% creator earnings).
+                I accept the <strong>RAYSTRA Commercial Game Publishing Agreement</strong>: building in Games Studio is free, and commercial earnings generated through this launch carry a <strong>{royaltyPct}% RAYSTRA platform revenue share</strong> ({100 - royaltyPct}% creator earnings).
               </span>
             </label>
 
@@ -200,7 +200,7 @@ export default function GamePublishModal({ project, onClose }: Props) {
                 {needsLogin && (
                   <div style={{ marginTop: 6 }}>
                     <Link href="/login?returnTo=/games-studio/engine" style={{ color: "#f0d99a", fontWeight: 600 }}>
-                      Sign in to AUREVANT →
+                      Sign in to RAYSTRA â†’
                     </Link>
                   </div>
                 )}
@@ -210,7 +210,7 @@ export default function GamePublishModal({ project, onClose }: Props) {
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
               <button className="av-btn" onClick={onClose}>Cancel</button>
               <button className="av-btn primary" onClick={() => void handlePublish()} disabled={busy || !title.trim()}>
-                <Rocket size={13} /> {busy ? "Publishing…" : `Publish Game (${royaltyPct}% Share)`}
+                <Rocket size={13} /> {busy ? "Publishingâ€¦" : `Publish Game (${royaltyPct}% Share)`}
               </button>
             </div>
           </>

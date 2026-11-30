@@ -157,7 +157,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const { data: order, error: readError } = await adminClient
-      .from("aurevant_orders")
+      .from("raystra_orders")
       .select("id, operational_status")
       .eq("id", order_id)
       .maybeSingle();
@@ -183,7 +183,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const { data: updated, error: updateError } = await adminClient
-      .from("aurevant_orders")
+      .from("raystra_orders")
       .update({
         operational_status: status,
         updated_at: new Date().toISOString(),
@@ -206,7 +206,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const { error: auditError } = await adminClient
-      .from("aurevant_deal_audit_logs")
+      .from("raystra_deal_audit_logs")
       .insert({
         order_id,
         actor_id: actorId,

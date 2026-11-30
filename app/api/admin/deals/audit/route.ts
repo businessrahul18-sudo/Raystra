@@ -131,7 +131,7 @@ export async function GET(request: NextRequest) {
         : 50;
 
     let query = adminClient
-      .from("aurevant_deal_audit_logs")
+      .from("raystra_deal_audit_logs")
       .select(
         "id, order_id, actor_id, action, old_status, new_status, note, metadata, created_at"
       )
@@ -237,7 +237,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: order, error: orderError } = await adminClient
-      .from("aurevant_orders")
+      .from("raystra_orders")
       .select("id")
       .eq("id", orderId)
       .maybeSingle();
@@ -252,7 +252,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: log, error: insertError } = await adminClient
-      .from("aurevant_deal_audit_logs")
+      .from("raystra_deal_audit_logs")
       .insert({
         order_id: orderId,
         actor_id: actorId,

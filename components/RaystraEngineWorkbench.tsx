@@ -34,9 +34,9 @@ import {
   Volume2,
   VolumeX
 } from "lucide-react";
-import { engineAudio } from "../lib/aurevant-engine/audio";
-import { applyNaturalCommand } from "../lib/aurevant-engine/commands";
-import { exportStandaloneWebBuild } from "../lib/aurevant-engine/exporter";
+import { engineAudio } from "../lib/raystra-engine/audio";
+import { applyNaturalCommand } from "../lib/raystra-engine/commands";
+import { exportStandaloneWebBuild } from "../lib/raystra-engine/exporter";
 import {
   createRuntimeId,
   createStarterProject,
@@ -46,9 +46,9 @@ import {
   genres,
   migrateProject,
   validateProject
-} from "../lib/aurevant-engine/project";
-import { renderScene3D, type RuntimeTelemetry } from "../lib/aurevant-engine/renderer3d";
-import { deleteAssetBlob, saveAssetBlob } from "../lib/aurevant-engine/storage";
+} from "../lib/raystra-engine/project";
+import { renderScene3D, type RuntimeTelemetry } from "../lib/raystra-engine/renderer3d";
+import { deleteAssetBlob, saveAssetBlob } from "../lib/raystra-engine/storage";
 import type {
   EngineAgentStep,
   EngineAsset,
@@ -56,11 +56,11 @@ import type {
   EngineEntity,
   EngineEntityKind,
   EngineProject
-} from "../lib/aurevant-engine/types";
+} from "../lib/raystra-engine/types";
 import GamePublishModal from "./GamePublishModal";
 import "../app/games-studio/engine/engine.css";
 
-const AUTOSAVE_KEY = "aurevant-engine-autosave-v4";
+const AUTOSAVE_KEY = "raystra-engine-autosave-v4";
 
 const kindLabels: Record<EngineEntityKind, string> = {
   player: "Player", platform: "Platform", enemy: "Enemy", goal: "Goal", npc: "NPC",
@@ -73,22 +73,22 @@ const kindLabels: Record<EngineEntityKind, string> = {
 const STARTER_PROMPTS = [
   {
     title: "3D Hospital Survival Horror",
-    tag: "3D · Horror",
+    tag: "3D Â· Horror",
     prompt: "Create a realistic 3D horror game in an abandoned hospital. Three friends enter, one disappears, and the remaining survivors must solve fuse puzzles, manage inventory, and escape a supernatural creature."
   },
   {
     title: "Night Circuit Hypercar Racing",
-    tag: "3D · Racing",
+    tag: "3D Â· Racing",
     prompt: "Create a 3D racing game on a night asphalt circuit with a player hypercar, AI rival GT car, floodlights, barriers and finish arch."
   },
   {
     title: "Mythic Forest Rescue Quest",
-    tag: "3D · Adventure",
+    tag: "3D Â· Adventure",
     prompt: "Create a 3D Ramayana inspired forest adventure game with two heroes, a kidnapped companion, an ancient forest shrine, moonlight and a demon antagonist."
   },
   {
     title: "Neon 2D Sci-Fi Platformer",
-    tag: "2D · Platformer",
+    tag: "2D Â· Platformer",
     prompt: "Create a 2D sci-fi platformer game with elevated platforms, energy cores to collect, patrol enemies and a glowing portal exit."
   }
 ];
@@ -107,7 +107,7 @@ function makeMessage(
 type StudioMode = "chat" | "studio" | "viewport";
 type DrawerTab = "scene" | "inspector" | "assets" | "systems" | "code" | "build";
 
-export default function AurevantEngineWorkbench({ initialMode = "studio" }: { initialMode?: StudioMode }) {
+export default function RaystraEngineWorkbench({ initialMode = "studio" }: { initialMode?: StudioMode }) {
   const [project, setProject] = useState<EngineProject>(freshProject);
   const [mode, setMode] = useState<StudioMode>(initialMode);
   const [drawerOpen, setDrawerOpen] = useState(true);
@@ -153,7 +153,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
 
       if (!spawnNew && chosen) {
         patchEntity(chosen.id, { assetUrl: data.gltfUrl, mesh: "gltf" });
-        setNotice(`Applied CC0 3D model “${item.name}” to ${chosen.name}`);
+        setNotice(`Applied CC0 3D model â€œ${item.name}â€ to ${chosen.name}`);
       } else {
         const addedRes = applyNaturalCommand(projectRef.current, "add prop", selected);
         const nextProj = addedRes.project;
@@ -165,7 +165,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
           newest.width = 54;
           newest.height = 54;
           newest.depth = 54;
-          commit(nextProj, `Spawned CC0 3D model “${item.name}” in scene`);
+          commit(nextProj, `Spawned CC0 3D model â€œ${item.name}â€ in scene`);
           setSelected(newest.id);
         }
       }
@@ -226,10 +226,10 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
           makeMessage("user", brief),
           makeMessage(
             "assistant",
-            `Created an editable ${next.genre} ${next.dimension} project (“${next.title}”) with ${next.entities.length} scene objects, ${next.levels.length} level(s), and ${next.scripts.length} script(s). Press Play to test or describe what to add next.`,
+            `Created an editable ${next.genre} ${next.dimension} project (â€œ${next.title}â€) with ${next.entities.length} scene objects, ${next.levels.length} level(s), and ${next.scripts.length} script(s). Press Play to test or describe what to add next.`,
             "done",
             [
-              { label: "Parsed Game Brief", detail: `${next.genre} · ${next.dimension} architecture`, status: "done" },
+              { label: "Parsed Game Brief", detail: `${next.genre} Â· ${next.dimension} architecture`, status: "done" },
               { label: "Built Interactive World", detail: `${next.entities.length} objects across ${next.levels.length} level(s)`, status: "done" }
             ]
           )
@@ -239,7 +239,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
         return;
       }
 
-      const saved = localStorage.getItem(AUTOSAVE_KEY) ?? localStorage.getItem("aurevant-engine-autosave-v3");
+      const saved = localStorage.getItem(AUTOSAVE_KEY) ?? localStorage.getItem("raystra-engine-autosave-v3");
       if (saved) {
         const restored = migrateProject(JSON.parse(saved));
         if (restored && validateProject(restored)) {
@@ -249,7 +249,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
         }
       }
     } catch {
-      setNotice("Ready · Start a new project or describe your game");
+      setNotice("Ready Â· Start a new project or describe your game");
     }
   }, []);
 
@@ -259,7 +259,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
       try {
         localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(project));
       } catch {
-        setNotice("Browser storage full · Save a .aurevant.json backup");
+        setNotice("Browser storage full Â· Save a .raystra.json backup");
       }
     }, 500);
     return () => window.clearTimeout(timer);
@@ -416,7 +416,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
       if (payload.project && (payload.created || payload.changed)) {
         const next = migrateProject(payload.project);
         if (next && validateProject(next)) {
-          commit(next, payload.created ? `Created “${next.title}”` : "Applied AI edit");
+          commit(next, payload.created ? `Created â€œ${next.title}â€` : "Applied AI edit");
           if (payload.created) {
             setSelected(next.entities.find((e) => e.kind === "player" || e.kind === "vehicle")?.id ?? next.entities[0]?.id ?? "");
             if (mode === "chat") setMode("studio");
@@ -433,16 +433,16 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
       const isCreate = /\b(create|make|build|develop|design|generate|start)\b[\s\S]{0,180}\b(game|video game|horror|racing|rpg|platformer|adventure|ramayana)\b/i.test(raw);
       if (isCreate) {
         const next = generateFromPrompt(raw);
-        commit(next, `Created “${next.title}” (offline)`);
+        commit(next, `Created â€œ${next.title}â€ (offline)`);
         setSelected(next.entities[0]?.id ?? "");
         if (mode === "chat") setMode("studio");
         setMessages((old) => [
           ...old,
           makeMessage(
             "assistant",
-            `Generated an editable ${next.genre} ${next.dimension} project (“${next.title}”) locally with ${next.entities.length} objects and ${next.levels.length} level(s).`,
+            `Generated an editable ${next.genre} ${next.dimension} project (â€œ${next.title}â€) locally with ${next.entities.length} objects and ${next.levels.length} level(s).`,
             "done",
-            [{ label: "Offline Project Generator", detail: `${next.entities.length} objects · ${next.scripts.length} scripts`, status: "done" }]
+            [{ label: "Offline Project Generator", detail: `${next.entities.length} objects Â· ${next.scripts.length} scripts`, status: "done" }]
           )
         ]);
       } else {
@@ -462,8 +462,8 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
     try {
       const parsed: unknown = JSON.parse(await file.text());
       const next = migrateProject(parsed);
-      if (!next || !validateProject(next)) throw new Error("Invalid AUREVANT project file");
-      commit(next, `Imported “${next.title}”`);
+      if (!next || !validateProject(next)) throw new Error("Invalid RAYSTRA project file");
+      commit(next, `Imported â€œ${next.title}â€`);
       setSelected(next.entities[0]?.id ?? "");
       if (mode === "chat") setMode("studio");
     } catch (err) {
@@ -787,7 +787,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
       {busy && (
         <div className="av-msg assistant">
           <div className="av-msg-bubble" style={{ color: "var(--text-secondary)" }}>
-            Executing project update…
+            Executing project updateâ€¦
           </div>
         </div>
       )}
@@ -811,10 +811,10 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
       />
       <div className="av-composer-bar">
         <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-          {project.genre} · {project.dimension} · {project.entities.length} objects
+          {project.genre} Â· {project.dimension} Â· {project.entities.length} objects
         </span>
         <button className="av-btn primary" onClick={() => void sendPrompt()} disabled={!chatInput.trim() || busy}>
-          <Send size={13} /> {busy ? "Working…" : "Send"}
+          <Send size={13} /> {busy ? "Workingâ€¦" : "Send"}
         </button>
       </div>
     </div>
@@ -828,7 +828,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
           <Link href="/" className="av-brand-link">
             <span className="av-brand-mark">A</span>
             <span className="av-brand-text">
-              <strong>AUREVANT</strong>
+              <strong>RAYSTRA</strong>
               <small>GAMES STUDIO</small>
             </span>
           </Link>
@@ -868,14 +868,14 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
           <button className="av-btn icon-only" onClick={redo} disabled={!future.length} title="Redo (Ctrl+Y)">
             <Redo2 size={14} />
           </button>
-          <button className="av-btn" onClick={() => downloadProject(project)} title="Save .aurevant.json">
+          <button className="av-btn" onClick={() => downloadProject(project)} title="Save .raystra.json">
             <Download size={13} /> Save
           </button>
-          <button className="av-btn primary" onClick={() => setPublishOpen(true)} title="Publish to AUREVANT Game Center (2–5% revenue share)"><Rocket size={13} /> Publish</button>
-          <button className="av-btn" onClick={() => importRef.current?.click()} title="Import .aurevant.json">
+          <button className="av-btn primary" onClick={() => setPublishOpen(true)} title="Publish to RAYSTRA Game Center (2â€“5% revenue share)"><Rocket size={13} /> Publish</button>
+          <button className="av-btn" onClick={() => importRef.current?.click()} title="Import .raystra.json">
             <Upload size={13} /> Import
           </button>
-          <input ref={importRef} hidden type="file" accept=".json,.aurevant.json,application/json" onChange={(e) => void importProjectFile(e.target.files?.[0])} />
+          <input ref={importRef} hidden type="file" accept=".json,.raystra.json,application/json" onChange={(e) => void importProjectFile(e.target.files?.[0])} />
           {playing ? (
             <button className="av-btn stop" onClick={stopPlay}>
               <Square size={13} /> Stop
@@ -897,10 +897,10 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                 {messages.length === 0 ? (
                   <>
                     <div className="av-hero-greeting">
-                      <span className="av-hero-kicker"><Sparkles size={12} /> AUREVANT Games AI · Engine v4</span>
+                      <span className="av-hero-kicker"><Sparkles size={12} /> RAYSTRA Games AI Â· Engine v4</span>
                       <h1>What would you like to create today?</h1>
                       <p>
-                        Describe a 3D or 2D game in natural language — worlds, horror lighting, monster hearing AI, vehicles, levels, or puzzles — and test it immediately in the live runtime.
+                        Describe a 3D or 2D game in natural language â€” worlds, horror lighting, monster hearing AI, vehicles, levels, or puzzles â€” and test it immediately in the live runtime.
                       </p>
                     </div>
                     <div className="av-prompt-grid">
@@ -923,7 +923,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                 ) : (
                   <>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span className="av-badge emerald">{project.title} · {project.dimension}</span>
+                      <span className="av-badge emerald">{project.title} Â· {project.dimension}</span>
                       <button className="av-btn primary" onClick={() => setMode("studio")}>
                         <LayoutPanelLeft size={13} /> Open Live Viewport
                       </button>
@@ -934,7 +934,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
               </div>
             </div>
             <div className="av-focus-composer-wrap">
-              {renderComposer("Describe the entire game you want to build, or ask to add monsters, levels, lighting, or vehicles…")}
+              {renderComposer("Describe the entire game you want to build, or ask to add monsters, levels, lighting, or vehiclesâ€¦")}
             </div>
           </section>
         ) : (
@@ -945,7 +945,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                 <div className="av-chat-pane-head">
                   <div className="av-chat-pane-title">
                     <Sparkles size={14} color="#38bdf8" />
-                    <span>AUREVANT Games AI</span>
+                    <span>RAYSTRA Games AI</span>
                   </div>
                   <span className="av-badge">{project.genre}</span>
                 </div>
@@ -971,7 +971,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                 </div>
 
                 <div className="av-chat-footer">
-                  {renderComposer("Ask AI to build levels, add enemies, change lighting, or edit objects…")}
+                  {renderComposer("Ask AI to build levels, add enemies, change lighting, or edit objectsâ€¦")}
                 </div>
               </aside>
             )}
@@ -1038,7 +1038,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                   <div className="av-hud-cluster">
                     <span className="av-hud-pill">
                       <span style={{ width: 7, height: 7, borderRadius: 99, background: playing ? "#34d399" : "#38bdf8" }} />
-                      {playing ? "PLAY MODE" : "EDITOR"} · {telemetry.fps} FPS
+                      {playing ? "PLAY MODE" : "EDITOR"} Â· {telemetry.fps} FPS
                     </span>
                     {playing && (
                       <>
@@ -1088,7 +1088,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                         {telemetry.status === "victory" ? "Objective Complete" : "Survivor Defeated"}
                       </strong>
                       <span style={{ color: "var(--text-secondary)", fontSize: 13 }}>
-                        Score: {telemetry.score} · Collected {telemetry.inventory.length} item(s)
+                        Score: {telemetry.score} Â· Collected {telemetry.inventory.length} item(s)
                       </span>
                       <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
                         <button className="av-btn primary" onClick={startPlay}><RotateCcw size={13} /> Play Again</button>
@@ -1116,11 +1116,11 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                   <span className="av-hud-pill" style={{ color: "var(--text-secondary)" }}>
                     {playing
                       ? project.dimension === "3D"
-                        ? "WASD: Move · Space: Jump · Shift: Sprint · C: Stealth · F: Flashlight"
-                        : "A/D or Arrows: Move · Space/W: Jump · Shift: Sprint"
+                        ? "WASD: Move Â· Space: Jump Â· Shift: Sprint Â· C: Stealth Â· F: Flashlight"
+                        : "A/D or Arrows: Move Â· Space/W: Jump Â· Shift: Sprint"
                       : project.dimension === "3D"
-                      ? "Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Click: Select · Double-Click: Reset"
-                      : "2D Editor · Select objects in Scene tab or press Play"}
+                      ? "Drag: Orbit Â· Right-Drag: Pan Â· Scroll: Zoom Â· Click: Select Â· Double-Click: Reset"
+                      : "2D Editor Â· Select objects in Scene tab or press Play"}
                   </span>
                 </div>
               </div>
@@ -1160,7 +1160,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                           style={{ paddingLeft: 28 }}
                           value={entitySearch}
                           onChange={(e) => setEntitySearch(e.target.value)}
-                          placeholder="Filter scene objects…"
+                          placeholder="Filter scene objectsâ€¦"
                         />
                       </div>
                       <div className="av-entity-list">
@@ -1199,7 +1199,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                     chosen ? (
                       <>
                         <div className="av-section-head">
-                          <span>Selected · {chosen.kind}</span>
+                          <span>Selected Â· {chosen.kind}</span>
                           <button className="av-btn danger" style={{ height: 26, padding: "0 8px" }} onClick={deleteSelected}>
                             <Trash2 size={12} /> Delete
                           </button>
@@ -1367,10 +1367,10 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                             value={polyQuery}
                             onChange={(e) => setPolyQuery(e.target.value)}
                             onKeyDown={(e) => { if (e.key === "Enter") void searchPolyHaven(); }}
-                            placeholder="Search lantern, barrel, chair, crate…"
+                            placeholder="Search lantern, barrel, chair, crateâ€¦"
                           />
                           <button className="av-btn primary" onClick={() => void searchPolyHaven()} disabled={polyLoading}>
-                            {polyLoading ? "…" : "Search"}
+                            {polyLoading ? "â€¦" : "Search"}
                           </button>
                         </div>
                         {polyResults.length > 0 && (
@@ -1381,7 +1381,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                                 <strong style={{ fontSize: 11, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</strong>
                                 <div style={{ display: "flex", gap: 4 }}>
                                   <button className="av-btn primary" style={{ height: 24, fontSize: 10.5, flex: 1, padding: "0 6px" }} disabled={polyApplying === item.slug} onClick={() => void applyPolyHavenModel(item, true)}>
-                                    {polyApplying === item.slug ? "…" : "+ Spawn"}
+                                    {polyApplying === item.slug ? "â€¦" : "+ Spawn"}
                                   </button>
                                   {chosen && (
                                     <button className="av-btn" style={{ height: 24, fontSize: 10.5, padding: "0 6px" }} disabled={polyApplying === item.slug} onClick={() => void applyPolyHavenModel(item, false)} title={`Replace ${chosen.name} mesh`}>
@@ -1398,7 +1398,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                       <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
                         Stored locally in browser IndexedDB (up to 25 MB/file). Import <strong>.glb / .gltf</strong> 3D models and attach them to any scene object in one click.
                       </p>
-                      <input className="av-input" value={assetSearch} onChange={(e) => setAssetSearch(e.target.value)} placeholder="Search assets…" />
+                      <input className="av-input" value={assetSearch} onChange={(e) => setAssetSearch(e.target.value)} placeholder="Search assetsâ€¦" />
                       {filteredAssets.length === 0 ? (
                         <div className="av-card" style={{ color: "var(--text-muted)" }}>No assets imported yet.</div>
                       ) : (
@@ -1551,7 +1551,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                                 ...project,
                                 scripts: [
                                   ...project.scripts,
-                                  { id: createRuntimeId("script"), name: `System${project.scripts.length + 1}.js`, language: "javascript", source: "// AUREVANT Gameplay Script\n", enabled: true }
+                                  { id: createRuntimeId("script"), name: `System${project.scripts.length + 1}.js`, language: "javascript", source: "// RAYSTRA Gameplay Script\n", enabled: true }
                                 ]
                               },
                               "Created new script"
@@ -1597,7 +1597,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                     <>
                       <div className="av-section-head"><span>Commercial Launch &amp; Export</span></div>
                       <div className="av-card" style={{ borderColor: "rgba(213,181,116,0.4)" }}>
-                        <strong style={{ color: "#f0d99a" }}>Publish to AUREVANT Game Center</strong>
+                        <strong style={{ color: "#f0d99a" }}>Publish to RAYSTRA Game Center</strong>
                         <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
                           Creation is 100% free. Launch commercially with a shareable link at 5% Indie or 2% Studio Pro revenue share.
                         </p>
@@ -1623,7 +1623,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
                       </div>
 
                       <div className="av-card">
-                        <strong>Project Backup (.aurevant.json)</strong>
+                        <strong>Project Backup (.raystra.json)</strong>
                         <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
                           Full Format v4 schema with levels, lighting, AI parameters, and scripts.
                         </p>
@@ -1645,11 +1645,11 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
 
                       <div className="av-card" style={{ fontSize: 12, color: "var(--text-secondary)" }}>
                         <strong style={{ color: "var(--text-primary)" }}>Platform Status</strong>
-                        <span>• Browser 3D PBR &amp; 2D Play Runtime: <b style={{ color: "var(--emerald)" }}>Live</b></span>
-                        <span>• Enemy Vision/Hearing AI &amp; Audio: <b style={{ color: "var(--emerald)" }}>Live</b></span>
-                        <span>• Commercial Game Center Publishing (2–5% Share): <b style={{ color: "var(--emerald)" }}>Live</b></span>
-                        <span>• Standalone 2D/3D Web HTML Export: <b style={{ color: "var(--emerald)" }}>Live</b></span>
-                        <span>• Windows/Android/iOS Native Builds: <b style={{ color: "var(--amber)" }}>Planned</b></span>
+                        <span>â€¢ Browser 3D PBR &amp; 2D Play Runtime: <b style={{ color: "var(--emerald)" }}>Live</b></span>
+                        <span>â€¢ Enemy Vision/Hearing AI &amp; Audio: <b style={{ color: "var(--emerald)" }}>Live</b></span>
+                        <span>â€¢ Commercial Game Center Publishing (2â€“5% Share): <b style={{ color: "var(--emerald)" }}>Live</b></span>
+                        <span>â€¢ Standalone 2D/3D Web HTML Export: <b style={{ color: "var(--emerald)" }}>Live</b></span>
+                        <span>â€¢ Windows/Android/iOS Native Builds: <b style={{ color: "var(--amber)" }}>Planned</b></span>
                       </div>
                     </>
                   )}
@@ -1665,7 +1665,7 @@ export default function AurevantEngineWorkbench({ initialMode = "studio" }: { in
       {/* Slim Bottom Status Bar */}
       <footer className="av-status-bar">
         <span>{notice}</span>
-        <span>AUREVANT Engine v4 · {project.entities.length} objects · {project.levels.length} levels · {project.assets.length} assets</span>
+        <span>RAYSTRA Engine v4 Â· {project.entities.length} objects Â· {project.levels.length} levels Â· {project.assets.length} assets</span>
       </footer>
     </main>
   );

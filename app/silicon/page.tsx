@@ -1,5 +1,5 @@
-import AurevantSiliconLab from "@/components/AurevantSiliconLab";
+import RaystraSiliconLab from "@/components/RaystraSiliconLab";
 
 export default function SiliconLabPage() {
-  return <AurevantSiliconLab />;
+  return <RaystraSiliconLab />;
 }

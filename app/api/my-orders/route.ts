@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
 
     const { data: orders, error: ordersError } =
       await adminClient
-        .from("aurevant_orders")
+        .from("raystra_orders")
         .select("*")
         .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
         .order("created_at", { ascending: false })
@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
           payoutResult,
         ] = await Promise.all([
           adminClient
-            .from("aurevant_payments")
+            .from("raystra_payments")
             .select(
               "id, payment_method, provider, amount, currency, status, provider_reference, created_at"
             )
@@ -90,13 +90,13 @@ export async function GET(request: NextRequest) {
             .limit(1),
 
           adminClient
-            .from("aurevant_escrows")
+            .from("raystra_escrows")
             .select("id, amount, currency, status, locked_at, released_at")
             .eq("order_id", order.id)
             .limit(1),
 
           adminClient
-            .from("aurevant_payouts")
+            .from("raystra_payouts")
             .select("id, amount, currency, status, payout_reference, created_at")
             .eq("order_id", order.id)
             .limit(1),

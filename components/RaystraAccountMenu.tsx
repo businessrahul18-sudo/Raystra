@@ -19,7 +19,7 @@ const linkStyle: React.CSSProperties = {
   borderRadius: 7
 };
 
-export default function AurevantAccountMenu() {
+export default function RaystraAccountMenu() {
   const router = useRouter();
   const pathname = usePathname();
   const detailsRef = useRef<HTMLDetailsElement>(null);
@@ -112,7 +112,7 @@ export default function AurevantAccountMenu() {
           {account?.role === "seller" ? "S" : account?.role === "buyer" ? "B" : "A"}
         </span>
         <span>{loading ? "Account" : account ? roleLabel(account.role) : "Account"}</span>
-        <b style={{ color: "#d4ad68" }}>⌄</b>
+        <b style={{ color: "#d4ad68" }}>âŒ„</b>
       </summary>
 
       <div
@@ -131,7 +131,7 @@ export default function AurevantAccountMenu() {
         }}
       >
         {loading ? (
-          <span style={{ display: "block", padding: "10px 12px", fontSize: 12, color: "#aaa397" }}>Checking your account…</span>
+          <span style={{ display: "block", padding: "10px 12px", fontSize: 12, color: "#aaa397" }}>Checking your accountâ€¦</span>
         ) : !account ? (
           <>
             <Link style={linkStyle} onClick={closeMenu} href={`/login?returnTo=${returnTo}`}>Log in</Link>
@@ -148,13 +148,13 @@ export default function AurevantAccountMenu() {
             <div style={{ padding: "8px 12px", borderBottom: "1px solid #2c2418", marginBottom: 6 }}>
               <div style={{ fontSize: 11.5, color: "#f2ede3", overflowWrap: "anywhere" }}>{account.email}</div>
               <div style={{ fontSize: 10, color: "#e2bd78", textTransform: "uppercase", letterSpacing: 1.1, marginTop: 4 }}>
-                {roleLabel(account.role)} · {account.status}
+                {roleLabel(account.role)} Â· {account.status}
               </div>
             </div>
 
             {isSuspended ? (
               <span style={{ display: "block", padding: "8px 12px", fontSize: 11.5, color: "#f1a49a" }}>
-                Account status is {account.status}. Contact AUREVANT support for assistance.
+                Account status is {account.status}. Contact RAYSTRA support for assistance.
               </span>
             ) : (
               <>

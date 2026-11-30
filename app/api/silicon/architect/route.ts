@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { callAurevantLLM, hasConfiguredLlmProvider } from "@/lib/aurevant-ai/provider-router";
+import { callRaystraLLM, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
 import {
   getNodeSpecs,
   sanitizeModuleName,
   type SiliconConfig,
   type SiliconPrecision,
   type SiliconProcessNode
-} from "@/lib/aurevant-silicon/verilog-gen";
+} from "@/lib/raystra-silicon/verilog-gen";
 
 const VALID_PRECISIONS: SiliconPrecision[] = ["INT4", "INT8", "FP8", "FP16"];
 const VALID_NODES: SiliconProcessNode[] = ["sky130", "gf180", "n28", "n4"];
@@ -45,34 +45,34 @@ function heuristicArchitect(prompt: string): { config: SiliconConfig; rationale:
   const p = prompt.toLowerCase();
   if (/\b(tiny tapeout|shuttle|300|500|student|sky130|open source|prototype|130nm)\b/.test(p)) {
     return {
-      config: { coreName: "aurevant_tt_proto", precision: "INT8", arraySize: 4, clockMhz: 50, sramKb: 16, processNode: "sky130", enableRelu: true },
+      config: { coreName: "raystra_tt_proto", precision: "INT8", arraySize: 4, clockMhz: 50, sramKb: 16, processNode: "sky130", enableRelu: true },
       rationale: "Sized for a real SkyWater 130nm Tiny Tapeout shuttle with a compact 4x4 INT8 systolic core and 50 MHz timing margin.",
       tradeOffs: ["Fits low-cost shared MPW shuttle budget", "Modest throughput vs. 28nm/4nm commercial nodes", "100% open-source OpenLane RTL-to-GDSII ready"]
     };
   }
   if (/\b(drone|iot|camera|vision|wearable|battery|low power|edge|sensor|180nm)\b/.test(p)) {
     return {
-      config: { coreName: "aurevant_drone_npu", precision: "INT8", arraySize: 8, clockMhz: 400, sramKb: 128, processNode: "n28", enableRelu: true },
+      config: { coreName: "raystra_drone_npu", precision: "INT8", arraySize: 8, clockMhz: 400, sramKb: 128, processNode: "n28", enableRelu: true },
       rationale: "Balanced 8x8 INT8 vision NPU on 28nm to maximize TOPS/W under tight battery and thermal budgets.",
       tradeOffs: ["Sub-1W switching power envelope for UAV/edge cameras", "128 KB SRAM holds quantized CNN tile weights on-chip", "INT8 keeps detection accuracy high without FP16 area penalty"]
     };
   }
   if (/\b(llm|transformer|datacenter|server|h100|h200|blackwell|4nm|gpu|inference|cluster)\b/.test(p)) {
     return {
-      config: { coreName: "aurevant_llm_tile", precision: "INT4", arraySize: 64, clockMhz: 1650, sramKb: 16384, processNode: "n4", enableRelu: true },
+      config: { coreName: "raystra_llm_tile", precision: "INT4", arraySize: 64, clockMhz: 1650, sramKb: 16384, processNode: "n4", enableRelu: true },
       rationale: "High-density 64x64 INT4 systolic inference tile targeting 4nm EUV with 16 MB on-chip SRAM to cut external memory bottlenecks.",
       tradeOffs: ["Extreme INT4 token throughput per watt", "High NRE mask cost (~$40M+) suited for funded tapeout or IP licensing", "Requires quantized weights (INT4/AWQ/GPTQ)"]
     };
   }
   if (/\b(training|fp16|scientific|robotics|graphics|workstation)\b/.test(p)) {
     return {
-      config: { coreName: "aurevant_fp16_core", precision: "FP16", arraySize: 32, clockMhz: 1500, sramKb: 8192, processNode: "n4", enableRelu: true },
+      config: { coreName: "raystra_fp16_core", precision: "FP16", arraySize: 32, clockMhz: 1500, sramKb: 8192, processNode: "n4", enableRelu: true },
       rationale: "32x32 FP16 tensor array with 8 MB SRAM for higher numeric dynamic range in robotics control and mixed-precision workloads.",
       tradeOffs: ["Wider dynamic range than INT4/INT8", "~2.5x power and area vs. INT8 per MAC", "Requires active cooling and high internal bandwidth"]
     };
   }
   return {
-    config: { coreName: "aurevant_edge_x1", precision: "INT8", arraySize: 16, clockMhz: 700, sramKb: 1024, processNode: "n28", enableRelu: true },
+    config: { coreName: "raystra_edge_x1", precision: "INT8", arraySize: 16, clockMhz: 700, sramKb: 1024, processNode: "n28", enableRelu: true },
     rationale: "Versatile 16x16 INT8 28nm accelerator balancing cost, power efficiency, and real-time edge inference performance.",
     tradeOffs: ["Commercial 28nm MPW avoids bleeding-edge 4nm mask costs", "1 MB on-chip SRAM reduces DDR power overhead", "ReLU fusion trims post-processing latency"]
   };
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
     const fallback = heuristicArchitect(prompt);
 
     if (hasConfiguredLlmProvider()) {
-      const llm = await callAurevantLLM({
+      const llm = await callRaystraLLM({
         temperature: 0.2,
         maxTokens: 700,
         timeoutMs: 18000,
@@ -115,7 +115,7 @@ export async function POST(request: Request) {
           {
             role: "system",
             content: [
-              "You are AUREVANT Silicon Architect, a principal fabless ASIC hardware engineer.",
+              "You are RAYSTRA Silicon Architect, a principal fabless ASIC hardware engineer.",
               "Given a user's target AI chip use-case, choose the best systolic array parameters.",
               'Respond ONLY with valid JSON (no markdown fences): { "config": { "coreName": string, "precision": "INT4"|"INT8"|"FP8"|"FP16", "arraySize": 2|4|8|16|32|64, "clockMhz": number, "sramKb": 16|128|1024|8192|16384, "processNode": "sky130"|"gf180"|"n28"|"n4", "enableRelu": boolean }, "rationale": string, "tradeOffs": [string, string, string] }.',
               "Respect realistic process node clocks: sky130<=150MHz, gf180<=100MHz, n28<=950MHz, n4<=2200MHz. Be honest and concise."

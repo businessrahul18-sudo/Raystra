@@ -31,7 +31,7 @@ import {
   type SiliconConfig,
   type SiliconPrecision,
   type SiliconProcessNode
-} from "../lib/aurevant-silicon/verilog-gen";
+} from "../lib/raystra-silicon/verilog-gen";
 import SiliconArchitectPanel from "./SiliconArchitectPanel";
 import "../app/silicon/silicon.css";
 
@@ -39,7 +39,7 @@ const PRESETS: Array<{ label: string; config: SiliconConfig }> = [
   {
     label: "Tiny Tapeout 130nm ($300 Prototype)",
     config: {
-      coreName: "aurevant_tt_npu",
+      coreName: "raystra_tt_npu",
       precision: "INT8",
       arraySize: 4,
       clockMhz: 50,
@@ -51,7 +51,7 @@ const PRESETS: Array<{ label: string; config: SiliconConfig }> = [
   {
     label: "Laptop Edge AI NPU (28nm)",
     config: {
-      coreName: "aurevant_edge_npu",
+      coreName: "raystra_edge_npu",
       precision: "INT8",
       arraySize: 16,
       clockMhz: 750,
@@ -63,7 +63,7 @@ const PRESETS: Array<{ label: string; config: SiliconConfig }> = [
   {
     label: "PC Neural GPU Core (4nm Target)",
     config: {
-      coreName: "aurevant_tensor_gpu",
+      coreName: "raystra_tensor_gpu",
       precision: "FP8",
       arraySize: 32,
       clockMhz: 1850,
@@ -75,7 +75,7 @@ const PRESETS: Array<{ label: string; config: SiliconConfig }> = [
   {
     label: "AI Inference Accelerator (INT4)",
     config: {
-      coreName: "aurevant_infer_x1",
+      coreName: "raystra_infer_x1",
       precision: "INT4",
       arraySize: 64,
       clockMhz: 1600,
@@ -93,7 +93,7 @@ const WEIGHTS_4X4 = [
   [2, 1, 2, -1]
 ];
 
-export default function AurevantSiliconLab() {
+export default function RaystraSiliconLab() {
   const [config, setConfig] = useState<SiliconConfig>(PRESETS[0].config);
   const [tab, setTab] = useState<"simulator" | "verilog" | "roadmap">("simulator");
   const [rtlFile, setRtlFile] = useState<"pe" | "core" | "tb" | "openlane" | "tinytapeout">("core");
@@ -201,7 +201,7 @@ export default function AurevantSiliconLab() {
         <Link href="/" className="av-sil-brand">
           <span className="av-sil-mark">A</span>
           <span>
-            <strong>AUREVANT</strong>
+            <strong>RAYSTRA</strong>
             <small>SILICON R&amp;D LAB</small>
           </span>
         </Link>
@@ -220,7 +220,7 @@ export default function AurevantSiliconLab() {
       <div className="av-sil-wrap">
         <section className="av-sil-hero">
           <div>
-            <span className="av-sil-kicker"><Cpu size={13} /> Fabless AI Chip Architecture · ₹0 Online Start</span>
+            <span className="av-sil-kicker"><Cpu size={13} /> Fabless AI Chip Architecture Â· â‚¹0 Online Start</span>
             <h1>Design AI Silicon Before Touching a Foundry.</h1>
             <p>
               Configure a weight-stationary Systolic Array AI accelerator, step real neuron matrix math cycle-by-cycle, estimate performance/power across process nodes, and export synthesizable Verilog-2001 RTL for free simulation.
@@ -255,7 +255,7 @@ export default function AurevantSiliconLab() {
           </div>
           <div className="av-sil-kpi">
             <span><Layers size={13} color="#818cf8" /> Est. Silicon Area</span>
-            <strong>{metrics.estDieAreaMm2.toFixed(2)} mm²</strong>
+            <strong>{metrics.estDieAreaMm2.toFixed(2)} mmÂ²</strong>
             <small>~{metrics.estTransistorsMillions.toFixed(2)}M transistors (+{config.sramKb} KB SRAM)</small>
           </div>
           <div className="av-sil-kpi">
@@ -302,18 +302,18 @@ export default function AurevantSiliconLab() {
             </div>
 
             <label className="av-sil-field">
-              <span>Systolic MAC Array Size <b>{config.arraySize}×{config.arraySize} ({config.arraySize * config.arraySize} PEs)</b></span>
+              <span>Systolic MAC Array Size <b>{config.arraySize}Ã—{config.arraySize} ({config.arraySize * config.arraySize} PEs)</b></span>
               <select
                 className="av-sil-select"
                 value={config.arraySize}
                 onChange={(e) => setConfig({ ...config, arraySize: Number(e.target.value) as SiliconConfig["arraySize"] })}
               >
-                <option value={2}>2 × 2 (4 MACs · Learning)</option>
-                <option value={4}>4 × 4 (16 MACs · Tiny Tapeout)</option>
-                <option value={8}>8 × 8 (64 MACs · Edge MCU)</option>
-                <option value={16}>16 × 16 (256 MACs · Laptop NPU)</option>
-                <option value={32}>32 × 32 (1,024 MACs · GPU Tensor Block)</option>
-                <option value={64}>64 × 64 (4,096 MACs · AI Server Tile)</option>
+                <option value={2}>2 Ã— 2 (4 MACs Â· Learning)</option>
+                <option value={4}>4 Ã— 4 (16 MACs Â· Tiny Tapeout)</option>
+                <option value={8}>8 Ã— 8 (64 MACs Â· Edge MCU)</option>
+                <option value={16}>16 Ã— 16 (256 MACs Â· Laptop NPU)</option>
+                <option value={32}>32 Ã— 32 (1,024 MACs Â· GPU Tensor Block)</option>
+                <option value={64}>64 Ã— 64 (4,096 MACs Â· AI Server Tile)</option>
               </select>
             </label>
 
@@ -386,7 +386,7 @@ export default function AurevantSiliconLab() {
                 <FileCode2 size={14} /> Verilog-2001 RTL Blueprint
               </button>
               <button className={`av-sil-btn ${tab === "roadmap" ? "active" : ""}`} onClick={() => setTab("roadmap")}>
-                <Terminal size={14} /> ₹0-to-Foundry Launch Guide
+                <Terminal size={14} /> â‚¹0-to-Foundry Launch Guide
               </button>
             </div>
 
@@ -394,9 +394,9 @@ export default function AurevantSiliconLab() {
               <>
                 <div className="av-sil-panel-head">
                   <div>
-                    <h2 style={{ marginBottom: 4 }}>4×4 Weight-Stationary Systolic Pulse Simulator</h2>
+                    <h2 style={{ marginBottom: 4 }}>4Ã—4 Weight-Stationary Systolic Pulse Simulator</h2>
                     <span style={{ fontSize: 12, color: "var(--muted)" }}>
-                      Watch inputs flow horizontally and partial neuron sums accumulate vertically each clock cycle: Output = {config.enableRelu ? "ReLU(" : ""}Σ(x · w) + bias{config.enableRelu ? ")" : ""}
+                      Watch inputs flow horizontally and partial neuron sums accumulate vertically each clock cycle: Output = {config.enableRelu ? "ReLU(" : ""}Î£(x Â· w) + bias{config.enableRelu ? ")" : ""}
                     </span>
                   </div>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -451,10 +451,10 @@ export default function AurevantSiliconLab() {
                             <span>w={WEIGHTS_4X4[r][c]}</span>
                           </div>
                           <div className="av-pe-math">
-                            {inputs[r]} × {WEIGHTS_4X4[r][c]} = {cell.product}
+                            {inputs[r]} Ã— {WEIGHTS_4X4[r][c]} = {cell.product}
                           </div>
                           <div className="av-pe-acc">
-                            {cell.active || cell.done ? `Σ = ${cell.acc}` : "idle"}
+                            {cell.active || cell.done ? `Î£ = ${cell.acc}` : "idle"}
                           </div>
                         </div>
                       ))
@@ -469,7 +469,7 @@ export default function AurevantSiliconLab() {
                   {simGrid.outputs.map((out, idx) => (
                     <div key={`out-${idx}`} className="av-out-pill" style={{ opacity: out.ready ? 1 : 0.45 }}>
                       <span style={{ fontSize: 10.5, color: "var(--muted)" }}>Col {idx} {config.enableRelu ? "ReLU" : "Sum"}</span>
-                      <strong>{out.ready ? out.finalVal : "—"}</strong>
+                      <strong>{out.ready ? out.finalVal : "â€”"}</strong>
                     </div>
                   ))}
                 </div>
@@ -513,31 +513,31 @@ export default function AurevantSiliconLab() {
             {tab === "roadmap" && (
               <div className="av-road-grid">
                 <div className="av-road-card">
-                  <span className="av-tag">Phase 1 · ₹0 Cost</span>
+                  <span className="av-tag">Phase 1 Â· â‚¹0 Cost</span>
                   <strong>1. Simulate Your Verilog on Windows</strong>
                   <p>
                     Export the three <code>.v</code> files from the Verilog tab and verify waveforms locally on your Ryzen 5 PC using free <strong>Icarus Verilog (iverilog)</strong> + <strong>GTKWave</strong> or <strong>Verilator</strong>. Zero GPU required.
                   </p>
                 </div>
                 <div className="av-road-card">
-                  <span className="av-tag">Phase 2 · ₹0 to $500</span>
+                  <span className="av-tag">Phase 2 Â· â‚¹0 to $500</span>
                   <strong>2. Open-Source Silicon Layout &amp; Tiny Tapeout</strong>
                   <p>
                     Compile your verified Verilog into a real physical GDSII chip mask using <strong>OpenLane (Sky130)</strong> and join a shared <strong>Tiny Tapeout</strong> wafer shuttle to receive a real physical test chip on a PCB.
                   </p>
                 </div>
                 <div className="av-road-card">
-                  <span className="av-tag amber">Phase 3 · Non-Dilutive Grants</span>
+                  <span className="av-tag amber">Phase 3 Â· Non-Dilutive Grants</span>
                   <strong>3. India DLI Scheme &amp; Semiconductor Incubators</strong>
                   <p>
-                    With working RTL + AUREVANT AI/Engine software benchmarks, apply to <strong>MeitY&apos;s Design Linked Incentive (DLI)</strong> scheme or IIT Madras/Delhi incubators for free commercial EDA access and prototype funding.
+                    With working RTL + RAYSTRA AI/Engine software benchmarks, apply to <strong>MeitY&apos;s Design Linked Incentive (DLI)</strong> scheme or IIT Madras/Delhi incubators for free commercial EDA access and prototype funding.
                   </p>
                 </div>
                 <div className="av-road-card">
-                  <span className="av-tag amber">Phase 4 · Commercial Scale</span>
-                  <strong>4. IP Licensing → Fabless Foundry Production</strong>
+                  <span className="av-tag amber">Phase 4 Â· Commercial Scale</span>
+                  <strong>4. IP Licensing â†’ Fabless Foundry Production</strong>
                   <p>
-                    License your verified AI inference IP cores early (ARM model), list enterprise compute clusters via <strong>AUREVANT Marketplace</strong>, and raise semiconductor VC capital to manufacture at 28nm/4nm foundries.
+                    License your verified AI inference IP cores early (ARM model), list enterprise compute clusters via <strong>RAYSTRA Marketplace</strong>, and raise semiconductor VC capital to manufacture at 28nm/4nm foundries.
                   </p>
                 </div>
               </div>

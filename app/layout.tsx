@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import AurevantAssistant from "@/components/AurevantAssistant";
+import RaystraAssistant from "@/components/RaystraAssistant";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AUREVANT | Intelligence & Technology",
-  description: "AUREVANT connects intelligent commerce, game creation and a conversational AI experience.",
+  title: "RAYSTRA | Intelligence & Technology",
+  description: "RAYSTRA connects intelligent commerce, game creation and a conversational AI experience.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
         {children}
-        <AurevantAssistant />
+        <RaystraAssistant />
       </body>
     </html>
   );

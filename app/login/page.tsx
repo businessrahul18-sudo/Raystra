@@ -81,7 +81,7 @@ export default function LoginPage() {
             return;
           }
 
-          setMessage("Welcome to AUREVANT. Your account is ready.");
+          setMessage("Welcome to RAYSTRA. Your account is ready.");
           router.replace(returnTo);
           router.refresh();
         } else {
@@ -170,7 +170,7 @@ export default function LoginPage() {
             marginBottom: "30px",
           }}
         >
-          AUREVANT
+          RAYSTRA
         </a>
 
         <section
@@ -264,7 +264,7 @@ export default function LoginPage() {
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 9, marginBottom: 22 }}>
                   {(["buyer", "seller"] as const).map((role) => (
                     <button key={role} id={role === "buyer" ? "accountRole" : undefined} type="button" onClick={() => setAccountRole(role)} aria-pressed={accountRole === role} style={{ padding: "14px 10px", borderRadius: 9, border: accountRole === role ? "1px solid #dfbd78" : "1px solid #38342b", background: accountRole === role ? "linear-gradient(135deg,#3a2b16,#19140d)" : "#11110f", color: accountRole === role ? "#f3d79c" : "#c8c0b2", cursor: "pointer", textTransform: "capitalize", boxShadow: accountRole === role ? "0 0 20px #d6a64a25" : "none" }}>
-                      {role === "buyer" ? "◆  Buyer account" : "◇  Seller account"}
+                      {role === "buyer" ? "â—†  Buyer account" : "â—‡  Seller account"}
                     </button>
                   ))}
                 </div>
@@ -360,7 +360,7 @@ export default function LoginPage() {
               lineHeight: 1.8,
             }}
           >
-            {isSignup ? "Already have an account? " : "New to AUREVANT? "}
+            {isSignup ? "Already have an account? " : "New to RAYSTRA? "}
             <button
               type="button"
               onClick={() => {
@@ -392,7 +392,7 @@ export default function LoginPage() {
             marginTop: "22px",
           }}
         >
-          Secure account access · AUREVANT Global Marketplace
+          Secure account access Â· RAYSTRA Global Marketplace
         </p>
       </div>
     </main>

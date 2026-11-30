@@ -159,7 +159,7 @@ export async function PATCH(request: Request) {
       Date.parse(existing.expires_at) <= Date.now()
     ) {
       return NextResponse.json(
-        { error: "This agreement has expired. Please contact AUREVANT." },
+        { error: "This agreement has expired. Please contact RAYSTRA." },
         { status: 409 }
       );
     }

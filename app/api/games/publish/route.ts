@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import type { EngineProject } from "@/lib/aurevant-engine/types";
+import type { EngineProject } from "@/lib/raystra-engine/types";
 
 function getClients() {
   const url = process.env.SUPABASE_URL;
@@ -18,7 +18,7 @@ function makeSlug(title: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 42) || "aurevant-game";
+    .slice(0, 42) || "raystra-game";
   const rand = Math.random().toString(36).slice(2, 6);
   return `${base}-${rand}`;
 }
@@ -31,14 +31,14 @@ export async function GET(request: Request) {
 
     if (slug) {
       const { data: game, error } = await adminClient
-        .from("aurevant_published_games")
+        .from("raystra_published_games")
         .select("*")
         .eq("slug", slug)
         .eq("status", "published")
         .maybeSingle();
 
       if (error) {
-        if (error.code === "42P01" || error.message?.includes("aurevant_published_games")) {
+        if (error.code === "42P01" || error.message?.includes("raystra_published_games")) {
           return NextResponse.json({ error: "Published games table is not initialized yet." }, { status: 404 });
         }
         return NextResponse.json({ error: "Could not load published game." }, { status: 500 });
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
 
       // Best-effort play counter increment
       await adminClient
-        .from("aurevant_published_games")
+        .from("raystra_published_games")
         .update({ plays_count: Number(game.plays_count || 0) + 1 })
         .eq("id", game.id);
 
@@ -57,14 +57,14 @@ export async function GET(request: Request) {
     }
 
     const { data: games, error } = await adminClient
-      .from("aurevant_published_games")
+      .from("raystra_published_games")
       .select("id, slug, creator_name, title, description, genre, dimension, publishing_tier, royalty_percent, plays_count, created_at")
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .limit(36);
 
     if (error) {
-      if (error.code === "42P01" || error.message?.includes("aurevant_published_games")) {
+      if (error.code === "42P01" || error.message?.includes("raystra_published_games")) {
         return NextResponse.json({ games: [], setupRequired: true });
       }
       return NextResponse.json({ error: "Could not load Game Center catalog." }, { status: 500 });
@@ -99,12 +99,12 @@ export async function POST(request: Request) {
     const tier = body?.publishing_tier === "studio_pro" ? "studio_pro" : "indie_launch";
     const agreementAccepted = body?.agreement_accepted === true;
 
-    if (!project || project.format !== "aurevant-project" || !Array.isArray(project.entities)) {
-      return NextResponse.json({ error: "A valid AUREVANT game project is required." }, { status: 400 });
+    if (!project || project.format !== "raystra-project" || !Array.isArray(project.entities)) {
+      return NextResponse.json({ error: "A valid RAYSTRA game project is required." }, { status: 400 });
     }
     if (!agreementAccepted) {
       return NextResponse.json(
-        { error: "You must accept the AUREVANT commercial revenue-share agreement before publishing." },
+        { error: "You must accept the RAYSTRA commercial revenue-share agreement before publishing." },
         { status: 400 }
       );
     }
@@ -115,7 +115,7 @@ export async function POST(request: Request) {
       authData.user.user_metadata?.display_name ||
       authData.user.user_metadata?.full_name ||
       authData.user.email?.split("@")[0] ||
-      "AUREVANT Creator";
+      "RAYSTRA Creator";
 
     // Sanitize local-only IndexedDB binary pointers before storing cloud snapshot
     const cleanProject: EngineProject = {
@@ -132,13 +132,13 @@ export async function POST(request: Request) {
     const nowIso = new Date().toISOString();
 
     const { data: inserted, error: insertError } = await adminClient
-      .from("aurevant_published_games")
+      .from("raystra_published_games")
       .insert({
         slug,
         creator_id: authData.user.id,
         creator_name: creatorName,
         title,
-        description: description || `${cleanProject.genre} ${cleanProject.dimension} game built on AUREVANT Engine v4.`,
+        description: description || `${cleanProject.genre} ${cleanProject.dimension} game built on RAYSTRA Engine v4.`,
         genre: cleanProject.genre || "Action",
         dimension: cleanProject.dimension || "3D",
         publishing_tier: tier,
@@ -153,9 +153,9 @@ export async function POST(request: Request) {
 
     if (insertError) {
       console.error("Games publish insert error:", insertError.message);
-      if (insertError.code === "42P01" || insertError.message?.includes("aurevant_published_games")) {
+      if (insertError.code === "42P01" || insertError.message?.includes("raystra_published_games")) {
         return NextResponse.json(
-          { error: "Run the aurevant_published_games SQL setup in Supabase first." },
+          { error: "Run the raystra_published_games SQL setup in Supabase first." },
           { status: 503 }
         );
       }

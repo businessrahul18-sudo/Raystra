@@ -101,7 +101,7 @@ export type EngineAsset = {
 export type EngineScript = {
   id: string;
   name: string;
-  language: "aurevant" | "javascript";
+  language: "raystra" | "javascript";
   source: string;
   enabled: boolean;
 };
@@ -113,9 +113,9 @@ export type EngineAgentStep = {
 };
 
 export type EngineProject = {
-  format: "aurevant-project";
+  format: "raystra-project";
   formatVersion: 3 | 4;
-  engine: "AUREVANT Engine";
+  engine: "RAYSTRA Engine";
   title: string;
   genre: EngineGenre;
   dimension: EngineDimension;

@@ -21,9 +21,9 @@ function getConfiguredProviders(): ProviderAdapter[] {
   const list: ProviderAdapter[] = [];
 
   // 1. Primary custom OpenAI-compatible adapter (if configured)
-  const customUrl = process.env.AUREVANT_AI_BASE_URL?.trim();
-  const customKey = process.env.AUREVANT_AI_API_KEY?.trim();
-  const customModel = process.env.AUREVANT_AI_MODEL?.trim();
+  const customUrl = process.env.RAYSTRA_AI_BASE_URL?.trim();
+  const customKey = process.env.RAYSTRA_AI_API_KEY?.trim();
+  const customModel = process.env.RAYSTRA_AI_MODEL?.trim();
   if (customUrl && customKey && customModel) {
     list.push({ name: "custom-adapter", baseUrl: customUrl, apiKey: customKey, model: customModel });
   }
@@ -59,8 +59,8 @@ function getConfiguredProviders(): ProviderAdapter[] {
       apiKey: openRouterKey,
       model: process.env.OPENROUTER_MODEL?.trim() || "meta-llama/llama-3.3-70b-instruct:free",
       extraHeaders: {
-        "HTTP-Referer": "https://aurevant.local",
-        "X-Title": "AUREVANT AI Core"
+        "HTTP-Referer": "https://raystra.local",
+        "X-Title": "RAYSTRA AI Core"
       }
     });
   }
@@ -118,7 +118,7 @@ function extractText(payload: unknown): string | null {
  * Calls configured OpenAI-compatible LLM adapters in priority order with automatic failover.
  * Secrets remain strictly server-side.
  */
-export async function callAurevantLLM(options: {
+export async function callRaystraLLM(options: {
   messages: LlmMessage[];
   temperature?: number;
   maxTokens?: number;
@@ -148,7 +148,7 @@ export async function callAurevantLLM(options: {
       });
 
       if (!response.ok) {
-        console.warn(`AUREVANT LLM failover: ${adapter.name} returned HTTP ${response.status}`);
+        console.warn(`RAYSTRA LLM failover: ${adapter.name} returned HTTP ${response.status}`);
         continue;
       }
 
@@ -158,7 +158,7 @@ export async function callAurevantLLM(options: {
       }
     } catch (error) {
       console.warn(
-        `AUREVANT LLM failover: ${adapter.name} failed (${error instanceof Error ? error.message : "unavailable"})`
+        `RAYSTRA LLM failover: ${adapter.name} failed (${error instanceof Error ? error.message : "unavailable"})`
       );
     }
   }

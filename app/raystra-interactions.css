@@ -1,4 +1,4 @@
-/* AUREVANT home interaction polish — preserves existing palette and layout */
+/* RAYSTRA home interaction polish â€” preserves existing palette and layout */
 .av-hero-orbit{animation:avOrbitFloat 24s ease-in-out infinite alternate;transform-origin:center}
 .av-orbit-b{animation-duration:30s;animation-direction:alternate-reverse}
 .av-hero-glow{animation:avGlowPulse 6s ease-in-out infinite}
@@ -71,7 +71,7 @@
 @media(prefers-reduced-motion:reduce){.av-live-ai-thread,.av-live-ai-message{animation:none!important}}
 
 
-/* AUREVANT 3-Division Showcase & Silicon Card */
+/* RAYSTRA 3-Division Showcase & Silicon Card */
 .av-division-cards.av-three-col {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;

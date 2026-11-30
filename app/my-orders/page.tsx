@@ -304,7 +304,7 @@ export default function MyOrdersPage() {
         <header className="aur-topbar">
           <div>
             <div className="aur-brand">A U R E V A N T</div>
-            <div className="aur-brand-sub">Private Acquisition · Member Portfolio</div>
+            <div className="aur-brand-sub">Private Acquisition Â· Member Portfolio</div>
           </div>
 
           <div className="aur-actions">
@@ -313,10 +313,10 @@ export default function MyOrdersPage() {
               disabled={refreshing || loading}
               onClick={() => void loadOrders(true)}
             >
-              {refreshing ? "Refreshing…" : "↻ Refresh"}
+              {refreshing ? "Refreshingâ€¦" : "â†» Refresh"}
             </button>
             <a className="aur-btn aur-btn-gold" href="/">
-              ← Marketplace
+              â† Marketplace
             </a>
           </div>
         </header>
@@ -333,23 +333,23 @@ export default function MyOrdersPage() {
         <section className="aur-stats">
           <div className="aur-stat" style={{ animationDelay: "0ms" }}>
             <div className="aur-stat-label">Total Transactions</div>
-            <div className="aur-stat-value">{loading ? "—" : orders.length}</div>
+            <div className="aur-stat-value">{loading ? "â€”" : orders.length}</div>
             <div className="aur-stat-foot">Your recorded activity</div>
           </div>
           <div className="aur-stat" style={{ animationDelay: "70ms" }}>
             <div className="aur-stat-label">Acquisitions</div>
-            <div className="aur-stat-value">{loading ? "—" : purchases.length}</div>
+            <div className="aur-stat-value">{loading ? "â€”" : purchases.length}</div>
             <div className="aur-stat-foot">Orders as buyer</div>
           </div>
           <div className="aur-stat" style={{ animationDelay: "140ms" }}>
             <div className="aur-stat-label">Sales</div>
-            <div className="aur-stat-value">{loading ? "—" : sales.length}</div>
+            <div className="aur-stat-value">{loading ? "â€”" : sales.length}</div>
             <div className="aur-stat-foot">Orders as seller</div>
           </div>
           <div className="aur-stat" style={{ animationDelay: "210ms" }}>
             <div className="aur-stat-label">Acquisition Value</div>
             <div className="aur-stat-value" style={{ fontSize: "clamp(19px,2.4vw,29px)" }}>
-              {loading ? "—" : money(totalValue, currency)}
+              {loading ? "â€”" : money(totalValue, currency)}
             </div>
             <div className="aur-stat-foot">Recorded buyer order amounts</div>
           </div>
@@ -387,13 +387,13 @@ export default function MyOrdersPage() {
               className="aur-search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="⌕  Search asset or order number"
+              placeholder="âŒ•  Search asset or order number"
               aria-label="Search transactions"
             />
           </div>
 
           <div className="aur-results">
-            {loading ? "Retrieving private records…" : `${visibleOrders.length} transaction${visibleOrders.length === 1 ? "" : "s"} found`}
+            {loading ? "Retrieving private recordsâ€¦" : `${visibleOrders.length} transaction${visibleOrders.length === 1 ? "" : "s"} found`}
           </div>
 
           {loading ? (
@@ -403,7 +403,7 @@ export default function MyOrdersPage() {
             </div>
           ) : !error && visibleOrders.length === 0 ? (
             <div className="aur-empty">
-              <div className="aur-empty-icon">◇</div>
+              <div className="aur-empty-icon">â—‡</div>
               <h2 className="aur-empty-title">
                 {orders.length === 0 ? "Your next chapter awaits" : "No matching transactions"}
               </h2>
@@ -436,11 +436,11 @@ export default function MyOrdersPage() {
                     <div className="aur-order-main">
                       <div>
                         <div className="aur-order-kicker">
-                          {order.my_role === "buyer" ? "◆ Acquisition" : "◆ Private Sale"}{isBookingDeposit && (<span style={{ marginLeft: 10, border: "1px solid rgba(213,181,116,.5)", background: "rgba(213,181,116,.14)", color: "#f1dcb0", padding: "2px 8px", borderRadius: 20, fontSize: 9 }}>BOOKING DEPOSIT · {depositPct}%</span>)}
+                          {order.my_role === "buyer" ? "â—† Acquisition" : "â—† Private Sale"}{isBookingDeposit && (<span style={{ marginLeft: 10, border: "1px solid rgba(213,181,116,.5)", background: "rgba(213,181,116,.14)", color: "#f1dcb0", padding: "2px 8px", borderRadius: 20, fontSize: 9 }}>BOOKING DEPOSIT Â· {depositPct}%</span>)}
                         </div>
                         <h2 className="aur-order-title">{order.asset_title}</h2>
                         <div className="aur-order-meta">
-                          <span>REF · {order.order_number}</span>
+                          <span>REF Â· {order.order_number}</span>
                           <span>
                             {new Date(order.created_at).toLocaleDateString(
                               undefined,
@@ -487,7 +487,7 @@ export default function MyOrdersPage() {
                         onClick={() => setExpanded(isOpen ? null : order.id)}
                         aria-expanded={isOpen}
                       >
-                        {isOpen ? "Hide details ↑" : "View details →"}
+                        {isOpen ? "Hide details â†‘" : "View details â†’"}
                       </button>
                     </div>
 
@@ -524,7 +524,7 @@ export default function MyOrdersPage() {
                             </>
                           )}
                           <div className="aur-detail-box">
-                            <div className="aur-bottom-label">Recorded AUREVANT fee</div>
+                            <div className="aur-bottom-label">Recorded RAYSTRA fee</div>
                             <div className="aur-bottom-value">{money(order.commission_amount, order.currency)}</div>
                           </div>
                           <div className="aur-detail-box">
@@ -558,7 +558,7 @@ export default function MyOrdersPage() {
         </section>
 
         <footer className="aur-footer">
-          AUREVANT · PRIVATE ACQUISITION · CONFIDENTIAL MEMBER VIEW
+          RAYSTRA Â· PRIVATE ACQUISITION Â· CONFIDENTIAL MEMBER VIEW
         </footer>
       </div>
     </main>

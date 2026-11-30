@@ -4,7 +4,7 @@ import {
   calculateCheckoutBreakdown,
   MIN_BOOKING_DEPOSIT_PERCENT,
   type PaymentMode,
-} from "@/lib/aurevant-commerce/plans";
+} from "@/lib/raystra-commerce/plans";
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
     );
 
     const { data, error } = await adminClient.rpc(
-      "aurevant_create_sandbox_order",
+      "raystra_create_sandbox_order",
       {
         p_buyer_id: authData.user.id,
         p_listing_id: listingId,
@@ -190,7 +190,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Best-effort persistence on aurevant_orders if optional booking columns exist
+    // Best-effort persistence on raystra_orders if optional booking columns exist
     const createdOrderId =
       data && typeof data === "object"
         ? (data as { order_id?: string; id?: string }).order_id ||
@@ -201,7 +201,7 @@ export async function POST(request: NextRequest) {
     if (createdOrderId && uuidPattern.test(String(createdOrderId))) {
       try {
         await adminClient
-          .from("aurevant_orders")
+          .from("raystra_orders")
           .update({
             payment_mode: breakdown.paymentMode,
             deposit_percent: breakdown.depositPercent,

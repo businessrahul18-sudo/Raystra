@@ -1,7 +1,7 @@
-// IndexedDB binary asset storage for AUREVANT Engine v4
+// IndexedDB binary asset storage for RAYSTRA Engine v4
 // Prevents 5 MB localStorage quota errors when importing .glb/.gltf models, textures, and audio.
 
-const DB_NAME = "aurevant-engine-assets-db";
+const DB_NAME = "raystra-engine-assets-db";
 const STORE_NAME = "blobs";
 const DB_VERSION = 1;
 

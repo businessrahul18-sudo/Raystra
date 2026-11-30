@@ -25,10 +25,10 @@ const categories = [
 const currencies = ["USD", "EUR", "GBP", "INR", "AED", "CHF"];
 
 const listingTypes: { value: ListingType; title: string; description: string; icon: string }[] = [
-  { value: "sale", title: "Sell an asset", description: "Offer an exceptional item or AI hardware cluster for purchase.", icon: "↗" },
-  { value: "rent", title: "Rent out an asset", description: "Offer access or compute allocation for a defined period.", icon: "◷" },
-  { value: "business_sale", title: "Sell a business", description: "Invite confidential acquisition enquiries.", icon: "◇" },
-  { value: "fundraising", title: "Raise investment", description: "Present a startup or business funding opportunity.", icon: "✳" },
+  { value: "sale", title: "Sell an asset", description: "Offer an exceptional item or AI hardware cluster for purchase.", icon: "â†—" },
+  { value: "rent", title: "Rent out an asset", description: "Offer access or compute allocation for a defined period.", icon: "â—·" },
+  { value: "business_sale", title: "Sell a business", description: "Invite confidential acquisition enquiries.", icon: "â—‡" },
+  { value: "fundraising", title: "Raise investment", description: "Present a startup or business funding opportunity.", icon: "âœ³" },
 ];
 
 export default function SellPage() {
@@ -145,8 +145,8 @@ export default function SellPage() {
   return (
     <main className="sell-page">
       <style jsx global>{`
-        @keyframes aurevantRise { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:translateY(0) } }
-        @keyframes aurevantGlow { 0%,100% { box-shadow:0 0 0 rgba(212,181,107,0) } 50% { box-shadow:0 0 26px rgba(212,181,107,.09) } }
+        @keyframes raystraRise { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:translateY(0) } }
+        @keyframes raystraGlow { 0%,100% { box-shadow:0 0 0 rgba(212,181,107,0) } 50% { box-shadow:0 0 26px rgba(212,181,107,.09) } }
         .sell-page { min-height:100vh; background:radial-gradient(ellipse at 50% 0%,#242015 0%,#0a0a08 42%,#070706 100%); color:#f5f0e5; font-family:Arial,sans-serif }
         .sell-page * { box-sizing:border-box }
         .sell-page .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding:22px clamp(18px,6vw,88px); border-bottom:1px solid #302b20; backdrop-filter:blur(14px) }
@@ -158,11 +158,11 @@ export default function SellPage() {
         .sell-page .eyebrow { color:#dfc27b; font-size:11px; letter-spacing:4px; text-align:center }
         .sell-page .hero-title { font:400 clamp(36px,6vw,62px)/1.08 Georgia,serif; text-align:center; margin:18px 0; letter-spacing:-1px }
         .sell-page .hero-copy { max-width:620px; margin:0 auto 38px; text-align:center; color:#aaa598; line-height:1.8; font-size:14px }
-        .sell-page .panel { border:1px solid #383123; background:linear-gradient(145deg,rgba(22,21,17,.96),rgba(12,12,10,.98)); border-radius:18px; padding:clamp(20px,4vw,42px); box-shadow:0 25px 80px rgba(0,0,0,.24); animation:aurevantRise .55s ease both }
+        .sell-page .panel { border:1px solid #383123; background:linear-gradient(145deg,rgba(22,21,17,.96),rgba(12,12,10,.98)); border-radius:18px; padding:clamp(20px,4vw,42px); box-shadow:0 25px 80px rgba(0,0,0,.24); animation:raystraRise .55s ease both }
         .sell-page .type-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:22px 0 34px }
         .sell-page .type-card { text-align:left; color:#e9e1ce; background:#11110e; border:1px solid #3b362a; border-radius:12px; padding:17px 14px; min-height:150px; cursor:pointer; transition:transform .22s,border-color .22s,background .22s }
         .sell-page .type-card:hover { transform:translateY(-3px); border-color:#9f854e }
-        .sell-page .type-card[aria-pressed="true"] { border-color:#d4b56b; background:linear-gradient(145deg,rgba(212,181,107,.15),rgba(17,17,14,.9)); animation:aurevantGlow 2.4s ease-in-out infinite }
+        .sell-page .type-card[aria-pressed="true"] { border-color:#d4b56b; background:linear-gradient(145deg,rgba(212,181,107,.15),rgba(17,17,14,.9)); animation:raystraGlow 2.4s ease-in-out infinite }
         .sell-page .type-icon { display:block; font-size:23px; color:#e2c477; margin-bottom:13px }
         .sell-page .type-title { display:block; font-size:13px; font-weight:700; line-height:1.45 }
         .sell-page .type-description { display:block; color:#9e988b; font-size:11px; line-height:1.55; margin-top:7px }
@@ -175,7 +175,7 @@ export default function SellPage() {
         .sell-page .field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px }
         .sell-page .hint { color:#898373; font-size:11px; line-height:1.7; margin-top:8px }
         .sell-page .photo-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:12px; margin-top:16px }
-        .sell-page .photo-card { min-width:0; border:1px solid #393326; border-radius:10px; padding:8px; background:#10100e; animation:aurevantRise .3s ease both }
+        .sell-page .photo-card { min-width:0; border:1px solid #393326; border-radius:10px; padding:8px; background:#10100e; animation:raystraRise .3s ease both }
         .sell-page .photo-card img { width:100%; height:115px; object-fit:cover; border-radius:6px; display:block }
         .sell-page .btn { width:100%; border:1px solid #d4b56b; border-radius:8px; padding:15px 18px; margin-top:24px; background:linear-gradient(110deg,#c4a258,#ead28d); color:#15120a; font-size:12px; font-weight:800; letter-spacing:1.4px; cursor:pointer; transition:transform .2s,filter .2s }
         .sell-page .btn:hover:not(:disabled) { transform:translateY(-2px); filter:brightness(1.07) }
@@ -189,10 +189,10 @@ export default function SellPage() {
       `}</style>
 
       <header className="topbar">
-        <Link href="/" className="brand">AUREVANT</Link>
+        <Link href="/" className="brand">RAYSTRA</Link>
         <div className="top-links">
           <Link href="/seller-dashboard" className="backlink">Seller Dashboard</Link>
-          <Link href="/marketplace" className="backlink">← Back to marketplace</Link>
+          <Link href="/marketplace" className="backlink">â† Back to marketplace</Link>
         </div>
       </header>
 
@@ -203,7 +203,7 @@ export default function SellPage() {
 
         {submitted ? <section className="panel" aria-live="polite">
           <p className="eyebrow">SUBMISSION RECEIVED</p><h2 className="hero-title" style={{ fontSize: "clamp(28px,4vw,42px)" }}>Your opportunity is under review.</h2>
-          <p className="hero-copy" style={{ marginBottom: 24 }}>Your submission was received. It is not public yet and requires AUREVANT review. This confirmation does not imply ownership, business claims or investment terms have been verified.</p>
+          <p className="hero-copy" style={{ marginBottom: 24 }}>Your submission was received. It is not public yet and requires RAYSTRA review. This confirmation does not imply ownership, business claims or investment terms have been verified.</p>
           <div className="notice"><strong>Listing type:</strong> {selectedType.title}<br /><strong>Category:</strong> {form.category}<br /><strong>Title:</strong> {form.title}<br /><strong>Location:</strong> {form.location}<br /><strong>Price / valuation:</strong> {listingType === "rent" ? `${form.rentalCurrency} ${form.rentalPrice} / ${form.rentalPeriod}` : `${form.currency} ${listingType === "sale" ? form.price : form.businessValuation}`}</div>
           {photos.length > 0 && <div className="photo-grid">{photos.map((photo, index) => <div className="photo-card" key={`${photo.name}-${index}`}><img src={photo.url} alt={`Submitted listing photo ${index + 1}`} /></div>)}</div>}
           <button type="button" className="btn" onClick={() => setSubmitted(false)}>Edit listing details</button>
@@ -241,19 +241,19 @@ export default function SellPage() {
 
           <label className="field-label" htmlFor="description">{listingType === "fundraising" ? "BUSINESS & INVESTMENT OVERVIEW *" : listingType === "business_sale" ? "BUSINESS & ACQUISITION OVERVIEW *" : listingType === "rent" ? "ASSET & RENTAL OVERVIEW *" : "DESCRIPTION *"}</label>
           <textarea id="description" required minLength={20} maxLength={3000} rows={6} value={form.description} onChange={(e) => updateField("description", e.target.value)} placeholder={listingType === "fundraising" ? "Describe the business model, traction, use of funds, risks and milestones." : listingType === "business_sale" ? "Describe operations, assets included, indicative terms and relevant business details." : listingType === "rent" ? "Describe specifications, included services, usage conditions and rental requirements." : "Describe the asset, history, specifications and distinguishing features."} />
-          <p className="hint">{form.description.length}/3000 characters · Avoid passwords, payment details or sensitive identity-document numbers.</p>
+          <p className="hint">{form.description.length}/3000 characters Â· Avoid passwords, payment details or sensitive identity-document numbers.</p>
 
           <h2 className="section-title">Photography</h2><p className="section-copy">Add up to 8 JPG, PNG or WebP images. Each image must be 8 MB or smaller.</p><label className="field-label" htmlFor="assetPhotos">PHOTOS (OPTIONAL)</label><input id="assetPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handlePhotoChange} />
           {photos.length > 0 && <div className="photo-grid">{photos.map((photo, index) => <div className="photo-card" key={`${photo.name}-${index}`}><img src={photo.url} alt={`Selected listing photo ${index + 1}`} /><p className="hint" style={{ overflowWrap: "anywhere" }}>{photo.name}</p><button type="button" className="btn btn-secondary" style={{ marginTop: 6, padding: 9 }} onClick={() => removePhoto(index)}>Remove photo</button></div>)}</div>}<p className="hint">{photos.length} of 8 photos selected.</p>
 
           <h2 className="section-title">Your contact details</h2><div className="field-grid"><div><label className="field-label" htmlFor="sellerName">YOUR NAME *</label><input id="sellerName" required maxLength={100} autoComplete="name" value={form.sellerName} onChange={(e) => updateField("sellerName", e.target.value)} placeholder="Full name" /></div><div><label className="field-label" htmlFor="sellerEmail">EMAIL ADDRESS *</label><input id="sellerEmail" type="email" required maxLength={254} autoComplete="email" value={form.sellerEmail} onChange={(e) => updateField("sellerEmail", e.target.value)} placeholder="you@example.com" /></div></div>
           <h2 className="section-title">Ownership &amp; verification</h2><label className="field-label" htmlFor="ownershipStatus">YOUR RELATIONSHIP TO THIS OPPORTUNITY *</label><select id="ownershipStatus" required value={ownershipStatus} onChange={(e) => setOwnershipStatus(e.target.value)}><option>I own this asset</option><option>I am authorised to represent the owner</option><option>I am a licensed broker or dealer</option><option>I represent the business or its owners</option><option>Ownership needs to be confirmed</option></select>
-          <label style={{ display: "flex", alignItems: "flex-start", gap: 10, marginTop: 22, color: "#d8cba9", fontSize: 13, lineHeight: 1.7 }}><input type="checkbox" checked={ownershipConfirmed} onChange={(e) => setOwnershipConfirmed(e.target.checked)} style={{ marginTop: 4 }} /><span>I confirm that the information provided is accurate and understand that AUREVANT may request evidence of ownership, authority or business claims before approval. *</span></label>
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 10, marginTop: 22, color: "#d8cba9", fontSize: 13, lineHeight: 1.7 }}><input type="checkbox" checked={ownershipConfirmed} onChange={(e) => setOwnershipConfirmed(e.target.checked)} style={{ marginTop: 4 }} /><span>I confirm that the information provided is accurate and understand that RAYSTRA may request evidence of ownership, authority or business claims before approval. *</span></label>
           <div className="notice">Submitting a listing does not confirm ownership, validate an investment opportunity, guarantee publication or create a rental booking. Business and investment listings may require enhanced due diligence and legal review.</div>
-          {error && <p className="error" role="alert">{error}</p>}<button type="submit" disabled={loading} className="btn">{loading ? "Submitting securely…" : "Submit opportunity for review →"}</button><p className="hint" style={{ textAlign: "center" }}>Your listing remains pending review until approved by the AUREVANT team.</p>
+          {error && <p className="error" role="alert">{error}</p>}<button type="submit" disabled={loading} className="btn">{loading ? "Submitting securelyâ€¦" : "Submit opportunity for review â†’"}</button><p className="hint" style={{ textAlign: "center" }}>Your listing remains pending review until approved by the RAYSTRA team.</p>
         </form>}
       </section>
-      <footer className="footer">AUREVANT · THE EXCEPTIONAL, CONSIDERED</footer>
+      <footer className="footer">RAYSTRA Â· THE EXCEPTIONAL, CONSIDERED</footer>
     </main>
   );
 }

@@ -8,7 +8,7 @@ import {
   runFunctionalVerification,
   sanitizeModuleName,
   type SiliconConfig
-} from "@/lib/aurevant-silicon/verilog-gen";
+} from "@/lib/raystra-silicon/verilog-gen";
 
 type Props = {
   config: SiliconConfig;
@@ -104,10 +104,10 @@ export default function SiliconArchitectPanel({ config, onApplyConfig }: Props) 
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") void runArchitect(); }}
-            placeholder="Describe target chip (e.g., 1W drone vision NPU or INT4 LLM core)…"
+            placeholder="Describe target chip (e.g., 1W drone vision NPU or INT4 LLM core)â€¦"
           />
           <button className="av-sil-btn primary" onClick={() => void runArchitect()} disabled={busy || !prompt.trim()}>
-            <Cpu size={13} /> {busy ? "Designing…" : "Design"}
+            <Cpu size={13} /> {busy ? "Designingâ€¦" : "Design"}
           </button>
         </div>
 
@@ -152,7 +152,7 @@ export default function SiliconArchitectPanel({ config, onApplyConfig }: Props) 
               color: report.passedCount === report.totalCount ? "#34d399" : "#fbbf24"
             }}
           >
-            {report.passedCount}/{report.totalCount} PASS · T={report.clockPeriodNs} ns
+            {report.passedCount}/{report.totalCount} PASS Â· T={report.clockPeriodNs} ns
           </span>
         </div>
 

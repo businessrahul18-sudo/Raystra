@@ -1,5 +1,5 @@
-import AurevantEngineWorkbench from "@/components/AurevantEngineWorkbench";
+import RaystraEngineWorkbench from "@/components/RaystraEngineWorkbench";
 
-export default function AurevantEnginePage() {
-  return <AurevantEngineWorkbench initialMode="studio" />;
+export default function RaystraEnginePage() {
+  return <RaystraEngineWorkbench initialMode="studio" />;
 }

@@ -1,6 +1,6 @@
-import { callAurevantLLM, hasConfiguredLlmProvider } from "./provider-router";
+import { callRaystraLLM, hasConfiguredLlmProvider } from "./provider-router";
 
-export type AurevantAction =
+export type RaystraAction =
   | "marketplace"
   | "sell"
   | "buyer_dashboard"
@@ -11,7 +11,7 @@ export type AurevantAction =
   | "silicon"
   | "none";
 
-export type AurevantListing = {
+export type RaystraListing = {
   id: string;
   title: string;
   category: string;
@@ -26,14 +26,14 @@ export type AurevantListing = {
   seller_verification_status?: string;
 };
 
-export type AurevantCommandResult = {
+export type RaystraCommandResult = {
   reply: string;
-  action: AurevantAction;
-  listings: AurevantListing[];
+  action: RaystraAction;
+  listings: RaystraListing[];
 };
 
-export function routeForAction(action: AurevantAction): string | null {
-  const routes: Record<Exclude<AurevantAction, "none">, string> = {
+export function routeForAction(action: RaystraAction): string | null {
+  const routes: Record<Exclude<RaystraAction, "none">, string> = {
     marketplace: "/marketplace",
     sell: "/sell",
     buyer_dashboard: "/buyer-dashboard",
@@ -103,7 +103,7 @@ function isDiscoveryQuery(message: string): boolean {
   );
 }
 
-function selectListings(message: string, listings: AurevantListing[]): AurevantListing[] {
+function selectListings(message: string, listings: RaystraListing[]): RaystraListing[] {
   const category = categoryForQuery(message);
   let matches = listings;
 
@@ -146,26 +146,26 @@ function selectListings(message: string, listings: AurevantListing[]): AurevantL
   return matches.slice(0, 4);
 }
 
-function fallbackReply(message: string, matches: AurevantListing[]): { reply: string; action: AurevantAction } {
+function fallbackReply(message: string, matches: RaystraListing[]): { reply: string; action: RaystraAction } {
   const value = message.toLowerCase();
   if (/\b(verilog|rtl|systolic|tapeout|fabless|design chip|chip design|silicon lab|npu)\b/i.test(value)) {
     return {
       reply:
-        "AUREVANT Silicon R&D Lab lets you configure INT4/INT8/FP8/FP16 systolic AI accelerators, simulate AI neuron matrix pulses cycle-by-cycle, and export Verilog-2001 RTL for free simulation. Would you like to open Silicon Lab?",
+        "RAYSTRA Silicon R&D Lab lets you configure INT4/INT8/FP8/FP16 systolic AI accelerators, simulate AI neuron matrix pulses cycle-by-cycle, and export Verilog-2001 RTL for free simulation. Would you like to open Silicon Lab?",
       action: "silicon"
     };
   }
   if (/\b(game|games|2d|3d|aaa|game development|game dev|gaming studio|multiplayer|engine)\b/i.test(value)) {
     return {
       reply:
-        "AUREVANT Games Studio runs our conversational Engine v4 with a live 3D PBR & 2D browser runtime, sound-sensitive enemy AI, CC0 3D asset browser, and standalone web HTML5 export. Would you like to open Games Studio?",
+        "RAYSTRA Games Studio runs our conversational Engine v4 with a live 3D PBR & 2D browser runtime, sound-sensitive enemy AI, CC0 3D asset browser, and standalone web HTML5 export. Would you like to open Games Studio?",
       action: "games_studio"
     };
   }
   if (/\b(how to buy|how do i buy|how can i buy|purchase it|buy it|acquire it)\b/i.test(message) && matches.length) {
     const first = matches[0];
     return {
-      reply: `For ${first.title}, open the listing details in Marketplace or Discover to start a private enquiry or open Sandbox Checkout. AUREVANT checkout is currently in sandbox/testing mode and does not charge real funds yet.`,
+      reply: `For ${first.title}, open the listing details in Marketplace or Discover to start a private enquiry or open Sandbox Checkout. RAYSTRA checkout is currently in sandbox/testing mode and does not charge real funds yet.`,
       action: "marketplace"
     };
   }
@@ -181,13 +181,13 @@ function fallbackReply(message: string, matches: AurevantListing[]): { reply: st
   if (isDiscoveryQuery(message) || (matches.length > 0 && /\b(it|this|that|them|these|those)\b/i.test(message))) {
     if (matches.length) {
       return {
-        reply: `I found ${matches.length} approved ${matches.length === 1 ? "listing" : "listings"} matching your request on AUREVANT. You can compare them here or browse the full marketplace.`,
+        reply: `I found ${matches.length} approved ${matches.length === 1 ? "listing" : "listings"} matching your request on RAYSTRA. You can compare them here or browse the full marketplace.`,
         action: "none"
       };
     }
     return {
       reply:
-        "I could not find an approved listing matching that exact request right now. Try a broader category or browse all verified listings in the marketplace—unapproved submissions are never shown as available.",
+        "I could not find an approved listing matching that exact request right now. Try a broader category or browse all verified listings in the marketplaceâ€”unapproved submissions are never shown as available.",
       action: "marketplace"
     };
   }
@@ -207,20 +207,20 @@ function fallbackReply(message: string, matches: AurevantListing[]): { reply: st
     return { reply: "Open your Seller Dashboard to manage approved listings, verification status, and buyer enquiries.", action: "seller_dashboard" };
   }
   if (/\b(login|log in|sign in|sign up|register|create account)\b/i.test(value)) {
-    return { reply: "You can sign in or create an AUREVANT account whenever you are ready.", action: "login" };
+    return { reply: "You can sign in or create an RAYSTRA account whenever you are ready.", action: "login" };
   }
   return {
     reply:
-      "I am AUREVANT AI. I can search approved luxury assets & enterprise AI compute listings, launch a 3D/2D game in Games Studio, or open AUREVANT Silicon Lab to design AI accelerator RTL.",
+      "I am RAYSTRA AI. I can search approved luxury assets & enterprise AI compute listings, launch a 3D/2D game in Games Studio, or open RAYSTRA Silicon Lab to design AI accelerator RTL.",
     action: "none"
   };
 }
 
-export async function runAurevantCommand(
+export async function runRaystraCommand(
   message: string,
   history: Array<{ role: "assistant" | "user"; content: string }>,
-  approvedListings: AurevantListing[]
-): Promise<AurevantCommandResult> {
+  approvedListings: RaystraListing[]
+): Promise<RaystraCommandResult> {
   const priorUserMessages = history.filter((item) => item.role === "user").map((item) => item.content);
   const followUp =
     /\b(it|this|that|these|those|them|there|same|one|above|listed|listing)\b|how (do|can|would) i (buy|purchase)|tell me more|more details|compare (them|these|those)/i.test(
@@ -239,7 +239,7 @@ export async function runAurevantCommand(
     };
   }
 
-  const llm = await callAurevantLLM({
+  const llm = await callRaystraLLM({
     temperature: 0.2,
     maxTokens: 550,
     timeoutMs: 15000,
@@ -247,7 +247,7 @@ export async function runAurevantCommand(
       {
         role: "system",
         content: [
-          "You are AUREVANT AI, the conversational assistant for AUREVANT's 4 divisions: Luxury & AI Compute Marketplace (/marketplace), Games Studio Engine v4 (/games-studio), Fabless Silicon R&D Lab (/silicon), and AUREVANT AI Core.",
+          "You are RAYSTRA AI, the conversational assistant for RAYSTRA's 4 divisions: Luxury & AI Compute Marketplace (/marketplace), Games Studio Engine v4 (/games-studio), Fabless Silicon R&D Lab (/silicon), and RAYSTRA AI Core.",
           "Be concise, natural, and factual. Use supplied approvedListings only as evidence; never fabricate products, prices, or completed payments.",
           "Checkout is sandbox/testing only. Games Studio has a live browser 3D PBR & 2D runtime with CC0 3D assets and web HTML5 export; native binaries and hosted multiplayer are planned. Silicon Lab provides systolic array simulation and Verilog-2001 RTL export.",
           'Return ONLY valid JSON without markdown fences: { "reply": string, "action": "marketplace"|"sell"|"buyer_dashboard"|"seller_dashboard"|"orders"|"login"|"games_studio"|"silicon"|"none" }.',
@@ -268,10 +268,10 @@ export async function runAurevantCommand(
   }
 
   const parsed = safeParseModelJson(llm.text);
-  const allowed: AurevantAction[] = [
+  const allowed: RaystraAction[] = [
     "marketplace", "sell", "buyer_dashboard", "seller_dashboard", "orders", "login", "games_studio", "silicon", "none"
   ];
-  const action = parsed && allowed.includes(parsed.action as AurevantAction) ? (parsed.action as AurevantAction) : fallback.action;
+  const action = parsed && allowed.includes(parsed.action as RaystraAction) ? (parsed.action as RaystraAction) : fallback.action;
   const reply =
     parsed && typeof parsed.reply === "string" && parsed.reply.trim()
       ? parsed.reply.trim().slice(0, 1800)

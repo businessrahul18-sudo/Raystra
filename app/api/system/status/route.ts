@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
-// Safe, zero-secret health & integration diagnostics for AUREVANT's 4 divisions.
+// Safe, zero-secret health & integration diagnostics for RAYSTRA's 4 divisions.
 export async function GET(request: Request) {
   // Reading host ensures runtime evaluation in Next.js 16 without incompatible dynamic exports.
   const host = request.headers.get("host") || "localhost";
 
   const activeLlmProviders: string[] = [];
-  if (process.env.AUREVANT_AI_BASE_URL?.trim() && process.env.AUREVANT_AI_API_KEY?.trim() && process.env.AUREVANT_AI_MODEL?.trim()) {
+  if (process.env.RAYSTRA_AI_BASE_URL?.trim() && process.env.RAYSTRA_AI_API_KEY?.trim() && process.env.RAYSTRA_AI_MODEL?.trim()) {
     activeLlmProviders.push("custom-adapter");
   }
   if (process.env.GROQ_API_KEY?.trim()) activeLlmProviders.push("groq");
@@ -20,13 +20,13 @@ export async function GET(request: Request) {
 
   return NextResponse.json(
     {
-      ecosystem: "AUREVANT",
+      ecosystem: "RAYSTRA",
       host,
       divisions: {
         aiCore: {
           mode: activeLlmProviders.length > 0 ? "multi-provider-llm" : "local-deterministic",
           configuredProviders: activeLlmProviders,
-          gamesLlmEnabled: process.env.AUREVANT_AI_ENABLE_GAMES_PROVIDER === "true" && activeLlmProviders.length > 0,
+          gamesLlmEnabled: process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER === "true" && activeLlmProviders.length > 0,
         },
         marketplace: {
           supabaseConfigured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),

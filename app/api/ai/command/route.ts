@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { routeForAction, runAurevantCommand } from "@/lib/aurevant-ai/intent-router";
+import { routeForAction, runRaystraCommand } from "@/lib/raystra-ai/intent-router";
 
 
 export async function POST(request: Request) {
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
         .limit(100);
 
       if (error) {
-        console.error("AUREVANT AI listing lookup failed:", error.message);
+        console.error("RAYSTRA AI listing lookup failed:", error.message);
       } else {
         const rows = data ?? [];
         const sellerIds = [...new Set(rows.map((row) => row.seller_id).filter(Boolean))];
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const result = await runAurevantCommand(message, history, approvedListings);
+    const result = await runRaystraCommand(message, history, approvedListings);
     const gameCreationRequest = /\b(make|create|build|develop|design|start|generate)\b[\s\S]{0,120}\b(game|video game|gameplay|rpg|horror game|racing game|platformer|shooter)\b|\b(game|video game)\b[\s\S]{0,100}\b(make|create|build|develop|design|start)\b/i.test(message);
     const destination = gameCreationRequest
       ? `/games-studio/engine?create=${encodeURIComponent(message.slice(0, 1800))}`
@@ -90,11 +90,11 @@ export async function POST(request: Request) {
           : result.action === "games_studio" ? "Explore Games Studio"
           : "Explore Marketplace"
         : null,
-      mode: process.env.AUREVANT_AI_BASE_URL && process.env.AUREVANT_AI_API_KEY && process.env.AUREVANT_AI_MODEL ? "model-or-fallback" : "grounded-fallback"
+      mode: process.env.RAYSTRA_AI_BASE_URL && process.env.RAYSTRA_AI_API_KEY && process.env.RAYSTRA_AI_MODEL ? "model-or-fallback" : "grounded-fallback"
     });
   } catch (error) {
-    console.error("AUREVANT AI command error:", error);
-    return NextResponse.json({ error: "AUREVANT AI could not process that message. Please try again." }, { status: 400 });
+    console.error("RAYSTRA AI command error:", error);
+    return NextResponse.json({ error: "RAYSTRA AI could not process that message. Please try again." }, { status: 400 });
   }
 }
 

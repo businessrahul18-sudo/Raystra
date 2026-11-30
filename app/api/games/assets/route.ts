@@ -16,7 +16,7 @@ async function getPolyHavenModels(): Promise<PolyHavenModelEntry[]> {
   }
 
   const response = await fetch("https://api.polyhaven.com/assets?t=models", {
-    headers: { "User-Agent": "AUREVANT-Engine/4.0 (CC0-Asset-Browser)" },
+    headers: { "User-Agent": "RAYSTRA-Engine/4.0 (CC0-Asset-Browser)" },
     signal: AbortSignal.timeout(12000),
     cache: "no-store"
   });
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: "Invalid model slug." }, { status: 400 });
       }
       const res = await fetch(`https://api.polyhaven.com/files/${encodeURIComponent(slug)}`, {
-        headers: { "User-Agent": "AUREVANT-Engine/4.0 (CC0-Asset-Browser)" },
+        headers: { "User-Agent": "RAYSTRA-Engine/4.0 (CC0-Asset-Browser)" },
         signal: AbortSignal.timeout(12000),
         cache: "no-store"
       });

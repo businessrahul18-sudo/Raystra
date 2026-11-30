@@ -52,7 +52,7 @@ export function calculateCheckoutBreakdown(
     depositPercent: clampedPercent,
     payableNow,
     remainingBalance,
-    settlementSummary: `Booking reservation (${clampedPercent}% deposit). Remaining ${100 - clampedPercent}% balance is settled after AUREVANT inspection, seller confirmation, and closing paperwork.`
+    settlementSummary: `Booking reservation (${clampedPercent}% deposit). Remaining ${100 - clampedPercent}% balance is settled after RAYSTRA inspection, seller confirmation, and closing paperwork.`
   };
 }
 
@@ -71,7 +71,7 @@ export const BUYER_MEMBERSHIP_TIERS: MembershipTierSpec[] = [
     code: "private",
     name: "Private",
     badge: "FREE ACCESS",
-    priceLabel: "₹0 / Free",
+    priceLabel: "â‚¹0 / Free",
     depositRule: "10% min. booking deposit or 100% full checkout",
     commissionOrRoyalty: "Standard buyer verification",
     highlights: [
@@ -126,8 +126,8 @@ export const SELLER_MEMBERSHIP_TIERS: MembershipTierSpec[] = [
     code: "standard_seller",
     name: "Standard Seller",
     badge: "FREE LISTING",
-    priceLabel: "₹0 Upfront",
-    depositRule: "Receives verified 10%+ buyer booking holds via AUREVANT",
+    priceLabel: "â‚¹0 Upfront",
+    depositRule: "Receives verified 10%+ buyer booking holds via RAYSTRA",
     commissionOrRoyalty: "5% standard success fee (or negotiated agreement)",
     highlights: [
       "Submit unlimited luxury assets & AI compute hardware for admin review",
@@ -158,7 +158,7 @@ export const SELLER_MEMBERSHIP_TIERS: MembershipTierSpec[] = [
     highlights: [
       "Designed for dealerships, charter fleets, M&A desks & GPU data centers",
       "Full access to Member-Exclusive Offers & private buyer allocations",
-      "Dedicated AUREVANT closing & legal coordination"
+      "Dedicated RAYSTRA closing & legal coordination"
     ]
   }
 ];
@@ -168,11 +168,11 @@ export const GAMES_PUBLISHING_TIERS: MembershipTierSpec[] = [
     code: "free_builder",
     name: "Free Builder",
     badge: "BUILD FREE",
-    priceLabel: "₹0 Forever",
+    priceLabel: "â‚¹0 Forever",
     depositRule: "No card required",
     commissionOrRoyalty: "0% (Personal / prototype use)",
     highlights: [
-      "Unlimited 3D PBR & 2D game creation in AUREVANT Games Studio",
+      "Unlimited 3D PBR & 2D game creation in RAYSTRA Games Studio",
       "Free AI Game Agent + Poly Haven CC0 3D library + local HTML5 test export",
       "Build and iterate freely until ready for commercial launch"
     ]
@@ -181,25 +181,25 @@ export const GAMES_PUBLISHING_TIERS: MembershipTierSpec[] = [
     code: "indie_launch",
     name: "Indie Commercial Launch",
     badge: "PAY AS YOU EARN",
-    priceLabel: "₹0 Upfront",
+    priceLabel: "â‚¹0 Upfront",
     depositRule: "Commercial release license",
     commissionOrRoyalty: "5% of gross game earnings",
     highlights: [
-      "Publish playable games publicly on AUREVANT Game Center",
-      "Zero upfront launch cost — AUREVANT earns only when your game earns",
+      "Publish playable games publicly on RAYSTRA Game Center",
+      "Zero upfront launch cost â€” RAYSTRA earns only when your game earns",
       "Standard monetization & analytics dashboard"
     ]
   },
   {
     code: "studio_pro",
-    name: "AUREVANT Studio Pro",
+    name: "RAYSTRA Studio Pro",
     badge: "LOWEST ROYALTY",
     priceLabel: "Pro Membership",
     depositRule: "Priority commercial release",
     commissionOrRoyalty: "2% of gross game earnings",
     highlights: [
       "Keep 98% of commercial game revenue (only 2% platform share)",
-      "Featured placement in AUREVANT Game Center & cloud project sync",
+      "Featured placement in RAYSTRA Game Center & cloud project sync",
       "Priority AI compute allocation & verified studio badge"
     ]
   }

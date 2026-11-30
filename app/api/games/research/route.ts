@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(20000)
     });
     if (!response.ok) {
-      console.error("AUREVANT historical research provider returned", response.status);
+      console.error("RAYSTRA historical research provider returned", response.status);
       return NextResponse.json({ error: "The research provider could not complete this search. Please try again later." }, { status: 502 });
     }
     const data = await response.json();
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     })).filter((item: {url:string}) => item.url.startsWith("https://") || item.url.startsWith("http://")) : [];
     return NextResponse.json({ summary: typeof data.answer === "string" ? data.answer.slice(0, 4000) : "Review the listed source extracts and verify key claims before using them in your game.", sources });
   } catch (error) {
-    console.error("AUREVANT historical research failed:", error);
+    console.error("RAYSTRA historical research failed:", error);
     return NextResponse.json({ error: "Historical research failed. Please retry." }, { status: 500 });
   }
 }
