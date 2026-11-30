@@ -322,7 +322,7 @@ async function updateDealStatus() {
       result.warning ||
         `Operational status updated: ${
   result.old_status ?? selectedDeal.operational_status ?? "Unknown"
-} â†’ ${
+} → ${
   result.new_status ?? newDealStatus
 }`
     );
@@ -643,7 +643,7 @@ async function updateDealStatus() {
       <div className="deals-wrap">
         <header className="deals-top">
           <div>
-            <div className="eyebrow">RAYSTRA Â· PRIVATE ADMINISTRATION</div>
+            <div className="eyebrow">RAYSTRA · PRIVATE ADMINISTRATION</div>
             <h1 className="deals-title">Central Deal Management</h1>
             <div className="deals-subtitle">
               One place to review orders, payment records, escrow records
@@ -660,7 +660,7 @@ async function updateDealStatus() {
             onClick={() => void loadDeals()}
             disabled={loading}
           >
-            {loading ? "Loading..." : "â†» Refresh Deals"}
+            {loading ? "Loading..." : "↻ Refresh Deals"}
           </button>
         </header>
 
@@ -682,30 +682,30 @@ async function updateDealStatus() {
           <div className="stat-card">
             <div className="stat-label">Total Deals Loaded</div>
             <div className="stat-value">
-              {loading ? "â€”" : deals.length}
+              {loading ? "—" : deals.length}
             </div>
           </div>
 
           <div className="stat-card">
             <div className="stat-label">Pending Status Records</div>
             <div className="stat-value">
-              {loading ? "â€”" : pendingCount}
+              {loading ? "—" : pendingCount}
             </div>
           </div>
 
           <div className="stat-card">
             <div className="stat-label">Matching Deals</div>
             <div className="stat-value">
-              {loading ? "â€”" : filteredDeals.length}
+              {loading ? "—" : filteredDeals.length}
             </div>
           </div>
 
           <div className="stat-card">
             <div className="stat-label">
-              Matching Deal Value Â· Mixed Currencies
+              Matching Deal Value · Mixed Currencies
             </div>
             <div className="stat-value">
-              {loading ? "â€”" : totalValue.toLocaleString("en-US")}
+              {loading ? "—" : totalValue.toLocaleString("en-US")}
             </div>
           </div>
         </section>
@@ -1066,7 +1066,7 @@ async function updateDealStatus() {
 )}
 
         <div className="footer-note">
-          RAYSTRA Internal Operations Â· Read-only view Â· No payment,
+          RAYSTRA Internal Operations · Read-only view · No payment,
           escrow release or payout action is performed from this screen.
           <br />
           Amount totals above can include different currencies and must

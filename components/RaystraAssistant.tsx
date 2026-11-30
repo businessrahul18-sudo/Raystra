@@ -52,7 +52,7 @@ export default function RaystraAssistant() {
     {
       id: 1,
       role: "assistant",
-      content: "Welcome to RAYSTRA AI. We bring intelligent technology, a luxury marketplace and game development together. Ask me about either division, explore options or tell me what you want to create. Iâ€™ll help here in chat and only open another workspace when you choose."
+      content: "Welcome to RAYSTRA AI. We bring intelligent technology, a luxury marketplace and game development together. Ask me about either division, explore options or tell me what you want to create. I’ll help here in chat and only open another workspace when you choose."
     }
   ]);
   const endRef = useRef<HTMLDivElement>(null);
@@ -94,7 +94,7 @@ export default function RaystraAssistant() {
       const reason = error instanceof Error ? error.message : "Please try again.";
       setMessages((current) => [
         ...current,
-        { id: Date.now() + 2, role: "assistant", content: `I couldnâ€™t complete that request. ${reason}` }
+        { id: Date.now() + 2, role: "assistant", content: `I couldn’t complete that request. ${reason}` }
       ]);
     } finally {
       setBusy(false);
@@ -138,7 +138,7 @@ export default function RaystraAssistant() {
               <strong>RAYSTRA AI</strong>
               <span><i /> AI technology companion</span>
             </div>
-            <button className="raystra-ai-close" onClick={() => setOpen(false)} aria-label="Close assistant">Ã—</button>
+            <button className="raystra-ai-close" onClick={() => setOpen(false)} aria-label="Close assistant">×</button>
           </header>
 
           <div className="raystra-ai-messages" aria-live="polite">
@@ -161,13 +161,13 @@ export default function RaystraAssistant() {
                             <div>
                               <div className="raystra-ai-listing-title">{listing.title}</div>
                               <div className="raystra-ai-listing-meta">
-                                {listing.category}{location ? ` Â· ${location}` : ""}
+                                {listing.category}{location ? ` · ${location}` : ""}
                               </div>
                               <div className="raystra-ai-listing-price">
                                 {listing.currency} {price}
                               </div>
                               <div className="raystra-ai-listing-meta">
-                                {listing.condition || "Condition not specified"} Â· Seller {listing.seller_verification_status === "verified" ? "verified" : "not verified"}
+                                {listing.condition || "Condition not specified"} · Seller {listing.seller_verification_status === "verified" ? "verified" : "not verified"}
                               </div>
                             </div>
                           </article>
@@ -189,7 +189,7 @@ export default function RaystraAssistant() {
                 )}
               </div>
             ))}
-            {busy && <div className="raystra-ai-message assistant typing">RAYSTRA is thinkingâ€¦</div>}
+            {busy && <div className="raystra-ai-message assistant typing">RAYSTRA is thinking…</div>}
             <div ref={endRef} />
           </div>
 
@@ -202,15 +202,15 @@ export default function RaystraAssistant() {
           )}
 
           <form className="raystra-ai-form" onSubmit={handleSubmit}>
-            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask RAYSTRA anythingâ€¦" maxLength={2000} aria-label="Message RAYSTRA AI" />
-            <button type="submit" disabled={busy || !input.trim()} aria-label="Send message">â†‘</button>
+            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask RAYSTRA anything…" maxLength={2000} aria-label="Message RAYSTRA AI" />
+            <button type="submit" disabled={busy || !input.trim()} aria-label="Send message">↑</button>
           </form>
           <p className="raystra-ai-footnote">You stay in control. Marketplace browsing and platform actions open only when you choose.</p>
         </section>
       )}
 
       <button className={`raystra-ai-launcher ${open ? "active" : ""}`} onClick={() => setOpen((value) => !value)} aria-label={open ? "Close RAYSTRA AI" : "Open RAYSTRA AI"}>
-        <span className="raystra-ai-launcher-icon">âœ§</span>
+        <span className="raystra-ai-launcher-icon">✧</span>
         <span>{open ? "Close" : "Ask RAYSTRA"}</span>
       </button>
     </div>

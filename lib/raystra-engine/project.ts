@@ -274,7 +274,7 @@ function buildHorrorScripts(hasInventory: boolean, hasPuzzles: boolean): EngineS
       language: "javascript",
       enabled: true,
       source: [
-        "// RAYSTRA Engine v4 â€” Hearing + Vision Enemy State Machine",
+        "// RAYSTRA Engine v4 — Hearing + Vision Enemy State Machine",
         "export const StalkerStateMachine = {",
         "  states: ['patrol', 'investigate', 'chase', 'attack'],",
         "  detectionRadius: 210,",
@@ -303,7 +303,7 @@ function buildHorrorScripts(hasInventory: boolean, hasPuzzles: boolean): EngineS
       language: "javascript",
       enabled: true,
       source: [
-        "// RAYSTRA Engine v4 â€” Survival Inventory & Keycard System",
+        "// RAYSTRA Engine v4 — Survival Inventory & Keycard System",
         "export class SurvivalInventory {",
         "  constructor(maxSlots = 8) { this.maxSlots = maxSlots; this.items = []; }",
         "  add(itemId, label) { if (this.items.length < this.maxSlots) this.items.push({ itemId, label }); }",
@@ -320,7 +320,7 @@ function buildHorrorScripts(hasInventory: boolean, hasPuzzles: boolean): EngineS
       language: "javascript",
       enabled: true,
       source: [
-        "// RAYSTRA Engine v4 â€” Multi-Fuse Power Restoration Puzzle",
+        "// RAYSTRA Engine v4 — Multi-Fuse Power Restoration Puzzle",
         "export const PowerPuzzle = {",
         "  requiredFuses: 2,",
         "  installedFuses: 0,",
@@ -348,7 +348,7 @@ export function generateFromPrompt(
     (/jungle|forest/.test(low) && /kidnap|abduct|taken away/.test(low) && /demon|rakshas|rakshasa/.test(low));
 
   if (mythicRescue) {
-    p.title = /ramayana|ramayan/.test(low) ? "Ramayana Â· The Forest Rescue" : "The Forest Rescue";
+    p.title = /ramayana|ramayan/.test(low) ? "Ramayana · The Forest Rescue" : "The Forest Rescue";
     p.genre = "Adventure";
     p.settings.background = "#0d1c15";
     p.settings.fogColor = "#0d1c15";
@@ -371,9 +371,9 @@ export function generateFromPrompt(
       createEntity("camera", "Cinematic Follow Camera", 0, 0, 80, 60, 120, "story-camera")
     ];
     p.levels = [
-      { id: "story-level-1", name: "Act 1 Â· Forest Sanctuary", description: "Explore the forest shrine with your companions.", entityIds: ["story-ground", "story-hero-one", "story-hero-two", "story-companion", "story-shrine", "story-tree-1", "story-tree-2", "story-stream", "story-moonlight", "story-camera"], background: "#0d1c15", fogColor: "#0d1c15", fogDensity: 0.018 },
-      { id: "story-level-2", name: "Act 2 Â· The Ambush", description: "The demon intercepts the group and triggers the pursuit.", entityIds: ["story-ground", "story-hero-one", "story-hero-two", "story-companion", "story-demon", "story-kidnap-trigger", "story-tree-1", "story-moonlight", "story-camera"], background: "#161221", fogColor: "#161221", fogDensity: 0.022 },
-      { id: "story-level-3", name: "Act 3 Â· Demon Stronghold", description: "Defeat the antagonist and complete the rescue.", entityIds: ["story-ground", "story-hero-one", "story-hero-two", "story-demon", "story-weapon", "story-rescue-goal", "story-shrine", "story-camera"], background: "#211015", fogColor: "#211015", fogDensity: 0.024 }
+      { id: "story-level-1", name: "Act 1 · Forest Sanctuary", description: "Explore the forest shrine with your companions.", entityIds: ["story-ground", "story-hero-one", "story-hero-two", "story-companion", "story-shrine", "story-tree-1", "story-tree-2", "story-stream", "story-moonlight", "story-camera"], background: "#0d1c15", fogColor: "#0d1c15", fogDensity: 0.018 },
+      { id: "story-level-2", name: "Act 2 · The Ambush", description: "The demon intercepts the group and triggers the pursuit.", entityIds: ["story-ground", "story-hero-one", "story-hero-two", "story-companion", "story-demon", "story-kidnap-trigger", "story-tree-1", "story-moonlight", "story-camera"], background: "#161221", fogColor: "#161221", fogDensity: 0.022 },
+      { id: "story-level-3", name: "Act 3 · Demon Stronghold", description: "Defeat the antagonist and complete the rescue.", entityIds: ["story-ground", "story-hero-one", "story-hero-two", "story-demon", "story-weapon", "story-rescue-goal", "story-shrine", "story-camera"], background: "#211015", fogColor: "#211015", fogDensity: 0.024 }
     ];
     p.activeLevelId = "story-level-1";
     p.scripts = [
@@ -391,7 +391,7 @@ export function generateFromPrompt(
     const hasInventory = /inventory|item|key|flashlight|battery|fuse/.test(low);
     const hasPuzzles = /puzzle|key|fuse|generator|unlock|escape/.test(low);
 
-    p.title = isHospital ? "Ward Zero Â· Abandoned Hospital" : cleanTitle;
+    p.title = isHospital ? "Ward Zero · Abandoned Hospital" : cleanTitle;
     p.settings.background = "#090a10";
     p.settings.fogColor = "#0b0d14";
     p.settings.fogDensity = 0.032;
@@ -443,24 +443,24 @@ export function generateFromPrompt(
       ents.splice(
         5,
         0,
-        createEntity("npc", "Companion Â· Alex", 150, 340, 34, 52, 48, "horror-friend-1", { color: "#6fd6c4", behavior: { role: "guard", speed: 145, patrolDistance: 60 } }),
-        createEntity("npc", "Missing Friend Â· Maya", 480, 340, 34, 52, -20, "horror-friend-2", { color: "#d49cff", tags: ["missing-story-npc"] })
+        createEntity("npc", "Companion · Alex", 150, 340, 34, 52, 48, "horror-friend-1", { color: "#6fd6c4", behavior: { role: "guard", speed: 145, patrolDistance: 60 } }),
+        createEntity("npc", "Missing Friend · Maya", 480, 340, 34, 52, -20, "horror-friend-2", { color: "#d49cff", tags: ["missing-story-npc"] })
       );
     }
 
     p.entities = ents;
     const allIds = ents.map((e) => e.id);
     p.levels = [
-      { id: "horror-lvl-1", name: "Level 1 Â· Reception & Corridor", description: "Three friends enter, power fails, and one vanishes into the east wing.", entityIds: allIds, background: "#090a10", fogColor: "#0b0d14", fogDensity: 0.032, ambientIntensity: 0.16, mood: "horror-dark" },
-      { id: "horror-lvl-2", name: "Level 2 Â· Basement Morgue Puzzle", description: "Restore generator fuses silently while evading the sound-sensitive creature.", entityIds: allIds.filter((id) => id !== "horror-friend-2"), background: "#07080d", fogColor: "#0a0c12", fogDensity: 0.038, ambientIntensity: 0.12, mood: "horror-basement" },
-      { id: "horror-lvl-3", name: "Level 3 Â· Final Escape", description: "Sprint through flickering corridors to unlock the emergency exit.", entityIds: allIds.filter((id) => id !== "horror-friend-2"), background: "#12090d", fogColor: "#160a0f", fogDensity: 0.035, ambientIntensity: 0.18, mood: "horror-escape" }
+      { id: "horror-lvl-1", name: "Level 1 · Reception & Corridor", description: "Three friends enter, power fails, and one vanishes into the east wing.", entityIds: allIds, background: "#090a10", fogColor: "#0b0d14", fogDensity: 0.032, ambientIntensity: 0.16, mood: "horror-dark" },
+      { id: "horror-lvl-2", name: "Level 2 · Basement Morgue Puzzle", description: "Restore generator fuses silently while evading the sound-sensitive creature.", entityIds: allIds.filter((id) => id !== "horror-friend-2"), background: "#07080d", fogColor: "#0a0c12", fogDensity: 0.038, ambientIntensity: 0.12, mood: "horror-basement" },
+      { id: "horror-lvl-3", name: "Level 3 · Final Escape", description: "Sprint through flickering corridors to unlock the emergency exit.", entityIds: allIds.filter((id) => id !== "horror-friend-2"), background: "#12090d", fogColor: "#160a0f", fogDensity: 0.035, ambientIntensity: 0.18, mood: "horror-escape" }
     ];
     p.activeLevelId = "horror-lvl-1";
     p.scripts = buildHorrorScripts(hasInventory || true, hasPuzzles || true);
     p.milestones = [
       "Hospital 3D corridor, fog & flickering emergency lighting",
       "Survivor movement, flashlight & footsteps noise emitter",
-      "Sound-sensitive Stalker AI (Patrol â†’ Investigate â†’ Chase â†’ Attack)",
+      "Sound-sensitive Stalker AI (Patrol → Investigate → Chase → Attack)",
       "Inventory, fuse puzzles & multi-level escape sequence",
       "Spatial horror audio & performance optimization"
     ];

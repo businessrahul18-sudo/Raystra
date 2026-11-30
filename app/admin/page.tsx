@@ -1428,9 +1428,9 @@ export default function AdminPage() {
         </div>
 
         <div className="topbar-right">
-          <a className="top-link" href="/marketplace"><span>â—‡</span> Marketplace</a>
-          <a className="top-link" href="/seller-dashboard"><span>â™™</span> Seller Space</a>
-          <a className="top-link top-link-main" href="/">Main Website <span>â†—</span></a>
+          <a className="top-link" href="/marketplace"><span>◇</span> Marketplace</a>
+          <a className="top-link" href="/seller-dashboard"><span>♙</span> Seller Space</a>
+          <a className="top-link top-link-main" href="/">Main Website <span>↗</span></a>
         </div>
       </header>
 
@@ -1454,7 +1454,7 @@ export default function AdminPage() {
               <button type="button" className="hero-primary" onClick={() => {
                 setActiveSection("listings");
                 document.getElementById("listings")?.scrollIntoView({ behavior: "smooth" });
-              }}>Review Listings <span>â†’</span></button>
+              }}>Review Listings <span>→</span></button>
               <button type="button" className="hero-secondary" onClick={() => {
                 setActiveSection("agreements");
                 document.getElementById("agreements")?.scrollIntoView({ behavior: "smooth" });
@@ -1464,7 +1464,7 @@ export default function AdminPage() {
           <div className="hero-side">
             <span className="hero-side-index">01 / CONTROL</span>
             <div className="hero-monogram">A</div>
-            <span className="hero-side-caption">DISCRETION Â· TRUST Â· EXCELLENCE</span>
+            <span className="hero-side-caption">DISCRETION · TRUST · EXCELLENCE</span>
           </div>
           <div className="hero-bottom-rule"><span /></div>
         </section>
@@ -1475,22 +1475,22 @@ export default function AdminPage() {
             {[
               {
                 label: "TOTAL LISTINGS",
-                value: loading ? "â€”" : listings.length,
+                value: loading ? "—" : listings.length,
                 note: `${approvedListings.length} approved`,
               },
               {
                 label: "PENDING APPROVALS",
-                value: loading ? "â€”" : pendingListings.length,
+                value: loading ? "—" : pendingListings.length,
                 note: "Awaiting listing review",
               },
               {
                 label: "SELLER VERIFICATIONS",
-                value: verificationLoading ? "â€”" : pendingVerifications.length,
+                value: verificationLoading ? "—" : pendingVerifications.length,
                 note: "Requests awaiting review",
               },
               {
                 label: "NEW ENQUIRIES",
-                value: loadingEnquiries ? "â€”" : pendingEnquiries.length,
+                value: loadingEnquiries ? "—" : pendingEnquiries.length,
                 note: "Require follow-up",
               },
             ].map((item, index) => (
@@ -1560,7 +1560,7 @@ export default function AdminPage() {
                 onClick={() => void loadListings()}
                 disabled={loading}
               >
-                {loading ? "Refreshing..." : "â†» Refresh Listings"}
+                {loading ? "Refreshing..." : "↻ Refresh Listings"}
               </button>
             </div>
 
@@ -1600,7 +1600,7 @@ export default function AdminPage() {
                   <p className="record-meta">
                     {[listing.city, listing.country].filter(Boolean).join(", ") ||
                       "Location not provided"}
-                    {" Â· "}
+                    {" · "}
                     {listing.condition || "Condition not specified"}
                   </p>
 
@@ -1637,7 +1637,7 @@ export default function AdminPage() {
           )}
 
           <p className="form-hint" style={{ marginTop: 17 }}>
-            Summary: {pendingListings.length} pending Â· {approvedListings.length} approved Â· {rejectedListings.length} rejected
+            Summary: {pendingListings.length} pending · {approvedListings.length} approved · {rejectedListings.length} rejected
           </p>
         </section>
 
@@ -1660,7 +1660,7 @@ export default function AdminPage() {
               onClick={() => void loadVerifications()}
               disabled={verificationLoading}
             >
-              {verificationLoading ? "Loading..." : "â†» Refresh Requests"}
+              {verificationLoading ? "Loading..." : "↻ Refresh Requests"}
             </button>
           </div>
 
@@ -1753,7 +1753,7 @@ export default function AdminPage() {
                 onClick={() => void loadEnquiries()}
                 disabled={loadingEnquiries}
               >
-                {loadingEnquiries ? "Loading..." : "â†» Refresh Enquiries"}
+                {loadingEnquiries ? "Loading..." : "↻ Refresh Enquiries"}
               </button>
             </div>
 
@@ -1857,7 +1857,7 @@ export default function AdminPage() {
             ].map(([label, value]) => (
               <div className="stat-card" key={label}>
                 <div className="stat-label">{label}</div>
-                <div className="stat-value">{feeLoading ? "â€”" : value}</div>
+                <div className="stat-value">{feeLoading ? "—" : value}</div>
               </div>
             ))}
           </div>
@@ -1998,7 +1998,7 @@ export default function AdminPage() {
                 className="admin-button"
                 disabled={feeBusy}
               >
-                {feeBusy ? "Creating Proposal..." : "Send Agreement to Seller â†’"}
+                {feeBusy ? "Creating Proposal..." : "Send Agreement to Seller →"}
               </button>
 
               <button
@@ -2065,7 +2065,7 @@ export default function AdminPage() {
                   onClick={() => void loadFeeAgreements()}
                   disabled={feeLoading}
                 >
-                  {feeLoading ? "Loading..." : "â†» Refresh"}
+                  {feeLoading ? "Loading..." : "↻ Refresh"}
                 </button>
               </div>
             </div>
@@ -2145,7 +2145,7 @@ export default function AdminPage() {
         </section>
 
         <footer className="footer">
-          RAYSTRA Â· PRIVATE ADMINISTRATION Â· GLOBAL LUXURY MARKETPLACE
+          RAYSTRA · PRIVATE ADMINISTRATION · GLOBAL LUXURY MARKETPLACE
         </footer>
       </div>
     </main>

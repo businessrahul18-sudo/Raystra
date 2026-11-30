@@ -86,7 +86,7 @@ function addEntitySmart(p: EngineProject, kind: EngineEntityKind, customName?: s
 }
 
 function normalize(s: string): string {
-  return s.toLowerCase().replace(/[â€™']/g, "'").replace(/\s+/g, " ").trim();
+  return s.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
 }
 
 export function applyNaturalCommand(current: EngineProject, raw: string, selectedId?: string): CommandResult {
@@ -313,7 +313,7 @@ export function applyNaturalCommand(current: EngineProject, raw: string, selecte
   if (e && /\b(rotate|turn)\b/.test(text)) {
     const deg = Number(text.match(/(-?\d+(?:\.\d+)?)/)?.[1] ?? 45);
     e.rotationY = (e.rotationY + deg) % 360;
-    return { project: p, changed: true, reply: `Rotated ${e.name} by ${deg}Â° on the Y axis.` };
+    return { project: p, changed: true, reply: `Rotated ${e.name} by ${deg}° on the Y axis.` };
   }
 
   if (e && /\b(move|shift)\s+(?:the\s+)?(?:selected\s+)?(left|right|up|down|forward|back)\b/.test(text)) {

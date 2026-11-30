@@ -18,7 +18,7 @@ export function buildStandaloneWebHtml(project: EngineProject): string {
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${safeTitle} Â· RAYSTRA 3D Build</title>
+<title>${safeTitle} · RAYSTRA 3D Build</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090c14;color:#e8edf7;font:14px system-ui,sans-serif;overflow:hidden}
 #hud{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
@@ -28,8 +28,8 @@ canvas{display:block;width:100vw;height:100vh}
 </head>
 <body>
 <div id="hud">
-  <div class="pill"><strong>${safeTitle}</strong> Â· ${escapeHtml(project.genre)} 3D</div>
-  <div class="pill" id="stats">WASD: Move Â· Space: Jump Â· Shift: Sprint</div>
+  <div class="pill"><strong>${safeTitle}</strong> · ${escapeHtml(project.genre)} 3D</div>
+  <div class="pill" id="stats">WASD: Move · Space: Jump · Shift: Sprint</div>
 </div>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.module.js";
@@ -89,9 +89,9 @@ requestAnimationFrame(loop);
 </html>`
       : `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} Â· RAYSTRA 2D Build</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} · RAYSTRA 2D Build</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#090c14;color:#e8edf7;font:14px system-ui;display:grid;place-items:center;min-height:100vh}main{width:min(96vw,1080px)}canvas{width:100%;height:auto;border-radius:12px;border:1px solid #334155}</style>
-</head><body><main><h2>${safeTitle}</h2><canvas id="game" width="${project.settings.width}" height="${project.settings.height}"></canvas><p>Move: A/D or Arrows Â· Jump: Space/W</p></main>
+</head><body><main><h2>${safeTitle}</h2><canvas id="game" width="${project.settings.width}" height="${project.settings.height}"></canvas><p>Move: A/D or Arrows · Jump: Space/W</p></main>
 <script>const P=${serialized};const c=document.getElementById('game'),x=c.getContext('2d'),keys=new Set();let pl=P.entities.find(e=>e.kind==='player'||e.kind==='vehicle');let px=pl?pl.x:90,py=pl?pl.y:285,vy=0,ground=false,last=0;addEventListener('keydown',e=>keys.add(e.key.toLowerCase()));addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));function frame(t){const dt=Math.min((t-last)/1000||0,.033);last=t;x.fillStyle=P.settings.background;x.fillRect(0,0,c.width,c.height);if(pl){let vx=(keys.has('d')||keys.has('arrowright')?220:0)-(keys.has('a')||keys.has('arrowleft')?220:0);if((keys.has(' ')||keys.has('w'))&&ground){vy=-410;ground=false}vy+=P.settings.gravity*dt;px+=vx*dt;py+=vy*dt;ground=false;for(const e of P.entities.filter(e=>e.visible&&(e.kind==='platform'||e.kind==='terrain'))){if(vy>=0&&px+pl.width>e.x&&px<e.x+e.width&&py+pl.height>=e.y&&py+pl.height-vy*dt<=e.y+12){py=e.y-pl.height;vy=0;ground=true}}px=Math.max(0,Math.min(c.width-pl.width,px));if(py>c.height+100){px=pl.x;py=pl.y;vy=0}}for(const e of P.entities){if(!e.visible||e.kind==='camera'||e.kind==='sound'||e.kind==='ui')continue;const a=pl&&e.id===pl.id?px:e.x,b=pl&&e.id===pl.id?py:e.y;x.fillStyle=e.color;x.fillRect(a,b,e.width,e.height);x.fillStyle='#eee';x.font='11px system-ui';x.fillText(e.name,a,b-6)}requestAnimationFrame(frame)}requestAnimationFrame(frame);</script></body></html>`;
 
   return html;

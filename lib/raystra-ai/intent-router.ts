@@ -187,7 +187,7 @@ function fallbackReply(message: string, matches: RaystraListing[]): { reply: str
     }
     return {
       reply:
-        "I could not find an approved listing matching that exact request right now. Try a broader category or browse all verified listings in the marketplaceâ€”unapproved submissions are never shown as available.",
+        "I could not find an approved listing matching that exact request right now. Try a broader category or browse all verified listings in the marketplace—unapproved submissions are never shown as available.",
       action: "marketplace"
     };
   }

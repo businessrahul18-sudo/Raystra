@@ -25,10 +25,10 @@ const categories = [
 const currencies = ["USD", "EUR", "GBP", "INR", "AED", "CHF"];
 
 const listingTypes: { value: ListingType; title: string; description: string; icon: string }[] = [
-  { value: "sale", title: "Sell an asset", description: "Offer an exceptional item or AI hardware cluster for purchase.", icon: "â†—" },
-  { value: "rent", title: "Rent out an asset", description: "Offer access or compute allocation for a defined period.", icon: "â—·" },
-  { value: "business_sale", title: "Sell a business", description: "Invite confidential acquisition enquiries.", icon: "â—‡" },
-  { value: "fundraising", title: "Raise investment", description: "Present a startup or business funding opportunity.", icon: "âœ³" },
+  { value: "sale", title: "Sell an asset", description: "Offer an exceptional item or AI hardware cluster for purchase.", icon: "↗" },
+  { value: "rent", title: "Rent out an asset", description: "Offer access or compute allocation for a defined period.", icon: "◷" },
+  { value: "business_sale", title: "Sell a business", description: "Invite confidential acquisition enquiries.", icon: "◇" },
+  { value: "fundraising", title: "Raise investment", description: "Present a startup or business funding opportunity.", icon: "✳" },
 ];
 
 export default function SellPage() {
@@ -192,7 +192,7 @@ export default function SellPage() {
         <Link href="/" className="brand">RAYSTRA</Link>
         <div className="top-links">
           <Link href="/seller-dashboard" className="backlink">Seller Dashboard</Link>
-          <Link href="/marketplace" className="backlink">â† Back to marketplace</Link>
+          <Link href="/marketplace" className="backlink">← Back to marketplace</Link>
         </div>
       </header>
 
@@ -241,7 +241,7 @@ export default function SellPage() {
 
           <label className="field-label" htmlFor="description">{listingType === "fundraising" ? "BUSINESS & INVESTMENT OVERVIEW *" : listingType === "business_sale" ? "BUSINESS & ACQUISITION OVERVIEW *" : listingType === "rent" ? "ASSET & RENTAL OVERVIEW *" : "DESCRIPTION *"}</label>
           <textarea id="description" required minLength={20} maxLength={3000} rows={6} value={form.description} onChange={(e) => updateField("description", e.target.value)} placeholder={listingType === "fundraising" ? "Describe the business model, traction, use of funds, risks and milestones." : listingType === "business_sale" ? "Describe operations, assets included, indicative terms and relevant business details." : listingType === "rent" ? "Describe specifications, included services, usage conditions and rental requirements." : "Describe the asset, history, specifications and distinguishing features."} />
-          <p className="hint">{form.description.length}/3000 characters Â· Avoid passwords, payment details or sensitive identity-document numbers.</p>
+          <p className="hint">{form.description.length}/3000 characters · Avoid passwords, payment details or sensitive identity-document numbers.</p>
 
           <h2 className="section-title">Photography</h2><p className="section-copy">Add up to 8 JPG, PNG or WebP images. Each image must be 8 MB or smaller.</p><label className="field-label" htmlFor="assetPhotos">PHOTOS (OPTIONAL)</label><input id="assetPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handlePhotoChange} />
           {photos.length > 0 && <div className="photo-grid">{photos.map((photo, index) => <div className="photo-card" key={`${photo.name}-${index}`}><img src={photo.url} alt={`Selected listing photo ${index + 1}`} /><p className="hint" style={{ overflowWrap: "anywhere" }}>{photo.name}</p><button type="button" className="btn btn-secondary" style={{ marginTop: 6, padding: 9 }} onClick={() => removePhoto(index)}>Remove photo</button></div>)}</div>}<p className="hint">{photos.length} of 8 photos selected.</p>
@@ -250,10 +250,10 @@ export default function SellPage() {
           <h2 className="section-title">Ownership &amp; verification</h2><label className="field-label" htmlFor="ownershipStatus">YOUR RELATIONSHIP TO THIS OPPORTUNITY *</label><select id="ownershipStatus" required value={ownershipStatus} onChange={(e) => setOwnershipStatus(e.target.value)}><option>I own this asset</option><option>I am authorised to represent the owner</option><option>I am a licensed broker or dealer</option><option>I represent the business or its owners</option><option>Ownership needs to be confirmed</option></select>
           <label style={{ display: "flex", alignItems: "flex-start", gap: 10, marginTop: 22, color: "#d8cba9", fontSize: 13, lineHeight: 1.7 }}><input type="checkbox" checked={ownershipConfirmed} onChange={(e) => setOwnershipConfirmed(e.target.checked)} style={{ marginTop: 4 }} /><span>I confirm that the information provided is accurate and understand that RAYSTRA may request evidence of ownership, authority or business claims before approval. *</span></label>
           <div className="notice">Submitting a listing does not confirm ownership, validate an investment opportunity, guarantee publication or create a rental booking. Business and investment listings may require enhanced due diligence and legal review.</div>
-          {error && <p className="error" role="alert">{error}</p>}<button type="submit" disabled={loading} className="btn">{loading ? "Submitting securelyâ€¦" : "Submit opportunity for review â†’"}</button><p className="hint" style={{ textAlign: "center" }}>Your listing remains pending review until approved by the RAYSTRA team.</p>
+          {error && <p className="error" role="alert">{error}</p>}<button type="submit" disabled={loading} className="btn">{loading ? "Submitting securely…" : "Submit opportunity for review →"}</button><p className="hint" style={{ textAlign: "center" }}>Your listing remains pending review until approved by the RAYSTRA team.</p>
         </form>}
       </section>
-      <footer className="footer">RAYSTRA Â· THE EXCEPTIONAL, CONSIDERED</footer>
+      <footer className="footer">RAYSTRA · THE EXCEPTIONAL, CONSIDERED</footer>
     </main>
   );
 }

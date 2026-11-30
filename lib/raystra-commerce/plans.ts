@@ -71,7 +71,7 @@ export const BUYER_MEMBERSHIP_TIERS: MembershipTierSpec[] = [
     code: "private",
     name: "Private",
     badge: "FREE ACCESS",
-    priceLabel: "â‚¹0 / Free",
+    priceLabel: "₹0 / Free",
     depositRule: "10% min. booking deposit or 100% full checkout",
     commissionOrRoyalty: "Standard buyer verification",
     highlights: [
@@ -126,7 +126,7 @@ export const SELLER_MEMBERSHIP_TIERS: MembershipTierSpec[] = [
     code: "standard_seller",
     name: "Standard Seller",
     badge: "FREE LISTING",
-    priceLabel: "â‚¹0 Upfront",
+    priceLabel: "₹0 Upfront",
     depositRule: "Receives verified 10%+ buyer booking holds via RAYSTRA",
     commissionOrRoyalty: "5% standard success fee (or negotiated agreement)",
     highlights: [
@@ -168,7 +168,7 @@ export const GAMES_PUBLISHING_TIERS: MembershipTierSpec[] = [
     code: "free_builder",
     name: "Free Builder",
     badge: "BUILD FREE",
-    priceLabel: "â‚¹0 Forever",
+    priceLabel: "₹0 Forever",
     depositRule: "No card required",
     commissionOrRoyalty: "0% (Personal / prototype use)",
     highlights: [
@@ -181,12 +181,12 @@ export const GAMES_PUBLISHING_TIERS: MembershipTierSpec[] = [
     code: "indie_launch",
     name: "Indie Commercial Launch",
     badge: "PAY AS YOU EARN",
-    priceLabel: "â‚¹0 Upfront",
+    priceLabel: "₹0 Upfront",
     depositRule: "Commercial release license",
     commissionOrRoyalty: "5% of gross game earnings",
     highlights: [
       "Publish playable games publicly on RAYSTRA Game Center",
-      "Zero upfront launch cost â€” RAYSTRA earns only when your game earns",
+      "Zero upfront launch cost — RAYSTRA earns only when your game earns",
       "Standard monetization & analytics dashboard"
     ]
   },

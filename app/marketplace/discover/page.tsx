@@ -254,13 +254,13 @@ export default function RaystraMarketplaceDiscoverPage() {
       try { window.localStorage.setItem("raystra-saved-searches-v1", JSON.stringify(next)); } catch { /* optional */ }
       return next;
     });
-    setNotice(`Saved search â€œ${item.name}â€ on this browser.`);
+    setNotice(`Saved search “${item.name}” on this browser.`);
   };
 
   const applySavedSearch = (item: SavedSearch) => {
     setQuery(item.query); setCategory(item.category); setCollection(item.collection);
     setLocation(item.location); setCondition(item.condition); setMaxPrice(item.maxPrice);
-    setShowFavorites(false); setNotice(`Applied saved search â€œ${item.name}â€.`);
+    setShowFavorites(false); setNotice(`Applied saved search “${item.name}”.`);
     document.getElementById("discover")?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -346,7 +346,7 @@ export default function RaystraMarketplaceDiscoverPage() {
           <Link href="/marketplace" style={{ color: "#c9c0b0", textDecoration: "none" }}>Marketplace Home</Link>
           <Link href="/games-studio" style={{ color: "#c9c0b0", textDecoration: "none" }}>Games Studio</Link>
           <Link href="/silicon" style={{ color: "#c9c0b0", textDecoration: "none" }}>Silicon Lab</Link>
-          <Link href="/sell" style={{ color: "#d7b873", textDecoration: "none" }}>Sell an Asset â†—</Link>
+          <Link href="/sell" style={{ color: "#d7b873", textDecoration: "none" }}>Sell an Asset ↗</Link>
           <button type="button" style={outlineButton} onClick={() => { setShowFavorites((v) => !v); window.scrollTo({ top: 450, behavior: "smooth" }); }}>
             {showFavorites ? "View all assets" : `Watchlist (${favorites.length})`}
           </button>
@@ -359,8 +359,8 @@ export default function RaystraMarketplaceDiscoverPage() {
         <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: "clamp(34px, 5vw, 58px)", lineHeight: 1.02, maxWidth: 850, margin: "12px 0" }}>Exceptional assets.<br/><em style={{ color: "#d7b873" }}>Considered acquisitions.</em></h1>
         <p style={{ color: "#aaa397", lineHeight: 1.65, maxWidth: 640, fontSize: 14, margin: "10px 0" }}>Discover approved opportunities across supercars, aviation, yachts, luxury real estate, business equity, and enterprise AI compute infrastructure.</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16 }}>
-          <a href="#discover" style={{ ...buttonStyle, textDecoration: "none" }}>Discover assets â†“</a>
-          <Link href="/sell" style={{ ...outlineButton, textDecoration: "none" }}>List an asset â†—</Link>
+          <a href="#discover" style={{ ...buttonStyle, textDecoration: "none" }}>Discover assets ↓</a>
+          <Link href="/sell" style={{ ...outlineButton, textDecoration: "none" }}>List an asset ↗</Link>
         </div>
       </section>
 
@@ -380,8 +380,8 @@ export default function RaystraMarketplaceDiscoverPage() {
       <section id="discover" style={{ padding: "20px clamp(18px, 5vw, 72px) 60px", scrollMarginTop: 78 }}>
         <div className="av-quick-search" style={{ padding: "12px 0", marginBottom: 20 }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center", maxWidth: 1000 }}>
-            <div style={{ color: "#d7b873", fontSize: 18 }}>âŒ•</div>
-            <input aria-label="Search all marketplace assets" className="av-market-input" style={{ ...fieldStyle, flex: 1, borderRadius: 999, padding: "14px 18px", background: "#11100e" }} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search supercars, yachts, jets, AI GPU clusters, companies or locationsâ€¦" />
+            <div style={{ color: "#d7b873", fontSize: 18 }}>⌕</div>
+            <input aria-label="Search all marketplace assets" className="av-market-input" style={{ ...fieldStyle, flex: 1, borderRadius: 999, padding: "14px 18px", background: "#11100e" }} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search supercars, yachts, jets, AI GPU clusters, companies or locations…" />
             <button type="button" className="av-action" style={{ ...buttonStyle, borderRadius: 999, padding: "13px 20px" }} onClick={() => document.getElementById("av-advanced-filters")?.scrollIntoView({ behavior: "smooth", block: "center" })}>Filters</button>
           </div>
         </div>
@@ -390,7 +390,7 @@ export default function RaystraMarketplaceDiscoverPage() {
           <div>
             <p style={{ color: "#d7b873", letterSpacing: 3, fontSize: 10, textTransform: "uppercase" }}>Explore the collection</p>
             <h2 style={{ fontSize: "clamp(27px, 4vw, 40px)", fontWeight: 400, margin: "8px 0" }}>{showFavorites ? "Your watchlist" : "The marketplace"}</h2>
-            <p style={{ color: "#999184", fontSize: 13 }}>{listingLoadState === "loading" ? "Loading approved listingsâ€¦" : `${filteredAssets.length} matching listing${filteredAssets.length === 1 ? "" : "s"}`}</p>
+            <p style={{ color: "#999184", fontSize: 13 }}>{listingLoadState === "loading" ? "Loading approved listings…" : `${filteredAssets.length} matching listing${filteredAssets.length === 1 ? "" : "s"}`}</p>
           </div>
           <button style={outlineButton} onClick={resetFilters}>Reset filters</button>
         </div>
@@ -403,7 +403,7 @@ export default function RaystraMarketplaceDiscoverPage() {
             <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Location<input className="av-market-input" style={fieldStyle} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Dubai, Monaco, Mumbai" /></label>
             <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Condition<select className="av-market-input" style={fieldStyle} value={condition} onChange={(e) => setCondition(e.target.value)}>{["Any condition", "New", "Excellent", "Good", "Pre-owned", "Early-stage", "Growth-stage", "Established business", "Not applicable"].map((item) => <option key={item}>{item}</option>)}</select></label>
             <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Maximum asking price<input className="av-market-input" style={fieldStyle} type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} /></label>
-            <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Sort by<select className="av-market-input" style={fieldStyle} value={sort} onChange={(e) => setSort(e.target.value)}><option value="featured">Featured first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name Aâ€“Z</option></select></label>
+            <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 12 }}>Sort by<select className="av-market-input" style={fieldStyle} value={sort} onChange={(e) => setSort(e.target.value)}><option value="featured">Featured first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name A–Z</option></select></label>
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16 }}><button type="button" style={outlineButton} onClick={saveCurrentSearch}>Save this search</button><span style={{ color: "#8e8679", alignSelf: "center", fontSize: 12 }}>Saved searches are stored locally on this browser.</span></div>
           <div style={{ display: "flex", gap: 20, flexWrap: "wrap", marginTop: 16, color: "#d2c8b7", fontSize: 13 }}>
@@ -413,9 +413,9 @@ export default function RaystraMarketplaceDiscoverPage() {
         </div>
 
         {savedSearches.length > 0 && <div style={{ border: "1px solid #30291e", background: "#0c0c0b", borderRadius: 9, padding: 16, marginBottom: 24 }}>
-          <div style={{ color: "#d7b873", fontSize: 10, letterSpacing: 2, marginBottom: 12 }}>YOUR SAVED SEARCHES Â· THIS BROWSER ONLY</div>
+          <div style={{ color: "#d7b873", fontSize: 10, letterSpacing: 2, marginBottom: 12 }}>YOUR SAVED SEARCHES · THIS BROWSER ONLY</div>
           <div style={{ display: "grid", gap: 9 }}>{savedSearches.map((item) => <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, borderTop: "1px solid #282319", paddingTop: 10 }}>
-            <div><div style={{ color: "#eee4d2", fontSize: 13 }}>{item.name}</div><div style={{ color: "#8e8679", fontSize: 11, marginTop: 4 }}>{[item.query, item.category !== "All categories" ? item.category : "", item.location, item.maxPrice ? `Up to ${Number(item.maxPrice).toLocaleString("en-US")}` : ""].filter(Boolean).join(" Â· ")}</div></div>
+            <div><div style={{ color: "#eee4d2", fontSize: 13 }}>{item.name}</div><div style={{ color: "#8e8679", fontSize: 11, marginTop: 4 }}>{[item.query, item.category !== "All categories" ? item.category : "", item.location, item.maxPrice ? `Up to ${Number(item.maxPrice).toLocaleString("en-US")}` : ""].filter(Boolean).join(" · ")}</div></div>
             <div style={{ display: "flex", gap: 8 }}><button type="button" style={outlineButton} onClick={() => applySavedSearch(item)}>Apply</button><button type="button" style={{ ...outlineButton, borderColor: "#49312b", color: "#d4a49b" }} onClick={() => deleteSavedSearch(item.id)}>Delete</button></div>
           </div>)}</div>
         </div>}
@@ -445,7 +445,7 @@ export default function RaystraMarketplaceDiscoverPage() {
                     onClick={(event) => { event.stopPropagation(); toggleFavorite(asset.id); }}
                     style={{ position: "absolute", top: 12, right: 12, border: "1px solid #75613b", background: "#090909e8", color: favorites.some((id) => String(id) === String(asset.id)) ? "#e5bb68" : "#f5f0e6", borderRadius: "50%", width: 40, height: 40, fontSize: 20, cursor: "pointer" }}
                   >
-                    {favorites.some((id) => String(id) === String(asset.id)) ? "â™¥" : "â™¡"}
+                    {favorites.some((id) => String(id) === String(asset.id)) ? "♥" : "♡"}
                   </button>
                 </div>
                 <div style={{ padding: 18, display: "flex", flexDirection: "column", flex: 1 }}>
@@ -455,12 +455,12 @@ export default function RaystraMarketplaceDiscoverPage() {
                   </div>
                   <h3 style={{ fontSize: 20, fontWeight: 500, margin: "10px 0 6px", fontFamily: "Georgia, serif" }}>{asset.name}</h3>
                   <div style={{ color: "#e0c486", fontSize: 18, fontFamily: "Georgia, serif", marginBottom: 8 }}>{assetPriceLabel(asset)}</div>
-                  <p style={{ color: "#9e978a", fontSize: 12, margin: "0 0 10px" }}>âŒ– {asset.location}</p>
-                  <p style={{ color: "#b8b0a3", fontSize: 13, lineHeight: 1.6, flex: 1 }}>{asset.description.slice(0, 140)}{asset.description.length > 140 ? "â€¦" : ""}</p>
+                  <p style={{ color: "#9e978a", fontSize: 12, margin: "0 0 10px" }}>⌖ {asset.location}</p>
+                  <p style={{ color: "#b8b0a3", fontSize: 13, lineHeight: 1.6, flex: 1 }}>{asset.description.slice(0, 140)}{asset.description.length > 140 ? "…" : ""}</p>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "8px 0 14px" }}>
                     <span style={{ border: "1px solid #413827", padding: "5px 7px", borderRadius: 4, color: "#c6bdad", fontSize: 10 }}>{asset.condition || "Not specified"}</span>
                     {asset.seller_verification_status === "verified" && (
-                      <span style={{ border: "1px solid #52674a", padding: "5px 7px", borderRadius: 4, color: "#b9d6aa", fontSize: 10, fontWeight: 700 }}>âœ“ VERIFIED SELLER</span>
+                      <span style={{ border: "1px solid #52674a", padding: "5px 7px", borderRadius: 4, color: "#b9d6aa", fontSize: 10, fontWeight: 700 }}>✓ VERIFIED SELLER</span>
                     )}
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
@@ -476,7 +476,7 @@ export default function RaystraMarketplaceDiscoverPage() {
                         setBuyAsset(asset);
                       }}
                     >
-                      Buy Now (Sandbox) â†’
+                      Buy Now (Sandbox) →
                     </button>
                   </div>
                 </div>
@@ -485,7 +485,7 @@ export default function RaystraMarketplaceDiscoverPage() {
           </div>
         ) : (
           <div style={{ border: "1px solid #30291e", borderRadius: 8, padding: 35, textAlign: "center", color: "#aaa397" }}>
-            {listingLoadState === "loading" ? "Connecting to the approved marketplace collectionâ€¦"
+            {listingLoadState === "loading" ? "Connecting to the approved marketplace collection…"
               : listingLoadState === "error" ? <><strong style={{ color: "#e6c98f" }}>Marketplace connection issue</strong><p>{listingLoadError}</p><button type="button" className="av-action" style={buttonStyle} onClick={() => window.location.reload()}>Retry loading</button></>
               : dbAssets.length === 0 ? "There are no approved live listings in the database yet. Pending submissions appear after admin approval."
               : "No matching assets. Try changing your filters or reset them."}
@@ -499,7 +499,7 @@ export default function RaystraMarketplaceDiscoverPage() {
         <p style={{ color: "#d7b873", letterSpacing: 3, fontSize: 10 }}>SELL WITH RAYSTRA</p>
         <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 32, margin: "10px 0" }}>Have an exceptional asset or AI hardware cluster?</h2>
         <p style={{ color: "#aaa397", lineHeight: 1.8, maxWidth: 650, fontSize: 14 }}>Prepare a listing for review. Ownership, authenticity and transaction checks are required before any listing is approved.</p>
-        <Link href="/sell" style={{ ...buttonStyle, display: "inline-block", textDecoration: "none", marginTop: 10 }}>Open Seller Studio â†—</Link>
+        <Link href="/sell" style={{ ...buttonStyle, display: "inline-block", textDecoration: "none", marginTop: 10 }}>Open Seller Studio ↗</Link>
       </section>
 
       <footer style={{ borderTop: "1px solid #2b251a", padding: "25px clamp(18px, 5vw, 72px)", color: "#81796c", fontSize: 11, lineHeight: 1.8 }}>
@@ -515,22 +515,22 @@ export default function RaystraMarketplaceDiscoverPage() {
                 <div style={{ color: "#d7b873", letterSpacing: 3, fontSize: 12, fontFamily: "Georgia, serif" }}>RAYSTRA</div>
                 <div style={{ color: "#81796c", fontSize: 9, letterSpacing: 2, marginTop: 5 }}>PRIVATE ASSET MARKETPLACE</div>
               </div>
-              <button type="button" style={outlineButton} onClick={closeAllModals}>Close âœ•</button>
+              <button type="button" style={outlineButton} onClick={closeAllModals}>Close ✕</button>
             </div>
 
             {notice ? (
               <div style={{ padding: "30px 5px" }}>
-                <div style={{ color: "#b9d6aa", fontSize: 30, marginBottom: 15 }}>âœ“</div>
+                <div style={{ color: "#b9d6aa", fontSize: 30, marginBottom: 15 }}>✓</div>
                 <h2 style={{ color: "#e8dfcf", fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 26 }}>{notice}</h2>
                 <button type="button" style={{ ...buttonStyle, marginTop: 14 }} onClick={closeAllModals}>Continue exploring</button>
               </div>
             ) : buyAsset ? (
               <div style={{ paddingTop: 20 }}>
-                <p style={{ color: "#d7b873", letterSpacing: 3, fontSize: 10 }}>PRIVATE ACQUISITION Â· SANDBOX</p>
+                <p style={{ color: "#d7b873", letterSpacing: 3, fontSize: 10 }}>PRIVATE ACQUISITION · SANDBOX</p>
                 <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 28, margin: "8px 0" }}>Sandbox Checkout</h2>
                 {buyAsset.image && <img src={buyAsset.image} alt={buyAsset.name} style={{ width: "100%", height: 210, objectFit: "cover", borderRadius: 8, margin: "14px 0" }} />}
                 <h3 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 22, margin: "6px 0" }}>{buyAsset.name}</h3>
-                <p style={{ color: "#aaa397", fontSize: 12 }}>{buyAsset.category} Â· {buyAsset.location}</p>
+                <p style={{ color: "#aaa397", fontSize: 12 }}>{buyAsset.category} · {buyAsset.location}</p>
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: "1px solid #30291e", fontSize: 13 }}>
                   <span style={{ color: "#aaa397" }}>Asset price</span>
                   <strong>{assetPriceLabel(buyAsset)}</strong>
@@ -541,7 +541,7 @@ export default function RaystraMarketplaceDiscoverPage() {
                   <div style={{ border: "1px solid #52674a", background: "#152016", borderRadius: 8, padding: 16, marginTop: 16 }}>
                     <p style={{ color: "#b9d6aa", fontSize: 15, margin: "0 0 8px" }}>Sandbox order created</p>
                     <p style={{ color: "#aaa397", fontSize: 12, margin: "0 0 6px" }}>Reference: {buyResult.order_number || buyResult.order_id || "Created"}</p>
-                    <p style={{ color: "#d7b873", fontSize: 11, margin: 0 }}>Demo transaction only Â· No real payment processed.</p>
+                    <p style={{ color: "#d7b873", fontSize: 11, margin: 0 }}>Demo transaction only · No real payment processed.</p>
                   </div>
                 )}
 
@@ -572,11 +572,11 @@ export default function RaystraMarketplaceDiscoverPage() {
                       }
                     }}
                   >
-                    {buyLoading ? "Creating sandbox orderâ€¦" : buyResult ? "Sandbox Order Created" : "Confirm Sandbox Order â†’"}
+                    {buyLoading ? "Creating sandbox order…" : buyResult ? "Sandbox Order Created" : "Confirm Sandbox Order →"}
                   </button>
                   {buyAsset.listingId && (
                     <Link href={`/checkout?listing_id=${encodeURIComponent(buyAsset.listingId)}`} style={{ ...outlineButton, display: "block", textAlign: "center", textDecoration: "none" }}>
-                      Open Full Checkout Page (with FX summary) â†—
+                      Open Full Checkout Page (with FX summary) ↗
                     </Link>
                   )}
                 </div>
@@ -600,8 +600,8 @@ export default function RaystraMarketplaceDiscoverPage() {
                         <img src={selectedImages[activeImageIndex]} alt={`${selected.name} - Photo ${activeImageIndex + 1}`} style={{ width: "100%", height: 340, objectFit: "cover", display: "block" }} draggable={false} />
                         {selectedImages.length > 1 && (
                           <>
-                            <button type="button" disabled={activeImageIndex === 0} onClick={() => setActiveImageIndex((i) => i - 1)} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", background: "#090909dd", color: "#d7b873", border: "1px solid #75613b", borderRadius: "50%", width: 40, height: 40, cursor: "pointer" }}>â†</button>
-                            <button type="button" disabled={activeImageIndex === selectedImages.length - 1} onClick={() => setActiveImageIndex((i) => i + 1)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "#090909dd", color: "#d7b873", border: "1px solid #75613b", borderRadius: "50%", width: 40, height: 40, cursor: "pointer" }}>â†’</button>
+                            <button type="button" disabled={activeImageIndex === 0} onClick={() => setActiveImageIndex((i) => i - 1)} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", background: "#090909dd", color: "#d7b873", border: "1px solid #75613b", borderRadius: "50%", width: 40, height: 40, cursor: "pointer" }}>←</button>
+                            <button type="button" disabled={activeImageIndex === selectedImages.length - 1} onClick={() => setActiveImageIndex((i) => i + 1)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "#090909dd", color: "#d7b873", border: "1px solid #75613b", borderRadius: "50%", width: 40, height: 40, cursor: "pointer" }}>→</button>
                           </>
                         )}
                       </div>
@@ -619,8 +619,8 @@ export default function RaystraMarketplaceDiscoverPage() {
                 </div>
                 <p style={{ color: "#aaa397", lineHeight: 1.8, fontSize: 14, whiteSpace: "pre-wrap" }}>{selected.description}</p>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 18 }}>
-                  <button type="button" style={{ ...outlineButton, width: "100%" }} onClick={() => { setEnquiryAsset(selected); setSelected(null); }}>Private enquiry â†’</button>
-                  <button type="button" style={{ ...buttonStyle, width: "100%", background: "linear-gradient(100deg, #b89a54, #f0d99a, #c4a65e)" }} onClick={() => { const target = selected; setSelected(null); setBuyAsset(target); }}>Start sandbox acquisition â†’</button>
+                  <button type="button" style={{ ...outlineButton, width: "100%" }} onClick={() => { setEnquiryAsset(selected); setSelected(null); }}>Private enquiry →</button>
+                  <button type="button" style={{ ...buttonStyle, width: "100%", background: "linear-gradient(100deg, #b89a54, #f0d99a, #c4a65e)" }} onClick={() => { const target = selected; setSelected(null); setBuyAsset(target); }}>Start sandbox acquisition →</button>
                 </div>
               </>
             ) : enquiryAsset ? (
@@ -631,7 +631,7 @@ export default function RaystraMarketplaceDiscoverPage() {
                   <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 13 }}>Full name<input required maxLength={100} style={fieldStyle} value={buyerName} onChange={(e) => setBuyerName(e.target.value)} /></label>
                   <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 13 }}>Email address<input required type="email" maxLength={254} style={fieldStyle} value={buyerEmail} onChange={(e) => setBuyerEmail(e.target.value)} /></label>
                   <label style={{ display: "grid", gap: 7, color: "#c8c0b3", fontSize: 13 }}>Message<textarea required minLength={10} maxLength={1500} rows={4} style={fieldStyle} value={buyerMessage} onChange={(e) => setBuyerMessage(e.target.value)} placeholder="Tell us about your interest in this asset..." /></label>
-                  <button type="submit" style={{ ...buttonStyle, width: "100%" }}>Submit Private Enquiry â†’</button>
+                  <button type="submit" style={{ ...buttonStyle, width: "100%" }}>Submit Private Enquiry →</button>
                 </form>
               </>
             ) : null}

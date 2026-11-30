@@ -62,7 +62,7 @@ function buildAgentSystemPrompt(project: EngineProject | null): string {
     '- { "op": "add_entity", "kind": "player|platform|enemy|goal|npc|vehicle|building|prop|light|camera|trigger|spawn|terrain|water|weapon|collectible|decoration|sound|waypoint", "name": "...", "x": 120, "y": 340, "z": 0, "width": 40, "height": 56, "depth": 36, "color": "#c92a42", "role": "player|patrol|chase|guard|collect|finish|none", "speed": 120, "detectionRadius": 220, "hearingRadius": 280, "attackRange": 48, "damage": 25, "lightFlicker": true }',
     '- { "op": "update_entity", "targetNameOrId": "selected or exact name", "x": 200, "y": 340, "color": "#ff4455", "speed": 150, "hearingRadius": 320 }',
     '- { "op": "remove_entity", "targetNameOrId": "exact name or selected" }',
-    '- { "op": "add_level", "name": "Level 2 Â· Basement", "description": "...", "background": "#08090f", "fogDensity": 0.035, "switchTo": true }',
+    '- { "op": "add_level", "name": "Level 2 · Basement", "description": "...", "background": "#08090f", "fogDensity": 0.035, "switchTo": true }',
     '- { "op": "switch_level", "levelNameOrId": "..." }',
     '- { "op": "upsert_script", "name": "StalkerAI.js", "source": "// clean JS code", "attachToEntity": "Supernatural Stalker" }',
     '- { "op": "set_system", "system": "physics|audio|ai|navigation|multiplayer", "enabled": true }',
@@ -188,7 +188,7 @@ export async function POST(request: Request) {
           { label: "Generated Gameplay Scripts", detail: `${project.scripts.length} script(s) created in Code workspace`, status: "done" }
         ];
         return NextResponse.json({
-          reply: `Created an editable ${project.genre} ${project.dimension} project (â€œ${project.title}â€) with ${project.entities.length} scene objects, ${project.levels.length} level(s), atmospheric lighting/fog, and ${project.scripts.length} script(s). Press Play to test or open Assets to attach real CC0 3D models.`,
+          reply: `Created an editable ${project.genre} ${project.dimension} project (“${project.title}”) with ${project.entities.length} scene objects, ${project.levels.length} level(s), atmospheric lighting/fog, and ${project.scripts.length} script(s). Press Play to test or open Assets to attach real CC0 3D models.`,
           project,
           steps,
           changed: true,

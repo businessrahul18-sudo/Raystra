@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 const CURRENCIES = ["USD", "INR", "EUR", "GBP", "AED", "CHF"];
-const SYMBOLS: Record<string, string> = { USD: "$", INR: "â‚¹", EUR: "â‚¬", GBP: "Â£", AED: "Ø¯.Ø¥", CHF: "CHF " };
+const SYMBOLS: Record<string, string> = { USD: "$", INR: "₹", EUR: "€", GBP: "£", AED: "د.إ", CHF: "CHF " };
 
 export default function RaystraFxConverter() {
   const [amount, setAmount] = useState("1000000");
@@ -30,7 +30,7 @@ export default function RaystraFxConverter() {
     if (!Number.isFinite(value) || value < 0 || !rates?.[from] || !rates?.[to]) return null;
     return (value / rates[from]) * rates[to];
   }, [amount, from, to, rates]);
-  const formatted = converted === null ? "â€”" : `${SYMBOLS[to] || to + " "}${converted.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+  const formatted = converted === null ? "—" : `${SYMBOLS[to] || to + " "}${converted.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
   return (
     <section aria-label="RAYSTRA currency converter" style={{ padding: "30px clamp(18px, 7vw, 108px)", background: "#0d0e0c", borderTop: "1px solid #30291e", borderBottom: "1px solid #30291e" }}>
@@ -42,7 +42,7 @@ export default function RaystraFxConverter() {
             <label style={{ color: "#aaa397", fontSize: 11 }}>From<select value={from} onChange={e => setFrom(e.target.value)} style={{ display: "block", width: "100%", marginTop: 6, padding: 11, background: "#080908", border: "1px solid #3a3328", color: "#f2ede3" }}>{CURRENCIES.map(c => <option key={c}>{c}</option>)}</select></label>
             <label style={{ color: "#aaa397", fontSize: 11 }}>To<select value={to} onChange={e => setTo(e.target.value)} style={{ display: "block", width: "100%", marginTop: 6, padding: 11, background: "#080908", border: "1px solid #3a3328", color: "#f2ede3" }}>{CURRENCIES.map(c => <option key={c}>{c}</option>)}</select></label>
           </div>
-          <div aria-live="polite" style={{ borderTop: "1px solid #30291e", paddingTop: 12 }}><div style={{ color: "#aaa397", fontSize: 10, letterSpacing: 1 }}>INDICATIVE CONVERTED VALUE</div><strong style={{ display: "block", color: "#d8ba7c", font: "400 clamp(24px,3vw,34px) Georgia,serif", marginTop: 5 }}>{status === "loading" ? "Loading ratesâ€¦" : status === "unavailable" ? "Rates unavailable" : formatted}</strong><small style={{ color: "#81796c", fontSize: 10 }}>{status === "live" ? `Reference rates Â· ${updatedAt ? new Date(updatedAt).toLocaleString() : "latest available"} Â· Not a payment quote` : status === "unavailable" ? "Please try again later. No rate has been estimated." : "Fetching reference ratesâ€¦"}</small></div>
+          <div aria-live="polite" style={{ borderTop: "1px solid #30291e", paddingTop: 12 }}><div style={{ color: "#aaa397", fontSize: 10, letterSpacing: 1 }}>INDICATIVE CONVERTED VALUE</div><strong style={{ display: "block", color: "#d8ba7c", font: "400 clamp(24px,3vw,34px) Georgia,serif", marginTop: 5 }}>{status === "loading" ? "Loading rates…" : status === "unavailable" ? "Rates unavailable" : formatted}</strong><small style={{ color: "#81796c", fontSize: 10 }}>{status === "live" ? `Reference rates · ${updatedAt ? new Date(updatedAt).toLocaleString() : "latest available"} · Not a payment quote` : status === "unavailable" ? "Please try again later. No rate has been estimated." : "Fetching reference rates…"}</small></div>
         </div>
       </div>
       <style>{`@media(max-width:680px){section[aria-label='RAYSTRA currency converter']>div{grid-template-columns:1fr!important}}`}</style>

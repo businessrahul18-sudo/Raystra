@@ -190,13 +190,13 @@ function CheckoutContent() {
         <header className="aur-header">
           <Link href="/marketplace" className="aur-brand">AURE<span>V</span>ANT</Link>
           <div className="aur-header-links">
-            <Link href="/marketplace/discover">â† Back to Discover</Link>
+            <Link href="/marketplace/discover">← Back to Discover</Link>
             <Link href="/my-orders">My Orders</Link>
           </div>
         </header>
 
         <section className="aur-hero">
-          <div className="aur-eyebrow">Private acquisition Â· Full settlement or 10%+ booking deposit</div>
+          <div className="aur-eyebrow">Private acquisition · Full settlement or 10%+ booking deposit</div>
           <h1 className="aur-title">A more considered way to acquire.</h1>
           <p className="aur-subtitle">
             Pay the full asset price immediately or reserve this approved listing with at least a 10% booking deposit while RAYSTRA coordinates inspection, seller confirmation, and closing.
@@ -207,7 +207,7 @@ function CheckoutContent() {
           <section className="aur-card">
             <h2 className="aur-card-title">Your selected asset</h2>
             {loadingListing ? (
-              <p className="aur-muted">Loading asset detailsâ€¦</p>
+              <p className="aur-muted">Loading asset details…</p>
             ) : listing ? (
               <>
                 {image ? (
@@ -218,9 +218,9 @@ function CheckoutContent() {
                 )}
                 <div className="aur-category">{listing.category || "Private Collection"}</div>
                 <h3 className="aur-asset-title">{title}</h3>
-                <p className="aur-muted">{[listing.city, listing.country, listing.condition].filter(Boolean).join(" Â· ") || "Private listing"}</p>
+                <p className="aur-muted">{[listing.city, listing.country, listing.condition].filter(Boolean).join(" · ") || "Private listing"}</p>
                 {listing.description && (
-                  <p className="aur-muted">{listing.description.slice(0, 200)}{listing.description.length > 200 ? "â€¦" : ""}</p>
+                  <p className="aur-muted">{listing.description.slice(0, 200)}{listing.description.length > 200 ? "…" : ""}</p>
                 )}
               </>
             ) : (
@@ -238,7 +238,7 @@ function CheckoutContent() {
           <section className="aur-card">
             <h2 className="aur-card-title">Choose payment structure</h2>
             {loadingListing ? (
-              <p className="aur-muted">Calculating order summaryâ€¦</p>
+              <p className="aur-muted">Calculating order summary…</p>
             ) : listing ? (
               <>
                 <div className="aur-mode-grid">
@@ -306,12 +306,12 @@ function CheckoutContent() {
               <input className="aur-radio" type="radio" name="payment" value="sandbox" checked={paymentMethod === "sandbox"} onChange={() => setPaymentMethod("sandbox")} />
               <span>
                 <span className="aur-method-title">RAYSTRA Sandbox</span>
-                <span className="aur-method-note" style={{ display: "block" }}>Demo transaction Â· No real funds transferred yet</span>
+                <span className="aur-method-note" style={{ display: "block" }}>Demo transaction · No real funds transferred yet</span>
               </span>
             </label>
 
             <button className="aur-button" onClick={startSandboxPayment} disabled={loading || loadingListing || !listing || !!result}>
-              {loading ? "PROCESSING DEMOâ€¦" : result ? "DEMO ORDER CREATED" : paymentMode === "booking_deposit" ? `CONFIRM ${safeDepositPercent}% BOOKING DEPOSIT (DEMO)  â†’` : "CONFIRM FULL PAYMENT (DEMO)  â†’"}
+              {loading ? "PROCESSING DEMO…" : result ? "DEMO ORDER CREATED" : paymentMode === "booking_deposit" ? `CONFIRM ${safeDepositPercent}% BOOKING DEPOSIT (DEMO)  →` : "CONFIRM FULL PAYMENT (DEMO)  →"}
             </button>
 
             {error && (
@@ -319,7 +319,7 @@ function CheckoutContent() {
                 {error}
                 {needsLogin && (
                   <div style={{ marginTop: 10 }}>
-                    <Link href={`/login?returnTo=${returnToCheckout}`} style={{ color: "#f0d99a", fontWeight: 600 }}>Sign in to your buyer account â†’</Link>
+                    <Link href={`/login?returnTo=${returnToCheckout}`} style={{ color: "#f0d99a", fontWeight: 600 }}>Sign in to your buyer account →</Link>
                   </div>
                 )}
               </div>
@@ -337,20 +337,20 @@ function CheckoutContent() {
                 )}
                 <div className="aur-row"><span>Seller commission</span><strong>{money(Number(result.commission ?? 0), result.currency || currency)}</strong></div>
                 <div className="aur-row"><span>Agreed commission rate</span><strong>{Number(result.commission_rate ?? 0).toFixed(2)}%</strong></div>
-                <div className="aur-row"><span>Seller agreement applied</span><strong>{result.agreement_applied ? "Yes" : "No â€” 0% commission"}</strong></div>
+                <div className="aur-row"><span>Seller agreement applied</span><strong>{result.agreement_applied ? "Yes" : "No — 0% commission"}</strong></div>
                 <div className="aur-row"><span>Seller payout amount</span><strong>{money(Number(result.seller_amount ?? 0), result.currency || currency)}</strong></div>
                 <p className="aur-muted" style={{ fontSize: 12, marginTop: 8 }}>
                   {result.payment_breakdown?.paymentMode === "booking_deposit"
                     ? "Next step: RAYSTRA will coordinate buyer verification, seller confirmation, inspection, and final balance settlement."
                     : "Next step: RAYSTRA will coordinate final title verification and asset transfer."}
                 </p>
-                <p className="aur-status">Sandbox only Â· No actual payment processed</p>
-                <div style={{ marginTop: 14 }}><Link href="/my-orders" className="aur-button">View in My Orders â†’</Link></div>
+                <p className="aur-status">Sandbox only · No actual payment processed</p>
+                <div style={{ marginTop: 14 }}><Link href="/my-orders" className="aur-button">View in My Orders →</Link></div>
               </div>
             )}
           </section>
         </div>
-        <footer className="aur-foot">RAYSTRA Â· PRIVATE LUXURY &amp; AI COMPUTE TRANSACTIONS</footer>
+        <footer className="aur-foot">RAYSTRA · PRIVATE LUXURY &amp; AI COMPUTE TRANSACTIONS</footer>
       </div>
     </main>
   );

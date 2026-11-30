@@ -264,7 +264,7 @@ export default function LoginPage() {
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 9, marginBottom: 22 }}>
                   {(["buyer", "seller"] as const).map((role) => (
                     <button key={role} id={role === "buyer" ? "accountRole" : undefined} type="button" onClick={() => setAccountRole(role)} aria-pressed={accountRole === role} style={{ padding: "14px 10px", borderRadius: 9, border: accountRole === role ? "1px solid #dfbd78" : "1px solid #38342b", background: accountRole === role ? "linear-gradient(135deg,#3a2b16,#19140d)" : "#11110f", color: accountRole === role ? "#f3d79c" : "#c8c0b2", cursor: "pointer", textTransform: "capitalize", boxShadow: accountRole === role ? "0 0 20px #d6a64a25" : "none" }}>
-                      {role === "buyer" ? "â—†  Buyer account" : "â—‡  Seller account"}
+                      {role === "buyer" ? "◆  Buyer account" : "◇  Seller account"}
                     </button>
                   ))}
                 </div>
@@ -392,7 +392,7 @@ export default function LoginPage() {
             marginTop: "22px",
           }}
         >
-          Secure account access Â· RAYSTRA Global Marketplace
+          Secure account access · RAYSTRA Global Marketplace
         </p>
       </div>
     </main>

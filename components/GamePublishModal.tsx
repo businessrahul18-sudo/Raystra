@@ -97,13 +97,13 @@ export default function GamePublishModal({ project, onClose }: Props) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
           <div>
             <span style={{ fontSize: 10, letterSpacing: "0.22em", color: "#d5b56d", textTransform: "uppercase" }}>
-              RAYSTRA GAME CENTER Â· COMMERCIAL LAUNCH
+              RAYSTRA GAME CENTER · COMMERCIAL LAUNCH
             </span>
             <h2 style={{ margin: "6px 0 4px", fontSize: 22, fontFamily: "Georgia, serif", fontWeight: 400 }}>
               Publish &amp; Monetize Your Game
             </h2>
             <p style={{ margin: 0, fontSize: 12.5, color: "#9aa6bc" }}>
-              Building &amp; testing in RAYSTRA Games Studio is <strong>100% Free</strong>. Commercial release uses a transparent <strong>2%â€“5% revenue share</strong> â€” you keep 95%â€“98% of earnings.
+              Building &amp; testing in RAYSTRA Games Studio is <strong>100% Free</strong>. Commercial release uses a transparent <strong>2%–5% revenue share</strong> — you keep 95%–98% of earnings.
             </p>
           </div>
           <button className="av-btn icon-only" onClick={onClose} aria-label="Close publish dialog">
@@ -160,7 +160,7 @@ export default function GamePublishModal({ project, onClose }: Props) {
                   >
                     <span style={{ fontSize: 10, letterSpacing: "0.14em", color: "#d5b56d" }}>{t.badge}</span>
                     <strong style={{ fontSize: 15 }}>{t.name}</strong>
-                    <span style={{ fontSize: 12.5, color: "#f0d99a", fontWeight: 600 }}>{t.priceLabel} Â· {t.commissionOrRoyalty}</span>
+                    <span style={{ fontSize: 12.5, color: "#f0d99a", fontWeight: 600 }}>{t.priceLabel} · {t.commissionOrRoyalty}</span>
                     <ul style={{ margin: "4px 0 0", paddingLeft: 16, fontSize: 11.5, color: "#9aa6bc", lineHeight: 1.55 }}>
                       {t.highlights.map((h) => <li key={h}>{h}</li>)}
                     </ul>
@@ -200,7 +200,7 @@ export default function GamePublishModal({ project, onClose }: Props) {
                 {needsLogin && (
                   <div style={{ marginTop: 6 }}>
                     <Link href="/login?returnTo=/games-studio/engine" style={{ color: "#f0d99a", fontWeight: 600 }}>
-                      Sign in to RAYSTRA â†’
+                      Sign in to RAYSTRA →
                     </Link>
                   </div>
                 )}
@@ -210,7 +210,7 @@ export default function GamePublishModal({ project, onClose }: Props) {
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
               <button className="av-btn" onClick={onClose}>Cancel</button>
               <button className="av-btn primary" onClick={() => void handlePublish()} disabled={busy || !title.trim()}>
-                <Rocket size={13} /> {busy ? "Publishingâ€¦" : `Publish Game (${royaltyPct}% Share)`}
+                <Rocket size={13} /> {busy ? "Publishing…" : `Publish Game (${royaltyPct}% Share)`}
               </button>
             </div>
           </>

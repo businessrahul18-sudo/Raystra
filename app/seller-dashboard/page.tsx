@@ -860,7 +860,7 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
       <article key={tier.code} style={{ border: "1px solid #38352c", background: "#0b0b09", borderRadius: 6, padding: 18 }}>
         <p style={{ color: gold, fontSize: 10, letterSpacing: 1.5, margin: "0 0 6px" }}>{tier.badge}</p>
         <h3 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 22, margin: "0 0 6px" }}>{tier.name}</h3>
-        <p style={{ color: "#e8d7b3", fontSize: 13, margin: "0 0 10px" }}>{tier.priceLabel} Â· {tier.commissionOrRoyalty}</p>
+        <p style={{ color: "#e8d7b3", fontSize: 13, margin: "0 0 10px" }}>{tier.priceLabel} · {tier.commissionOrRoyalty}</p>
         <p style={{ color: "#9f988b", fontSize: 12, lineHeight: 1.6, margin: "0 0 10px" }}>{tier.depositRule}</p>
         <ul style={{ margin: 0, paddingLeft: 16, color: "#bdb5a7", fontSize: 12, lineHeight: 1.7 }}>
           {tier.highlights.map((item) => (
@@ -886,7 +886,7 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
           onChange={(e) => setOfferListingId(e.target.value)}
           style={{ width: "100%", padding: 10, background: "#0b0b09", color: "#f5f0e5", border: "1px solid #38352c", borderRadius: 4 }}
         >
-          <option value="">Select approved listingâ€¦</option>
+          <option value="">Select approved listing…</option>
           {listings.filter((l) => l.status === "approved").map((l) => (
             <option key={l.id} value={l.id}>{l.title} ({l.currency})</option>
           ))}
@@ -940,7 +940,7 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
       <div style={{ display: "grid", gap: 8, marginTop: 14 }}>
         {sellerOffers.slice(0, 5).map((of) => (
           <div key={of.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", border: "1px solid #2b2820", borderRadius: 4, background: "#0b0b09", fontSize: 12 }}>
-            <span><strong>{of.title}</strong> Â· {of.discount_type === "percentage" ? `${of.discount_value}%` : `${of.currency} ${of.discount_value}`}</span>
+            <span><strong>{of.title}</strong> · {of.discount_type === "percentage" ? `${of.discount_value}%` : `${of.currency} ${of.discount_value}`}</span>
             <span style={{ color: gold, textTransform: "uppercase", fontSize: 10 }}>{of.status}</span>
           </div>
         ))}
@@ -958,7 +958,7 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
               ].map((item) => (
                 <div key={item.label} style={{ ...panel, padding: 20 }}>
                   <p style={{ color: "#9d9585", fontSize: 10, letterSpacing: 1.5, margin: "0 0 12px" }}>{item.label}</p>
-                  <p style={{ fontFamily: "Georgia, serif", fontSize: 32, color: gold, margin: 0 }}>{loading ? "â€”" : item.value}</p>
+                  <p style={{ fontFamily: "Georgia, serif", fontSize: 32, color: gold, margin: 0 }}>{loading ? "—" : item.value}</p>
                 </div>
               ))}
             </div>
@@ -972,12 +972,12 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
                 </select>
-                <button type="button" onClick={() => void loadListings()} disabled={loading} style={{ ...linkButton, background: "transparent", cursor: loading ? "wait" : "pointer", opacity: loading ? 0.65 : 1 }}> {loading ? "Refreshingâ€¦" : "Refresh"} </button>
+                <button type="button" onClick={() => void loadListings()} disabled={loading} style={{ ...linkButton, background: "transparent", cursor: loading ? "wait" : "pointer", opacity: loading ? 0.65 : 1 }}> {loading ? "Refreshing…" : "Refresh"} </button>
               </div>
             </div>
 
             {loading ? (
-              <div style={{ ...panel, padding: 36, textAlign: "center", color: "#aaa598" }}>Loading your listingsâ€¦</div>
+              <div style={{ ...panel, padding: 36, textAlign: "center", color: "#aaa598" }}>Loading your listings…</div>
             ) : visibleListings.length === 0 ? (
               <div style={{ ...panel, padding: 36, textAlign: "center" }}>
                 <h3 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 24 }}>{listings.length === 0 ? "No listings yet" : "No listings in this status"}</h3>
@@ -1002,7 +1002,7 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
                           <span style={{ ...statusColor(listing.status), border: "1px solid", borderRadius: 20, padding: "6px 10px", fontSize: 10, letterSpacing: 1, textTransform: "uppercase", whiteSpace: "nowrap" }}>{listing.status || "pending"}</span>
                         </div>
                         <p style={{ color: gold, fontSize: 19, margin: "4px 0 8px" }}>{formatPrice(listing.price, listing.currency)}</p>
-                        <p style={{ color: "#9f988b", fontSize: 12, margin: "0 0 10px" }}>{[listing.city, listing.country, listing.condition].filter(Boolean).join(" Â· ")}</p>
+                        <p style={{ color: "#9f988b", fontSize: 12, margin: "0 0 10px" }}>{[listing.city, listing.country, listing.condition].filter(Boolean).join(" · ")}</p>
                         <p style={{ color: "#bdb5a7", fontSize: 13, lineHeight: 1.7, margin: "0 0 10px", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{listing.description}</p>
                         <p style={{ color: "#817b6e", fontSize: 11, margin: 0 }}>Submitted {new Date(listing.created_at).toLocaleDateString()}</p>
                       </div>
@@ -1153,7 +1153,7 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
 </section>
 
       
-      <footer style={{ borderTop: "1px solid #29271f", padding: 24, textAlign: "center", color: "#817b6e", fontSize: 11, letterSpacing: 2 }}>RAYSTRA Â· PRIVATE SELLER SPACE</footer>
+      <footer style={{ borderTop: "1px solid #29271f", padding: 24, textAlign: "center", color: "#817b6e", fontSize: 11, letterSpacing: 2 }}>RAYSTRA · PRIVATE SELLER SPACE</footer>
     </main>
   );
 }

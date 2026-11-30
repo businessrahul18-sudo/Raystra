@@ -112,7 +112,7 @@ export default function RaystraAccountMenu() {
           {account?.role === "seller" ? "S" : account?.role === "buyer" ? "B" : "A"}
         </span>
         <span>{loading ? "Account" : account ? roleLabel(account.role) : "Account"}</span>
-        <b style={{ color: "#d4ad68" }}>âŒ„</b>
+        <b style={{ color: "#d4ad68" }}>⌄</b>
       </summary>
 
       <div
@@ -131,7 +131,7 @@ export default function RaystraAccountMenu() {
         }}
       >
         {loading ? (
-          <span style={{ display: "block", padding: "10px 12px", fontSize: 12, color: "#aaa397" }}>Checking your accountâ€¦</span>
+          <span style={{ display: "block", padding: "10px 12px", fontSize: 12, color: "#aaa397" }}>Checking your account…</span>
         ) : !account ? (
           <>
             <Link style={linkStyle} onClick={closeMenu} href={`/login?returnTo=${returnTo}`}>Log in</Link>
@@ -148,7 +148,7 @@ export default function RaystraAccountMenu() {
             <div style={{ padding: "8px 12px", borderBottom: "1px solid #2c2418", marginBottom: 6 }}>
               <div style={{ fontSize: 11.5, color: "#f2ede3", overflowWrap: "anywhere" }}>{account.email}</div>
               <div style={{ fontSize: 10, color: "#e2bd78", textTransform: "uppercase", letterSpacing: 1.1, marginTop: 4 }}>
-                {roleLabel(account.role)} Â· {account.status}
+                {roleLabel(account.role)} · {account.status}
               </div>
             </div>
 

@@ -98,7 +98,7 @@ function formatDate(value?: string | null) {
 
 function money(value: number | string | undefined, currency = "INR") {
   const amount = Number(value);
-  if (!Number.isFinite(amount)) return "â€”";
+  if (!Number.isFinite(amount)) return "—";
 
   try {
     return new Intl.NumberFormat("en-IN", {
@@ -324,10 +324,10 @@ useEffect(() => {
   const displayOrders = orders.slice(0, 4);
 
   const navigation = [
-    { id: "overview", label: "Overview", icon: "â—ˆ" },
-    { id: "membership", label: "My Membership", icon: "âœ§" },
-    { id: "orders", label: "My Acquisitions", icon: "â–¤" },
-    { id: "offers", label: "Private Offers", icon: "â—‡" },
+    { id: "overview", label: "Overview", icon: "◈" },
+    { id: "membership", label: "My Membership", icon: "✧" },
+    { id: "orders", label: "My Acquisitions", icon: "▤" },
+    { id: "offers", label: "Private Offers", icon: "◇" },
   ];
 
   if (loading) {
@@ -349,7 +349,7 @@ useEffect(() => {
 
       <header className="topbar">
         <Link href="/marketplace" className="brand">
-          RAYSTRA<span>Â®</span>
+          RAYSTRA<span>®</span>
           <small>THE PRIVATE MARKETPLACE</small>
         </Link>
 
@@ -367,7 +367,7 @@ useEffect(() => {
             onClick={() => setMobileMenuOpen((value) => !value)}
             aria-label="Toggle navigation"
           >
-            â˜°
+            ☰
           </button>
         </div>
       </header>
@@ -409,16 +409,16 @@ useEffect(() => {
 
           <div className="sidebar-bottom">
             <div className="concierge-card">
-              <div className="concierge-icon">âœ¦</div>
+              <div className="concierge-icon">✦</div>
               <strong>Personal Concierge</strong>
               <p>Need assistance with an exceptional acquisition?</p>
               <Link href="/marketplace" className="concierge-link">
-                Explore assets <span>â†—</span>
+                Explore assets <span>↗</span>
               </Link>
             </div>
 
             <Link href="/marketplace" className="side-footer-link">
-              â† Back to Marketplace
+              ← Back to Marketplace
             </Link>
           </div>
         </aside>
@@ -487,7 +487,7 @@ useEffect(() => {
                           : "Discover a more personal way to acquire exceptional assets."}
                       </p>
                     </div>
-                    <div className="membership-emblem">âœ§</div>
+                    <div className="membership-emblem">✧</div>
                   </div>
 
                   <div className="membership-bottom">
@@ -509,7 +509,7 @@ useEffect(() => {
                       className="membership-action"
                       onClick={() => setActiveTab("membership")}
                     >
-                      Explore privileges <span>â†—</span>
+                      Explore privileges <span>↗</span>
                     </button>
                   </div>
                 </div>
@@ -517,25 +517,25 @@ useEffect(() => {
 
               <section className="stats-grid reveal delay-two">
                 <StatCard
-                  icon="â—‡"
+                  icon="◇"
                   label="SAVED ASSETS"
                   value={watchlistCount.toString()}
                   description="Your personal shortlist"
                 />
                 <StatCard
-                  icon="â–¤"
+                  icon="▤"
                   label="ACQUISITIONS"
                   value={orders.length.toString()}
                   description="Your order history"
                 />
                 <StatCard
-                  icon="âœ§"
+                  icon="✧"
                   label="COMPLETED"
                   value={completedOrders.toString()}
                   description="Completed orders"
                 />
                 <StatCard
-                  icon="â™¢"
+                  icon="♢"
                   label="PRIVATE OFFERS"
                   value={activeOffers.length.toString()}
                   description="Eligible active offers"
@@ -552,7 +552,7 @@ useEffect(() => {
                     className="text-action"
                     onClick={() => setActiveTab("membership")}
                   >
-                    View all <span>â†—</span>
+                    View all <span>↗</span>
                   </button>
                 </div>
 
@@ -560,7 +560,7 @@ useEffect(() => {
                   {visibleBenefits.slice(0, 4).map((benefit, index) => (
                     <div className="benefit-card" key={`${benefit}-${index}`}>
                       <div className="benefit-icon">
-                        {["âœ§", "â—‡", "â™¢", "âœ¦"][index % 4]}
+                        {["✧", "◇", "♢", "✦"][index % 4]}
                       </div>
                       <div>
                         <strong>{benefit}</strong>
@@ -581,7 +581,7 @@ useEffect(() => {
                     className="text-action"
                     onClick={() => setActiveTab("orders")}
                   >
-                    View all <span>â†—</span>
+                    View all <span>↗</span>
                   </button>
                 </div>
 
@@ -598,7 +598,7 @@ useEffect(() => {
                               "RAYSTRA acquisition"}
                           </strong>
                           <span>
-                            Order #{order.id.slice(0, 8)} Â·{" "}
+                            Order #{order.id.slice(0, 8)} ·{" "}
                             {formatDate(order.created_at)}
                           </span>
                         </div>
@@ -620,7 +620,7 @@ useEffect(() => {
                   </div>
                 ) : (
                   <EmptyState
-                    icon="â—‡"
+                    icon="◇"
                     title="Your next extraordinary acquisition awaits"
                     description="Explore exceptional assets and begin building your private collection."
                     action="Explore marketplace"
@@ -639,7 +639,7 @@ useEffect(() => {
                   </p>
                 </div>
                 <Link href="/marketplace" className="gold-button">
-                  Explore marketplace <span>â†—</span>
+                  Explore marketplace <span>↗</span>
                 </Link>
               </section>
             </>
@@ -690,7 +690,7 @@ useEffect(() => {
               <div className="full-benefit-list">
                 {visibleBenefits.map((benefit, index) => (
                   <div className="full-benefit" key={`${benefit}-${index}`}>
-                    <span className="check-mark">âœ¦</span>
+                    <span className="check-mark">✦</span>
                     <span>{benefit}</span>
                   </div>
                 ))}
@@ -707,7 +707,7 @@ useEffect(() => {
                   <div className="full-benefit-list">
                     {purchasePerks.map((perk, index) => (
                       <div className="full-benefit" key={`${perk}-${index}`}>
-                        <span className="check-mark">âœ§</span>
+                        <span className="check-mark">✧</span>
                         <span>{perk}</span>
                       </div>
                     ))}
@@ -738,13 +738,13 @@ useEffect(() => {
                     >
                       <div className="offer-top">
                         <span className="gold-kicker">{isCurrent ? "CURRENT TIER" : tier.badge}</span>
-                        <span className="offer-symbol">{isCurrent ? "âœ¦" : "âœ§"}</span>
+                        <span className="offer-symbol">{isCurrent ? "✦" : "✧"}</span>
                       </div>
                       <div className="offer-discount" style={{ fontSize: 22, margin: "14px 0 6px" }}>
                         {tier.name}
                       </div>
                       <p style={{ minHeight: "auto", color: "#d9c496", marginBottom: 10 }}>
-                        {tier.priceLabel} Â· {tier.depositRule}
+                        {tier.priceLabel} · {tier.depositRule}
                       </p>
                       <ul style={{ margin: "0 0 12px", paddingLeft: 16, color: "#b6b1a4", fontSize: 11, lineHeight: 1.7 }}>
                         {tier.highlights.map((h) => (
@@ -769,7 +769,7 @@ useEffect(() => {
                   </p>
                 </div>
                 <Link href="/marketplace" className="gold-button">
-                  Explore RAYSTRA <span>â†—</span>
+                  Explore RAYSTRA <span>↗</span>
                 </Link>
               </div>
             </section>
@@ -796,7 +796,7 @@ useEffect(() => {
                             "RAYSTRA acquisition"}
                         </strong>
                         <span>
-                          Order #{order.id.slice(0, 8)} Â·{" "}
+                          Order #{order.id.slice(0, 8)} ·{" "}
                           {formatDate(order.created_at)}
                         </span>
                       </div>
@@ -818,7 +818,7 @@ useEffect(() => {
                 </div>
               ) : (
                 <EmptyState
-                  icon="â–¤"
+                  icon="▤"
                   title="No acquisitions yet"
                   description="Your order history will appear here once you make an acquisition."
                   action="Explore marketplace"
@@ -843,7 +843,7 @@ useEffect(() => {
                     <article className="offer-card" key={offer.id}>
                       <div className="offer-top">
                         <span className="gold-kicker">MEMBER PRIVILEGE</span>
-                        <span className="offer-symbol">âœ§</span>
+                        <span className="offer-symbol">✧</span>
                       </div>
                       <div className="offer-discount">
                         {getOfferDiscount(offer)}
@@ -864,14 +864,14 @@ useEffect(() => {
                           )}`}
                           className="gold-button offer-button"
                         >
-                          View asset <span>â†—</span>
+                          View asset <span>↗</span>
                         </Link>
                       ) : (
                         <Link
                           href="/marketplace"
                           className="gold-button offer-button"
                         >
-                          Explore assets <span>â†—</span>
+                          Explore assets <span>↗</span>
                         </Link>
                       )}
                     </article>
@@ -879,7 +879,7 @@ useEffect(() => {
                 </div>
               ) : (
                 <EmptyState
-                  icon="âœ§"
+                  icon="✧"
                   title="Your next private opportunity is being curated"
                   description="When a seller-approved offer becomes available for your active membership, it will appear here."
                   action="Explore marketplace"
@@ -896,9 +896,9 @@ useEffect(() => {
           )}
 
           <footer className="dashboard-footer">
-            <span>Â© {new Date().getFullYear()} RAYSTRA</span>
+            <span>© {new Date().getFullYear()} RAYSTRA</span>
             <span>THE WORLD OF EXCEPTIONAL ASSETS</span>
-            <Link href="/marketplace">Return to marketplace â†—</Link>
+            <Link href="/marketplace">Return to marketplace ↗</Link>
           </footer>
         </section>
       </div>
@@ -910,7 +910,7 @@ useEffect(() => {
         aria-label="Refresh dashboard"
         title="Refresh dashboard"
       >
-        {refreshing ? "â€¦" : "â†»"}
+        {refreshing ? "…" : "↻"}
       </button>
 
       <style jsx>{styles}</style>
@@ -960,7 +960,7 @@ function EmptyState({
       <h3>{title}</h3>
       <p>{description}</p>
       <Link href={href} className="gold-button">
-        {action} <span>â†—</span>
+        {action} <span>↗</span>
       </Link>
     </div>
   );

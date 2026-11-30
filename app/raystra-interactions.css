@@ -1,4 +1,4 @@
-/* RAYSTRA home interaction polish â€” preserves existing palette and layout */
+/* RAYSTRA home interaction polish — preserves existing palette and layout */
 .av-hero-orbit{animation:avOrbitFloat 24s ease-in-out infinite alternate;transform-origin:center}
 .av-orbit-b{animation-duration:30s;animation-direction:alternate-reverse}
 .av-hero-glow{animation:avGlowPulse 6s ease-in-out infinite}
