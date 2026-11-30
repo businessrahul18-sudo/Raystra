@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import RaystraLogo from "@/components/RaystraLogo";
+import RaystraAccountMenu from "@/components/RaystraAccountMenu";
+import { RaystraFooter } from "@/components/RaystraShell";
+import "@/app/raystra-redesign.css";
 import { useEffect, useMemo, useState } from "react";
 import {
   Check,
@@ -198,12 +202,8 @@ export default function RaystraSiliconLab() {
   return (
     <main className="av-silicon">
       <header className="av-sil-nav">
-        <Link href="/" className="av-sil-brand">
-          <span className="av-sil-mark">A</span>
-          <span>
-            <strong>RAYSTRA</strong>
-            <small>SILICON R&amp;D LAB</small>
-          </span>
+        <Link href="/" className="av-sil-brand rs-logo-wrap" aria-label="RAYSTRA home">
+          <RaystraLogo size={34} subtitle="SILICON R&D LAB" />
         </Link>
         <nav className="av-sil-links">
           <Link href="/">Company</Link>
@@ -212,9 +212,12 @@ export default function RaystraSiliconLab() {
           <Link href="/play">Game Center</Link>
           <Link href="/silicon" className="active">Silicon Lab</Link>
         </nav>
-        <button className="av-sil-btn primary" onClick={downloadAllBundle}>
-          <Download size={14} /> Export Verilog RTL (.v)
-        </button>
+        <div className="rs-sil-actions">
+          <button className="av-sil-btn primary" onClick={downloadAllBundle}>
+            <Download size={14} /> Export Verilog RTL (.v)
+          </button>
+          <RaystraAccountMenu />
+        </div>
       </header>
 
       <div className="av-sil-wrap">
@@ -545,6 +548,7 @@ export default function RaystraSiliconLab() {
           </section>
         </div>
       </div>
+          <RaystraFooter />
     </main>
   );
 }

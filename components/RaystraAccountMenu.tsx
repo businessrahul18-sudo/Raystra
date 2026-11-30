@@ -3,20 +3,28 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { getSupabaseClient } from "@/lib/supabase";
 
 type AccountState = { email: string; role: string; status: string };
 
 const roleLabel = (role: string) =>
-  role === "buyer" ? "Buyer account" : role === "seller" ? "Seller account" : role === "admin" ? "Administrator" : "Member account";
+  role === "buyer"
+    ? "Buyer"
+    : role === "seller"
+    ? "Seller"
+    : role === "admin"
+    ? "Admin"
+    : "Member";
 
 const linkStyle: React.CSSProperties = {
   display: "block",
-  padding: "10px 12px",
-  color: "#ead9b7",
+  padding: "9px 12px",
+  color: "#e6dfd0",
   textDecoration: "none",
-  fontSize: 12,
-  borderRadius: 7
+  fontSize: 13,
+  borderRadius: 9,
+  transition: "background 0.2s ease, color 0.2s ease",
 };
 
 export default function RaystraAccountMenu() {
@@ -55,14 +63,28 @@ export default function RaystraAccountMenu() {
     }
 
     void supabase.auth.getUser().then(({ data }) =>
-      load(data.user ? { id: data.user.id, email: data.user.email, metadataRole: String(data.user.user_metadata?.role || "") } : null)
+      load(
+        data.user
+          ? {
+              id: data.user.id,
+              email: data.user.email,
+              metadataRole: String(data.user.user_metadata?.role || ""),
+            }
+          : null
+      )
     );
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setLoading(true);
       void load(
         session?.user
-          ? { id: session.user.id, email: session.user.email, metadataRole: String(session.user.user_metadata?.role || "") }
+          ? {
+              id: session.user.id,
+              email: session.user.email,
+              metadataRole: String(session.user.user_metadata?.role || ""),
+            }
           : null
       );
     });
@@ -90,70 +112,100 @@ export default function RaystraAccountMenu() {
   }
 
   const returnTo = encodeURIComponent(pathname || "/");
-  const isSuspended = account?.status === "suspended" || account?.status === "rejected" || account?.status === "blocked";
+  const isSuspended =
+    account?.status === "suspended" ||
+    account?.status === "rejected" ||
+    account?.status === "blocked";
+
+  const avatarLetter =
+    account?.role === "seller"
+      ? "S"
+      : account?.role === "buyer"
+      ? "B"
+      : account?.role === "admin"
+      ? "A"
+      : "R";
 
   return (
-    <details ref={detailsRef} className="av-account-menu" style={{ position: "relative" }}>
-      <summary style={{ listStyle: "none", display: "flex", alignItems: "center", gap: 9, cursor: "pointer", color: "#ead9b7", fontSize: 12 }}>
+    <details ref={detailsRef} className="rs-account-menu" style={{ position: "relative" }}>
+      <summary
+        style={{
+          listStyle: "none",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+          cursor: "pointer",
+          padding: "5px 12px 5px 6px",
+          borderRadius: 999,
+          border: "1px solid rgba(229, 193, 103, 0.28)",
+          background: "rgba(255, 255, 255, 0.03)",
+          color: "#f4ead4",
+          fontSize: 13,
+          fontWeight: 500,
+        }}
+      >
         <span
-          className="av-avatar"
           style={{
-            width: 36,
-            height: 36,
-            border: "1px solid #c49a53",
+            width: 28,
+            height: 28,
             borderRadius: "50%",
             display: "grid",
             placeItems: "center",
-            color: "#e4bd75",
-            background: "#15110b",
-            fontSize: 15
+            background: "linear-gradient(135deg, rgba(229, 193, 103, 0.26), rgba(56, 189, 248, 0.16))",
+            border: "1px solid rgba(229, 193, 103, 0.55)",
+            color: "#fbe8a6",
+            fontSize: 12,
+            fontWeight: 700,
           }}
         >
-          {account?.role === "seller" ? "S" : account?.role === "buyer" ? "B" : "A"}
+          {avatarLetter}
         </span>
         <span>{loading ? "Account" : account ? roleLabel(account.role) : "Account"}</span>
-        <b style={{ color: "#d4ad68" }}>⌄</b>
+        <ChevronDown size={14} style={{ color: "#e5c167" }} />
       </summary>
 
       <div
-        className="av-account-panel"
+        className="rs-account-panel"
         style={{
           position: "absolute",
           zIndex: 120,
           top: "calc(100% + 10px)",
           right: 0,
-          minWidth: 255,
+          minWidth: 252,
           padding: 10,
-          border: "1px solid #6e542d",
-          borderRadius: 12,
-          background: "#0d0c0a",
-          boxShadow: "0 18px 48px rgba(0,0,0,0.8)"
+          border: "1px solid rgba(229, 193, 103, 0.28)",
+          borderRadius: 16,
+          background: "rgba(13, 15, 22, 0.96)",
+          backdropFilter: "blur(18px)",
+          boxShadow: "0 22px 60px rgba(0,0,0,0.78)",
         }}
       >
         {loading ? (
-          <span style={{ display: "block", padding: "10px 12px", fontSize: 12, color: "#aaa397" }}>Checking your account…</span>
+          <span style={{ display: "block", padding: "10px 12px", fontSize: 12.5, color: "#98a0b3" }}>
+            Checking your account&hellip;
+          </span>
         ) : !account ? (
           <>
             <Link style={linkStyle} onClick={closeMenu} href={`/login?returnTo=${returnTo}`}>Log in</Link>
             <Link style={linkStyle} onClick={closeMenu} href={`/login?mode=signup&returnTo=${returnTo}`}>Create account</Link>
             <Link style={linkStyle} onClick={closeMenu} href={`/login?mode=signup&role=buyer&returnTo=${returnTo}`}>Create buyer account</Link>
             <Link style={linkStyle} onClick={closeMenu} href={`/login?mode=signup&role=seller&returnTo=${returnTo}`}>Create seller account</Link>
-            <div style={{ borderTop: "1px solid #2c2418", margin: "6px 0" }} />
+            <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", margin: "6px 0" }} />
             <Link style={linkStyle} onClick={closeMenu} href="/marketplace/discover">Discover assets</Link>
             <Link style={linkStyle} onClick={closeMenu} href="/games-studio">Games Studio</Link>
             <Link style={linkStyle} onClick={closeMenu} href="/silicon">Silicon R&amp;D Lab</Link>
           </>
         ) : (
           <>
-            <div style={{ padding: "8px 12px", borderBottom: "1px solid #2c2418", marginBottom: 6 }}>
-              <div style={{ fontSize: 11.5, color: "#f2ede3", overflowWrap: "anywhere" }}>{account.email}</div>
-              <div style={{ fontSize: 10, color: "#e2bd78", textTransform: "uppercase", letterSpacing: 1.1, marginTop: 4 }}>
-                {roleLabel(account.role)} · {account.status}
+            <div style={{ padding: "8px 12px", borderBottom: "1px solid rgba(255,255,255,0.08)", marginBottom: 6 }}>
+              <div style={{ fontSize: 12, color: "#f4f4f6", overflowWrap: "anywhere" }}>{account.email}</div>
+              <div style={{ fontSize: 10, color: "#e5c167", textTransform: "uppercase", letterSpacing: 1.2, marginTop: 4 }}>
+                {roleLabel(account.role)} &middot; {account.status}
               </div>
             </div>
 
             {isSuspended ? (
-              <span style={{ display: "block", padding: "8px 12px", fontSize: 11.5, color: "#f1a49a" }}>
+              <span style={{ display: "block", padding: "8px 12px", fontSize: 12, color: "#f1a49a" }}>
                 Account status is {account.status}. Contact RAYSTRA support for assistance.
               </span>
             ) : (
@@ -180,27 +232,28 @@ export default function RaystraAccountMenu() {
               </>
             )}
 
-            <div style={{ borderTop: "1px solid #2c2418", margin: "8px 0 6px" }} />
+            <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", margin: "8px 0 6px" }} />
             <button
               type="button"
               onClick={() => void logout()}
               style={{
                 width: "100%",
                 textAlign: "left",
-                padding: "10px 12px",
+                padding: "9px 12px",
                 background: "rgba(241, 164, 154, 0.1)",
-                border: "1px solid rgba(241, 164, 154, 0.3)",
-                borderRadius: 8,
+                border: "1px solid rgba(241, 164, 154, 0.28)",
+                borderRadius: 9,
                 color: "#f7b5ad",
-                fontSize: 12,
-                cursor: "pointer"
+                fontSize: 12.5,
+                fontWeight: 500,
+                cursor: "pointer",
               }}
             >
               Log out
             </button>
           </>
         )}
-        {error && <span style={{ display: "block", padding: "8px 12px", fontSize: 11, color: "#f1a49a" }}>{error}</span>}
+        {error && <span style={{ display: "block", padding: "8px 12px", fontSize: 11.5, color: "#f1a49a" }}>{error}</span>}
       </div>
     </details>
   );

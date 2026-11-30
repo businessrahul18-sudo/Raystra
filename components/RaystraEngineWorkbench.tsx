@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import RaystraLogo from "@/components/RaystraLogo";
+import "@/app/raystra-redesign.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -825,17 +827,14 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
       {/* Slim Unified Header */}
       <header className="av-topbar">
         <div className="av-topbar-left">
-          <Link href="/" className="av-brand-link">
-            <span className="av-brand-mark">A</span>
-            <span className="av-brand-text">
-              <strong>RAYSTRA</strong>
-              <small>GAMES STUDIO</small>
-            </span>
+          <Link href="/" className="av-brand-link rs-logo-wrap" aria-label="RAYSTRA home">
+            <RaystraLogo size={32} subtitle="GAMES STUDIO" />
           </Link>
           <nav className="av-nav-pills">
-            <Link href="/">Company</Link>
+            <Link href="/">Home</Link>
             <Link href="/marketplace">Marketplace</Link>
-            <Link href="/play">Game Center</Link>
+            <Link href="/play">Arcade</Link>
+            <Link href="/silicon">Silicon Lab</Link>
           </nav>
           <div className="av-project-pill">
             <input
