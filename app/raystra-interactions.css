@@ -119,3 +119,13 @@
     grid-template-columns: 1fr;
   }
 }
+/* RS_INTERACTION_STABILIZE */
+.rs-div-card,
+.rs-chat-shell,
+.rs-chat-inner,
+.av-live-ai,
+.av-live-ai-shell {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  animation: none !important;
+}

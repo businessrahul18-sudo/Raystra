@@ -1530,11 +1530,31 @@ header a,
 }
 
 /* RS_AV_LIVE_AI_LOCK */
-.rs-header,
+html,
+body,
+.rs-page,
+.rs-container {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.rs-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+}
+
 .rs-header-inner,
-.rs-nav {
-  position: relative;
-  z-index: 40;
+.rs-nav,
+.rs-header-right,
+.rs-divisions-grid,
+.rs-div-card,
+.rs-div-body,
+.rs-chat-shell,
+.rs-chat-inner {
+  min-width: 0 !important;
+  max-width: 100% !important;
 }
 
 .rs-nav a,
@@ -1544,6 +1564,12 @@ header a,
   white-space: nowrap !important;
 }
 
+.rs-div-card h3,
+.rs-div-card p,
+.rs-div-tag {
+  overflow-wrap: anywhere;
+}
+
 .av-live-ai,
 .av-live-ai.is-idle,
 .av-live-ai.is-chatting,
@@ -1551,8 +1577,8 @@ header a,
 .av-live-ai-form {
   position: relative !important;
   z-index: 1 !important;
-  max-width: 100% !important;
   width: 100% !important;
+  max-width: 100% !important;
   transform: none !important;
   scale: 1 !important;
   transition: none !important;
