@@ -29,6 +29,27 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+
+  async function handleOAuthSignIn(provider: "google" | "github") {
+    setMessage("");
+    setLoading(true);
+    try {
+      const supabase = getSupabaseClient();
+      if (isSignup && (accountRole === "buyer" || accountRole === "seller")) {
+        window.localStorage.setItem("raystra_pending_oauth_role", accountRole);
+      }
+      const redirectTo = `${window.location.origin}${returnTo.startsWith("/") ? returnTo : "/"}`;
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo },
+      });
+      if (error) throw error;
+    } catch (error: unknown) {
+      setMessage(error instanceof Error ? error.message : `Unable to continue with ${provider}.`);
+      setLoading(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
@@ -221,7 +242,54 @@ export default function LoginPage() {
               : "Your gateway to exceptional assets and opportunities worldwide."}
           </p>
 
-          <form onSubmit={handleSubmit}>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "22px" }}>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void handleOAuthSignIn("google")}
+              style={{
+                padding: "13px 12px",
+                borderRadius: "8px",
+                border: "1px solid #483d28",
+                background: "#151411",
+                color: "#f5f0e6",
+                fontSize: "12px",
+                fontWeight: 600,
+                cursor: loading ? "not-allowed" : "pointer",
+                letterSpacing: "0.4px",
+              }}
+            >
+              Continue with Google
+            </button>
+
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void handleOAuthSignIn("github")}
+              style={{
+                padding: "13px 12px",
+                borderRadius: "8px",
+                border: "1px solid #483d28",
+                background: "#151411",
+                color: "#f5f0e6",
+                fontSize: "12px",
+                fontWeight: 600,
+                cursor: loading ? "not-allowed" : "pointer",
+                letterSpacing: "0.4px",
+              }}
+            >
+              Continue with GitHub
+            </button>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px", color: "#7d776d", fontSize: "11px", letterSpacing: "1.5px", textTransform: "uppercase" }}>
+            <span style={{ flex: 1, height: "1px", background: "#2d2922" }} />
+            <span>or email</span>
+            <span style={{ flex: 1, height: "1px", background: "#2d2922" }} />
+          </div>
+
+          <form onSubmit={handleSubmit}
             {isSignup && (
               <>
                 <label
