@@ -1,4 +1,7 @@
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import { RaystraFooter } from "@/components/RaystraShell";
+import "@/app/raystra-redesign.css";
 
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
@@ -189,7 +192,7 @@ export default function SellPage() {
       `}</style>
 
       <header className="topbar">
-        <Link href="/" className="brand">RAYSTRA</Link>
+        <Link href="/" className="rs-logo-wrap" aria-label="RAYSTRA home"><RaystraLogo size={34} subtitle="PRIVATE SELLER DESK" /></Link>
         <div className="top-links">
           <Link href="/seller-dashboard" className="backlink">Seller Dashboard</Link>
           <Link href="/marketplace" className="backlink">← Back to marketplace</Link>
@@ -253,7 +256,7 @@ export default function SellPage() {
           {error && <p className="error" role="alert">{error}</p>}<button type="submit" disabled={loading} className="btn">{loading ? "Submitting securely…" : "Submit opportunity for review →"}</button><p className="hint" style={{ textAlign: "center" }}>Your listing remains pending review until approved by the RAYSTRA team.</p>
         </form>}
       </section>
-      <footer className="footer">RAYSTRA · THE EXCEPTIONAL, CONSIDERED</footer>
+      <RaystraFooter />
     </main>
   );
 }

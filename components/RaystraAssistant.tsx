@@ -1,4 +1,5 @@
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -133,7 +134,7 @@ export default function RaystraAssistant() {
       {open && (
         <section className="raystra-ai-panel" aria-label="RAYSTRA AI assistant">
           <header className="raystra-ai-header">
-            <div className="raystra-ai-mark">A</div>
+            <div className="raystra-ai-mark" style={{ background: "transparent", border: "none", padding: 0 }}><RaystraLogo size={30} showWordmark={false} /></div>
             <div className="raystra-ai-heading">
               <strong>RAYSTRA AI</strong>
               <span><i /> AI technology companion</span>
@@ -157,7 +158,7 @@ export default function RaystraAssistant() {
                         }).format(Number(listing.price));
                         return (
                           <article className="raystra-ai-listing" key={listing.id}>
-                            {image ? <img src={image} alt={listing.title} /> : <div className="raystra-ai-listing-image-placeholder">A</div>}
+                            {image ? <img src={image} alt={listing.title} /> : <div className="raystra-ai-listing-image-placeholder">R</div>}
                             <div>
                               <div className="raystra-ai-listing-title">{listing.title}</div>
                               <div className="raystra-ai-listing-meta">

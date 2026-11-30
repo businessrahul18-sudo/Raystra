@@ -1,4 +1,7 @@
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import { RaystraFooter } from "@/components/RaystraShell";
+import "@/app/raystra-redesign.css";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -340,7 +343,7 @@ export default function RaystraMarketplaceDiscoverPage() {
       `}</style>
 
       <header style={{ position: "relative", zIndex: 100, borderBottom: "1px solid #2b251a", padding: "18px clamp(18px, 5vw, 72px)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 18, flexWrap: "wrap", background: "#080808" }}>
-        <Link href="/marketplace" style={{ color: "#d7b873", textDecoration: "none", letterSpacing: 5, fontSize: 22, fontWeight: 800 }}>RAYSTRA</Link>
+        <Link href="/marketplace" className="rs-logo-wrap" aria-label="RAYSTRA marketplace"><RaystraLogo size={36} subtitle="DISCOVER ASSETS" /></Link>
         <nav style={{ display: "flex", alignItems: "center", gap: 15, flexWrap: "wrap", fontSize: 13 }}>
           <Link href="/" style={{ color: "#c9c0b0", textDecoration: "none" }}>Company</Link>
           <Link href="/marketplace" style={{ color: "#c9c0b0", textDecoration: "none" }}>Marketplace Home</Link>
@@ -502,10 +505,7 @@ export default function RaystraMarketplaceDiscoverPage() {
         <Link href="/sell" style={{ ...buttonStyle, display: "inline-block", textDecoration: "none", marginTop: 10 }}>Open Seller Studio ↗</Link>
       </section>
 
-      <footer style={{ borderTop: "1px solid #2b251a", padding: "25px clamp(18px, 5vw, 72px)", color: "#81796c", fontSize: 11, lineHeight: 1.8 }}>
-        <div style={{ color: "#d7b873", letterSpacing: 4, marginBottom: 10 }}>RAYSTRA</div>
-        Only approved listings from the RAYSTRA platform are shown here. Any acquisition requires independent legal, title, and authenticity due diligence.
-      </footer>
+      <RaystraFooter />
 
       {(selected || enquiryAsset || notice || buyAsset) && (
         <div role="dialog" aria-modal="true" onClick={closeAllModals} style={{ position: "fixed", inset: 0, background: "#000d", zIndex: 1000, display: "grid", placeItems: "center", padding: 16, overflowY: "auto" }}>

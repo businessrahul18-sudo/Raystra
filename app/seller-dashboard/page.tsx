@@ -1,4 +1,7 @@
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import { RaystraFooter } from "@/components/RaystraShell";
+import "@/app/raystra-redesign.css";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -442,7 +445,7 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
   return (
     <main style={pageStyle}>
       <header style={{ padding: "22px 7%", borderBottom: "1px solid #29271f", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-        <a href="/" style={{ color: gold, textDecoration: "none", letterSpacing: 5, fontSize: 18 }}>RAYSTRA</a>
+        <a href="/" className="rs-logo-wrap" aria-label="RAYSTRA home"><RaystraLogo size={34} subtitle="PRIVATE SELLER SPACE" /></a>
         <nav style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <a href="/marketplace" style={linkButton}>Marketplace</a>
           <a href="/sell" style={linkButton}>+ List an Asset</a>
@@ -1153,7 +1156,7 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
 </section>
 
       
-      <footer style={{ borderTop: "1px solid #29271f", padding: 24, textAlign: "center", color: "#817b6e", fontSize: 11, letterSpacing: 2 }}>RAYSTRA · PRIVATE SELLER SPACE</footer>
+      <RaystraFooter />
     </main>
   );
 }

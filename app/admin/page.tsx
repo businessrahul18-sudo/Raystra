@@ -1,5 +1,7 @@
 
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import "@/app/raystra-redesign.css";
 
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -1414,13 +1416,7 @@ export default function AdminPage() {
 
       {/* PREMIUM ADMIN TOP BAR */}
       <header className="admin-topbar">
-        <a className="brand-wrap" href="/" aria-label="RAYSTRA home">
-          <span className="brand-mark">A</span>
-          <span className="brand-copy">
-            <span className="brand">RAYSTRA</span>
-            <span className="brand-caption">PRIVATE MARKETPLACE</span>
-          </span>
-        </a>
+        <a className="brand-wrap rs-logo-wrap" href="/" aria-label="RAYSTRA home"><RaystraLogo size={34} subtitle="ADMINISTRATION" /></a>
 
         <div className="topbar-center">
           <span className="admin-live-dot" />
@@ -1463,7 +1459,7 @@ export default function AdminPage() {
           </div>
           <div className="hero-side">
             <span className="hero-side-index">01 / CONTROL</span>
-            <div className="hero-monogram">A</div>
+            <div className="hero-monogram">R</div>
             <span className="hero-side-caption">DISCRETION · TRUST · EXCELLENCE</span>
           </div>
           <div className="hero-bottom-rule"><span /></div>

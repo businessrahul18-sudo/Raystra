@@ -1,5 +1,7 @@
 
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import "@/app/raystra-redesign.css";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -643,7 +645,8 @@ async function updateDealStatus() {
       <div className="deals-wrap">
         <header className="deals-top">
           <div>
-            <div className="eyebrow">RAYSTRA · PRIVATE ADMINISTRATION</div>
+            <a href="/admin" className="rs-logo-wrap" style={{ marginBottom: 14, display: "inline-flex" }}><RaystraLogo size={34} subtitle="DEAL OPERATIONS" /></a>
+            <div className="eyebrow">RAYSTRA &middot; PRIVATE ADMINISTRATION</div>
             <h1 className="deals-title">Central Deal Management</h1>
             <div className="deals-subtitle">
               One place to review orders, payment records, escrow records

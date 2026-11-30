@@ -1,5 +1,7 @@
 
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import "@/app/raystra-redesign.css";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -158,19 +160,8 @@ export default function LoginPage() {
       }}
     >
       <div style={{ width: "100%", maxWidth: "470px" }}>
-        <a
-          href="/"
-          style={{
-            display: "block",
-            color: "#c9ab70",
-            textAlign: "center",
-            textDecoration: "none",
-            fontSize: "13px",
-            letterSpacing: "7px",
-            marginBottom: "30px",
-          }}
-        >
-          RAYSTRA
+        <a href="/" className="rs-logo-wrap" aria-label="RAYSTRA home" style={{ display: "flex", justifyContent: "center", marginBottom: "28px" }}>
+          <RaystraLogo size={42} subtitle="UNIFIED ACCESS" />
         </a>
 
         <section

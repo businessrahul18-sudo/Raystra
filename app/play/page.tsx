@@ -1,4 +1,8 @@
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import RaystraAccountMenu from "@/components/RaystraAccountMenu";
+import { RaystraFooter } from "@/components/RaystraShell";
+import "@/app/raystra-redesign.css";
 
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -74,7 +78,7 @@ function PlayCenterContent() {
       <main style={{ minHeight: "100vh", background: "#070a11", color: "#eef2f8", display: "flex", flexDirection: "column", fontFamily: "system-ui, sans-serif" }}>
         <header style={{ height: 60, padding: "0 20px", borderBottom: "1px solid rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "#0b101b" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
-            <Link href="/play" style={{ color: "#d5b56d", textDecoration: "none", fontSize: 13 }}>← Game Center</Link>
+            <Link href="/play" className="rs-logo-wrap" style={{ color: "#e5c167", textDecoration: "none", fontSize: 13 }}><RaystraLogo size={26} showWordmark={false} /><span>&larr; Game Center</span></Link>
             <strong style={{ fontSize: 15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {activeGame?.title || "Loading Game…"}
             </strong>
@@ -127,15 +131,21 @@ function PlayCenterContent() {
 
   return (
     <main style={{ minHeight: "100vh", background: "radial-gradient(ellipse at 20% 0%, rgba(213,181,116,0.12), transparent 40%), #080b12", color: "#eef2f8", fontFamily: "system-ui, sans-serif", paddingBottom: 70 }}>
-      <header style={{ maxWidth: 1180, margin: "0 auto", padding: "22px 24px", borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-        <Link href="/" style={{ color: "#f0d99a", letterSpacing: "0.28em", textDecoration: "none", fontWeight: 700, fontSize: 16 }}>RAYSTRA</Link>
-        <nav style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
-          <Link href="/marketplace" style={{ color: "#cbd5e1", textDecoration: "none" }}>Marketplace</Link>
-          <Link href="/silicon" style={{ color: "#cbd5e1", textDecoration: "none" }}>Silicon Lab</Link>
-          <Link href="/games-studio" style={{ background: "linear-gradient(100deg,#b89a54,#f0d99a)", color: "#12110d", padding: "8px 14px", borderRadius: 8, fontWeight: 700, textDecoration: "none" }}>
-            + Create Free Game
+      <header className="rs-play-header">
+        <div className="rs-play-header-inner">
+          <Link href="/" className="rs-logo-wrap" aria-label="RAYSTRA home">
+            <RaystraLogo size={36} subtitle="RAYSTRA ARCADE" />
           </Link>
-        </nav>
+          <nav className="rs-play-nav">
+            <Link href="/">Home</Link>
+            <Link href="/marketplace">Marketplace</Link>
+            <Link href="/silicon">Silicon Lab</Link>
+            <Link href="/games-studio" className="rs-btn-primary" style={{ padding: "8px 15px", fontSize: 12.5 }}>
+              + Create Free Game
+            </Link>
+            <RaystraAccountMenu />
+          </nav>
+        </div>
       </header>
 
       <section style={{ maxWidth: 1180, margin: "0 auto", padding: "44px 24px 24px" }}>
@@ -213,7 +223,8 @@ function PlayCenterContent() {
 
 export default function PlayPage() {
   return (
-    <Suspense fallback={<main style={{ minHeight: "100vh", background: "#080b12", color: "#d5b56d", display: "grid", placeItems: "center" }}>Loading RAYSTRA Game Center…</main>}>
+    <Suspense fallback={<main style={{ minHeight: "100vh", background: "#080b12", color: "#d5b56d", display: "grid", placeItems: "center" }}>Loading RAYSTRA Game Center…      <RaystraFooter />
+    </main>}>
       <PlayCenterContent />
     </Suspense>
   );

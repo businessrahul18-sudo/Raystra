@@ -1,4 +1,7 @@
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import { RaystraFooter } from "@/components/RaystraShell";
+import "@/app/raystra-redesign.css";
 
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -188,7 +191,7 @@ function CheckoutContent() {
 
       <div className="aur-wrap">
         <header className="aur-header">
-          <Link href="/marketplace" className="aur-brand">AURE<span>V</span>ANT</Link>
+          <Link href="/marketplace" className="rs-logo-wrap" aria-label="RAYSTRA marketplace"><RaystraLogo size={34} subtitle="SECURE CHECKOUT" /></Link>
           <div className="aur-header-links">
             <Link href="/marketplace/discover">← Back to Discover</Link>
             <Link href="/my-orders">My Orders</Link>
@@ -214,7 +217,7 @@ function CheckoutContent() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className="aur-image" src={image} alt={title} />
                 ) : (
-                  <div className="aur-image-placeholder"><b>A</b><span>EXCEPTIONAL ASSETS</span></div>
+                  <div className="aur-image-placeholder"><b>R</b><span>RAYSTRA VAULT</span></div>
                 )}
                 <div className="aur-category">{listing.category || "Private Collection"}</div>
                 <h3 className="aur-asset-title">{title}</h3>
@@ -350,7 +353,7 @@ function CheckoutContent() {
             )}
           </section>
         </div>
-        <footer className="aur-foot">RAYSTRA · PRIVATE LUXURY &amp; AI COMPUTE TRANSACTIONS</footer>
+        <RaystraFooter />
       </div>
     </main>
   );

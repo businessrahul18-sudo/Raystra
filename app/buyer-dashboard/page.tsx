@@ -1,4 +1,7 @@
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import { RaystraFooter } from "@/components/RaystraShell";
+import "@/app/raystra-redesign.css";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -348,10 +351,7 @@ useEffect(() => {
       <div className="ambient ambient-two" />
 
       <header className="topbar">
-        <Link href="/marketplace" className="brand">
-          RAYSTRA<span>®</span>
-          <small>THE PRIVATE MARKETPLACE</small>
-        </Link>
+        <Link href="/marketplace" className="rs-logo-wrap" aria-label="RAYSTRA marketplace"><RaystraLogo size={34} subtitle="CLIENT PORTAL" /></Link>
 
         <div className="topbar-right">
           <span className="private-label">
@@ -468,7 +468,7 @@ useEffect(() => {
               </section>
 
               <section className="membership-hero reveal delay-one">
-                <div className="membership-decoration">A</div>
+                <div className="membership-decoration">R</div>
                 <div className="membership-content">
                   <div className="membership-topline">
                     <span className="gold-kicker">RAYSTRA PRIVILEGE</span>
@@ -589,7 +589,7 @@ useEffect(() => {
                   <div className="orders-list">
                     {displayOrders.map((order) => (
                       <div className="order-row" key={order.id}>
-                        <div className="order-symbol">A</div>
+                        <div className="order-symbol">R</div>
                         <div className="order-details">
                           <strong>
                             {order.listing?.title ||
@@ -787,7 +787,7 @@ useEffect(() => {
                 <div className="orders-list full-orders-list">
                   {orders.map((order) => (
                     <div className="order-row" key={order.id}>
-                      <div className="order-symbol">A</div>
+                      <div className="order-symbol">R</div>
                       <div className="order-details">
                         <strong>
                           {order.listing?.title ||
@@ -895,11 +895,7 @@ useEffect(() => {
             </section>
           )}
 
-          <footer className="dashboard-footer">
-            <span>© {new Date().getFullYear()} RAYSTRA</span>
-            <span>THE WORLD OF EXCEPTIONAL ASSETS</span>
-            <Link href="/marketplace">Return to marketplace ↗</Link>
-          </footer>
+          <RaystraFooter />
         </section>
       </div>
 

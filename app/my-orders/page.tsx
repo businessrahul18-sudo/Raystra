@@ -1,5 +1,8 @@
 
 "use client";
+import RaystraLogo from "@/components/RaystraLogo";
+import { RaystraFooter } from "@/components/RaystraShell";
+import "@/app/raystra-redesign.css";
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -302,10 +305,7 @@ export default function MyOrdersPage() {
 
       <div className="aur-shell">
         <header className="aur-topbar">
-          <div>
-            <div className="aur-brand">A U R E V A N T</div>
-            <div className="aur-brand-sub">Private Acquisition · Member Portfolio</div>
-          </div>
+          <a href="/" className="rs-logo-wrap" aria-label="RAYSTRA home"><RaystraLogo size={36} subtitle="MEMBER PORTFOLIO" /></a>
 
           <div className="aur-actions">
             <button
@@ -557,9 +557,7 @@ export default function MyOrdersPage() {
           )}
         </section>
 
-        <footer className="aur-footer">
-          RAYSTRA · PRIVATE ACQUISITION · CONFIDENTIAL MEMBER VIEW
-        </footer>
+        <RaystraFooter />
       </div>
     </main>
   );
