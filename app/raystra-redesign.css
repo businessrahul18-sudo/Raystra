@@ -1510,3 +1510,51 @@
   transition: color 0.2s ease, background 0.2s ease;
 }
 .rs-play-nav > a:not(.rs-btn-primary):hover { color: #ffffff; background: rgba(255,255,255,0.06); }
+
+/* RS_ANTI_JITTER_FIX */
+header nav a,
+header a,
+.aur-header-links a,
+.rs-nav a {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+[data-raystra-assistant],
+.raystra-assistant,
+.rs-assistant-bar,
+.rs-assistant-pill {
+  flex-shrink: 0 !important;
+  transition: opacity 0.15s ease, border-color 0.15s ease !important;
+  animation: none !important;
+}
+
+/* RS_AV_LIVE_AI_LOCK */
+.rs-header,
+.rs-header-inner,
+.rs-nav {
+  position: relative;
+  z-index: 40;
+}
+
+.rs-nav a,
+.rs-header-right a,
+.rs-header-right button {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+.av-live-ai,
+.av-live-ai.is-idle,
+.av-live-ai.is-chatting,
+.av-live-ai-shell,
+.av-live-ai-form {
+  position: relative !important;
+  z-index: 1 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  transform: none !important;
+  scale: 1 !important;
+  transition: none !important;
+  animation: none !important;
+}

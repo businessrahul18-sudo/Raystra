@@ -43,6 +43,7 @@ const suggestions = [
   "How does RAYSTRA work?"
 ];
 
+/* rs-assistant-lock: prevent auto-resize jitter & nav overlap */
 export default function RaystraAssistant() {
   const router = useRouter();
   const pathname = usePathname();
