@@ -30,6 +30,9 @@ export type RaystraCommandResult = {
   reply: string;
   action: RaystraAction;
   listings: RaystraListing[];
+  provider?: string;
+  model?: string;
+  subCategory?: string;
 };
 
 export function routeForAction(action: RaystraAction): string | null {
@@ -269,12 +272,16 @@ export async function runRaystraCommand(
   const contextualQuery = followUp && previousDiscovery ? `${previousDiscovery} ${message}` : message;
   const matches = selectListings(contextualQuery, approvedListings);
   const fallback = fallbackReply(message, matches);
+  const subCategory = detectSubCategoryBrief(contextualQuery, categoryForQuery(contextualQuery));
 
   if (!hasConfiguredLlmProvider()) {
     return {
       reply: fallback.reply,
       action: fallback.action,
-      listings: isDiscoveryQuery(contextualQuery) || followUp ? matches : []
+      listings: isDiscoveryQuery(contextualQuery) || followUp ? matches : [],
+      provider: "grounded-rules",
+      model: "deterministic-v1",
+      subCategory: subCategory.name
     };
   }
 
@@ -303,7 +310,10 @@ export async function runRaystraCommand(
     return {
       reply: fallback.reply,
       action: fallback.action,
-      listings: isDiscoveryQuery(contextualQuery) || followUp ? matches : []
+      listings: isDiscoveryQuery(contextualQuery) || followUp ? matches : [],
+      provider: "grounded-fallback",
+      model: "deterministic-v1",
+      subCategory: subCategory.name
     };
   }
 
@@ -320,6 +330,9 @@ export async function runRaystraCommand(
   return {
     reply,
     action,
-    listings: isDiscoveryQuery(contextualQuery) || followUp ? matches : []
+    listings: isDiscoveryQuery(contextualQuery) || followUp ? matches : [],
+    provider: llm.provider,
+    model: llm.model,
+    subCategory: subCategory.name
   };
 }
