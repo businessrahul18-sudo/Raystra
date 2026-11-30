@@ -40,7 +40,9 @@ function CheckoutContent() {
   const [error, setError] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
   const [result, setResult] = useState<PaymentResult | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "sandbox">("razorpay");
+  /* CUSTOM_PROVIDER_CHECKOUT_UI */
+  const [paymentMethod, setPaymentMethod] = useState<"upi" | "card" | "netbanking" | "sandbox">("upi");
+  const [upiId, setUpiId] = useState("");
   const [paymentMode, setPaymentMode] = useState<PaymentMode>("booking_deposit");
   const [depositPercent, setDepositPercent] = useState<number>(MIN_BOOKING_DEPOSIT_PERCENT);
   const [fxRates, setFxRates] = useState<Record<string, number> | null>(null);
@@ -215,7 +217,14 @@ function CheckoutContent() {
 
   async function startSandboxPayment() {
     if (!listingId || !listing) { setError("Please open checkout from an available listing."); return; }
-    if (paymentMethod === "razorpay") { await startRazorpayPayment(); return; }
+    if (paymentMethod === "upi" || paymentMethod === "card" || paymentMethod === "netbanking") {
+      if (paymentMethod === "upi" && upiId.trim() && !/^[\w.-]+@[\w.-]+$/.test(upiId.trim())) {
+        setError("Please enter a valid UPI ID (for example: name@okicici or name@ybl).");
+        return;
+      }
+      await startRazorpayPayment();
+      return;
+    }
     setLoading(true); setError(""); setNeedsLogin(false); setResult(null);
     try {
       const supabase = getSupabaseClient();
