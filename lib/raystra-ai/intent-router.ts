@@ -216,6 +216,45 @@ function fallbackReply(message: string, matches: RaystraListing[]): { reply: str
   };
 }
 
+
+function detectSubCategoryBrief(message: string, category: string | null): { name: string; guidance: string } {
+  const value = message.toLowerCase();
+  if (/\b(verilog|rtl|systolic|tapeout|fabless|design chip|chip design|silicon lab|npu|int4|int8|fp8)\b/i.test(value)) {
+    return {
+      name: "Silicon R&D Lab",
+      guidance: "Focus on systolic array dimensions, precision (INT4/INT8/FP8/FP16), MAC throughput, SRAM bandwidth, and clean Verilog-2001 RTL architecture."
+    };
+  }
+  if (/\b(game|games|2d|3d|aaa|game development|game dev|gaming studio|multiplayer|engine|rpg|horror|racing|platformer|shooter)\b/i.test(value)) {
+    return {
+      name: "Games Studio Engine v4",
+      guidance: "Provide concrete gameplay loop, level pacing, enemy AI behavior, camera/controls, and browser 3D PBR / 2D HTML5 runtime specs."
+    };
+  }
+  if (/\b(checkout|book now|buy now|deposit|razorpay|upi|escrow|order|orders|refund)\b/i.test(value)) {
+    return {
+      name: "Checkout & Private Settlement",
+      guidance: "Explain Book Now (minimum 10% reservation deposit with remaining balance post-verification) vs Buy Now (100% full settlement) and RAYSTRA verification."
+    };
+  }
+  if (/\b(sell|list|seller|verification|kyc|commission|fee agreement)\b/i.test(value)) {
+    return {
+      name: "Seller Desk & Verification",
+      guidance: "Guide sellers on preparing provenance, condition grading, high-resolution imagery, and submitting via /sell for admin review."
+    };
+  }
+  if (category) {
+    return {
+      name: category,
+      guidance: `Act as a specialist advisor for ${category}. Compare only the supplied approvedListings accurately by price, currency, condition, location, and seller verification status.`
+    };
+  }
+  return {
+    name: "RAYSTRA Concierge",
+    guidance: "Help the user navigate RAYSTRA Marketplace, Games Studio, Silicon R&D Lab, or private acquisition workflows clearly and concisely."
+  };
+}
+
 export async function runRaystraCommand(
   message: string,
   history: Array<{ role: "assistant" | "user"; content: string }>,
@@ -249,7 +288,8 @@ export async function runRaystraCommand(
         content: [
           "You are RAYSTRA AI, the conversational assistant for RAYSTRA's 4 divisions: Luxury & AI Compute Marketplace (/marketplace), Games Studio Engine v4 (/games-studio), Fabless Silicon R&D Lab (/silicon), and RAYSTRA AI Core.",
           "Be concise, natural, and factual. Use supplied approvedListings only as evidence; never fabricate products, prices, or completed payments.",
-          "Checkout is sandbox/testing only. Games Studio has a live browser 3D PBR & 2D runtime with CC0 3D assets and web HTML5 export; native binaries and hosted multiplayer are planned. Silicon Lab provides systolic array simulation and Verilog-2001 RTL export.",
+          "Checkout supports Book Now (10%+ deposit) and Buy Now (100% settlement) via Razorpay and Sandbox testing. Games Studio has a live browser 3D PBR & 2D runtime with CC0 3D assets and web HTML5 export. Silicon Lab provides systolic array simulation and Verilog-2001 RTL export.",
+          `Active sub-category: ${subCategory.name}. ${subCategory.guidance}`,
           'Return ONLY valid JSON without markdown fences: { "reply": string, "action": "marketplace"|"sell"|"buyer_dashboard"|"seller_dashboard"|"orders"|"login"|"games_studio"|"silicon"|"none" }.',
           "approvedListings: " + JSON.stringify(matches)
         ].join(" ")

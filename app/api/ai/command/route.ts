@@ -90,7 +90,10 @@ export async function POST(request: Request) {
           : result.action === "games_studio" ? "Explore Games Studio"
           : "Explore Marketplace"
         : null,
-      mode: process.env.RAYSTRA_AI_BASE_URL && process.env.RAYSTRA_AI_API_KEY && process.env.RAYSTRA_AI_MODEL ? "model-or-fallback" : "grounded-fallback"
+      provider: result.provider || "grounded-fallback",
+      model: result.model || "deterministic-v1",
+      subCategory: result.subCategory || "RAYSTRA Concierge",
+      mode: result.provider && !result.provider.startsWith("grounded") ? `${result.provider}:${result.model}` : "grounded-fallback"
     });
   } catch (error) {
     console.error("RAYSTRA AI command error:", error);
