@@ -40,7 +40,7 @@ function CheckoutContent() {
   const [error, setError] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
   const [result, setResult] = useState<PaymentResult | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState("sandbox");
+  const [paymentMethod, setPaymentMethod] = useState<"razorpay" | "sandbox">("razorpay");
   const [paymentMode, setPaymentMode] = useState<PaymentMode>("booking_deposit");
   const [depositPercent, setDepositPercent] = useState<number>(MIN_BOOKING_DEPOSIT_PERCENT);
   const [fxRates, setFxRates] = useState<Record<string, number> | null>(null);
@@ -99,9 +99,123 @@ function CheckoutContent() {
     return { code: targetCode, amount: (breakdown.payableNow / fxRates[currency]) * fxRates[targetCode] };
   }, [fxRates, breakdown.payableNow, currency]);
 
+
+  function loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (typeof window === "undefined") return resolve(false);
+      const w = window as unknown as { Razorpay?: new (opts: Record<string, unknown>) => { open: () => void } };
+      if (w.Razorpay) return resolve(true);
+      const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      if (existing) {
+        existing.addEventListener("load", () => resolve(true));
+        existing.addEventListener("error", () => resolve(false));
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }
+
+  async function startRazorpayPayment() {
+    if (!listingId || !listing) { setError("Please open checkout from an available listing."); return; }
+    setLoading(true); setError(""); setNeedsLogin(false); setResult(null);
+    try {
+      const supabase = getSupabaseClient();
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !data.session) {
+        setNeedsLogin(true);
+        setError("Please log in with your buyer account before starting Razorpay checkout.");
+        setLoading(false);
+        return;
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded) throw new Error("Unable to load Razorpay checkout script.");
+
+      const cleanListingId = String(listing.id || listingId).replace(/^db-/, "");
+      const orderRes = await fetch("/api/payments/razorpay/order", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
+        body: JSON.stringify({
+          listing_id: cleanListingId,
+          payment_mode: paymentMode,
+          deposit_percent: paymentMode === "booking_deposit" ? safeDepositPercent : 100,
+        }),
+      });
+      const orderPayload = await orderRes.json();
+      if (!orderRes.ok) throw new Error(orderPayload.error || "Unable to create Razorpay order.");
+
+      const w = window as unknown as {
+        Razorpay: new (opts: Record<string, unknown>) => {
+          open: () => void;
+          on: (ev: string, cb: (resp: { error?: { description?: string } }) => void) => void;
+        };
+      };
+
+      const rzp = new w.Razorpay({
+        key: orderPayload.key_id,
+        amount: orderPayload.amount_paise,
+        currency: orderPayload.razorpay_currency || "INR",
+        name: "RAYSTRA",
+        description: `${title} (${paymentMode === "booking_deposit" ? `${safeDepositPercent}% Deposit` : "Full Settlement"})`,
+        order_id: orderPayload.order?.id,
+        prefill: { email: orderPayload.buyer_email || data.session.user.email || "" },
+        theme: { color: "#d5b56d" },
+        modal: {
+          ondismiss: () => setLoading(false),
+        },
+        handler: async (rzResponse: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            const verifyRes = await fetch("/api/payments/razorpay/verify", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${data.session.access_token}`,
+              },
+              body: JSON.stringify({
+                ...rzResponse,
+                listing_id: cleanListingId,
+                payment_mode: paymentMode,
+                deposit_percent: paymentMode === "booking_deposit" ? safeDepositPercent : 100,
+              }),
+            });
+            const verifyPayload = await verifyRes.json();
+            if (!verifyRes.ok) throw new Error(verifyPayload.error || "Payment verification failed.");
+            setResult(verifyPayload);
+          } catch (vErr) {
+            setError(vErr instanceof Error ? vErr.message : "Payment verification error.");
+          } finally {
+            setLoading(false);
+          }
+        },
+      });
+
+      rzp.on("payment.failed", (failResp) => {
+        setError(failResp?.error?.description || "Razorpay payment failed or was cancelled.");
+        setLoading(false);
+      });
+
+      rzp.open();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to start Razorpay payment.");
+      setLoading(false);
+    }
+  }
+
   async function startSandboxPayment() {
     if (!listingId || !listing) { setError("Please open checkout from an available listing."); return; }
-    if (paymentMethod !== "sandbox") { setError("Only RAYSTRA Sandbox mode is connected right now."); return; }
+    if (paymentMethod === "razorpay") { await startRazorpayPayment(); return; }
     setLoading(true); setError(""); setNeedsLogin(false); setResult(null);
     try {
       const supabase = getSupabaseClient();
@@ -313,7 +427,7 @@ function CheckoutContent() {
               </span>
             </label>
 
-            <button className="aur-button" onClick={startSandboxPayment} disabled={loading || loadingListing || !listing || !!result}>
+            <button className="aur-button" onClick={() => void (paymentMethod === "razorpay" ? startRazorpayPayment() : startSandboxPayment())} disabled={loading || loadingListing || !listing || !!result}>
               {loading ? "PROCESSING DEMO…" : result ? "DEMO ORDER CREATED" : paymentMode === "booking_deposit" ? `CONFIRM ${safeDepositPercent}% BOOKING DEPOSIT (DEMO)  →` : "CONFIRM FULL PAYMENT (DEMO)  →"}
             </button>
 
