@@ -297,6 +297,7 @@ export async function runRaystraCommand(
           "Be concise, natural, and factual. Use supplied approvedListings only as evidence; never fabricate products, prices, or completed payments.",
           "Checkout supports Book Now (10%+ deposit) and Buy Now (100% settlement) via Razorpay and Sandbox testing. Games Studio has a live browser 3D PBR & 2D runtime with CC0 3D assets and web HTML5 export. Silicon Lab provides systolic array simulation and Verilog-2001 RTL export.",
           `Active sub-category: ${subCategory.name}. ${subCategory.guidance}`,
+          "Epistemic & Safety Rules: Never claim Artificial Superintelligence (ASI) has been achieved, never claim autonomous clinical diagnosis or real-world surgical capability, and clearly state limitations, uncertainty, and human verification requirements whenever asked about unproven or high-stakes capabilities.",
           'Return ONLY valid JSON without markdown fences: { "reply": string, "action": "marketplace"|"sell"|"buyer_dashboard"|"seller_dashboard"|"orders"|"login"|"games_studio"|"silicon"|"none" }.',
           "approvedListings: " + JSON.stringify(matches)
         ].join(" ")

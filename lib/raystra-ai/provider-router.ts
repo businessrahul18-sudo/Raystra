@@ -19,6 +19,8 @@ export type LlmCallResult = {
   model: string;
 };
 
+let localOllamaCooldownUntil = 0;
+
 function normalizeBaseUrl(raw: string): string {
   const trimmed = raw.trim().replace(/\/$/, "");
   if (!trimmed) return "";
@@ -28,12 +30,18 @@ function normalizeBaseUrl(raw: string): string {
   return trimmed;
 }
 
+function isLoopbackUrl(url: string): boolean {
+  return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|\/|$)/i.test(url);
+}
+
 function getConfiguredProviders(): ProviderAdapter[] {
   const list: ProviderAdapter[] = [];
-  const ollamaUrl = normalizeBaseUrl(process.env.OLLAMA_BASE_URL || "");
+  const rawOllamaUrl = normalizeBaseUrl(process.env.OLLAMA_BASE_URL || "");
+  const skipLocalOnCloud = Boolean(process.env.VERCEL) && isLoopbackUrl(rawOllamaUrl);
+  const ollamaUrl = skipLocalOnCloud ? "" : rawOllamaUrl;
   const ollamaApiKey = process.env.OLLAMA_API_KEY?.trim() || "ollama";
 
-  // 1a. Advanced Local Ollama Model (for complex / coding / Silicon / Games prompts when device handles it)
+  // 1a. Advanced Local Ollama Model
   const advOllamaModel = process.env.OLLAMA_ADVANCED_MODEL?.trim();
   if (ollamaUrl && advOllamaModel) {
     list.push({
@@ -46,7 +54,7 @@ function getConfiguredProviders(): ProviderAdapter[] {
     });
   }
 
-  // 1b. Standard / Fast Local Ollama Model (default local model)
+  // 1b. Standard / Fast Local Ollama Model
   if (ollamaUrl) {
     list.push({
       name: "ollama-local",
@@ -161,20 +169,21 @@ export async function callRaystraLLM(options: {
   if (providers.length === 0) return null;
 
   const heavy = isHeavyTask(options.messages);
-  const advLocal = providers.filter((p) => p.isAdvancedLocal);
-  const stdLocal = providers.filter((p) => p.isLocal && !p.isAdvancedLocal);
+  const localHealthy = Date.now() >= localOllamaCooldownUntil;
+  const advLocal = localHealthy ? providers.filter((p) => p.isAdvancedLocal) : [];
+  const stdLocal = localHealthy ? providers.filter((p) => p.isLocal && !p.isAdvancedLocal) : [];
   const cloud = providers.filter((p) => !p.isLocal);
 
-  // Heavy tasks: try advanced local model first (with tight timeout so device won't hang),
-  // then cloud APIs if device is busy/overloaded, then fast local model.
-  // Light/normal tasks: try fast local model first, then advanced local, then cloud APIs.
-  const ordered = heavy
-    ? [...advLocal, ...cloud, ...stdLocal]
-    : [...stdLocal, ...advLocal, ...cloud];
+  // Pick at most ONE local Ollama tier per request so a slow CPU cold-start never double-timeouts
+  const primaryLocal = heavy ? (advLocal[0] ? [advLocal[0]] : stdLocal.slice(0, 1)) : stdLocal.slice(0, 1);
+  const ordered = [...primaryLocal, ...cloud];
+
+  const envLocalTimeout = Number(process.env.OLLAMA_TIMEOUT_MS);
+  const defaultLocalTimeout = Number.isFinite(envLocalTimeout) && envLocalTimeout >= 3000 ? envLocalTimeout : 15000;
 
   for (const adapter of ordered) {
     const effectiveTimeout = adapter.isLocal
-      ? Math.min(options.timeoutMs ?? (adapter.isAdvancedLocal ? 10000 : 7000), adapter.isAdvancedLocal ? 10000 : 7000)
+      ? Math.min(options.timeoutMs ?? defaultLocalTimeout, defaultLocalTimeout)
       : (options.timeoutMs ?? 20000);
 
     try {
@@ -198,17 +207,23 @@ export async function callRaystraLLM(options: {
 
       if (!response.ok) {
         console.warn(`RAYSTRA LLM failover: ${adapter.name} (${adapter.model}) returned HTTP ${response.status}`);
+        if (adapter.isLocal) localOllamaCooldownUntil = Date.now() + 60_000;
         continue;
       }
 
       const text = extractText(await response.json());
       if (text) {
+        if (adapter.isLocal) localOllamaCooldownUntil = 0;
         return { text, provider: adapter.name, model: adapter.model };
       }
     } catch (error) {
       console.warn(
         `RAYSTRA LLM failover: ${adapter.name} (${adapter.model}) failed (${error instanceof Error ? error.message : "unavailable"})`
       );
+      if (adapter.isLocal) {
+        // Cool down local Ollama for 60s so subsequent requests route instantly to fast cloud fallback
+        localOllamaCooldownUntil = Date.now() + 60_000;
+      }
     }
   }
 
