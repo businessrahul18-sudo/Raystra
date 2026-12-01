@@ -1,18 +1,51 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { routeForAction, runRaystraCommand } from "@/lib/raystra-ai/intent-router";
+import {
+  verifyDbGrounding,
+  verifyMathExpression,
+  verifyVerilogSnippet,
+  type VerificationOutcome
+} from "@/lib/raystra-ai/verifier/harness";
 
+function extractVerifiableMath(message: string): string | null {
+  const trimmed = message.trim();
+  if (/https?:\/\//i.test(trimmed) || trimmed.length > 300) return null;
+
+  const explicit = trimmed.match(
+    /(?:verify|check|prove|simplify|evaluate|calculate)\s*(?:that|this|equation|identity|math)?\s*[:\-]?\s*([a-zA-Z0-9\s+\-*/^()=.]+)$/i
+  );
+  if (explicit?.[1]) {
+    const candidate = explicit[1].trim();
+    if (/[+\-*/^=]/.test(candidate) && candidate.length >= 3) return candidate;
+  }
+
+  if (/^[a-zA-Z0-9\s+\-*/^()=.]+$/.test(trimmed) && /[=+\-*/^]/.test(trimmed) && (/\d/.test(trimmed) || trimmed.includes("="))) {
+    return trimmed;
+  }
+
+  return null;
+}
+
+function extractVerilogBlock(text: string): string | null {
+  const match = text.match(/\bmodule\s+[a-zA-Z_][a-zA-Z0-9_]*[\s\S]*?\bendmodule\b/);
+  return match ? match[0] : null;
+}
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const message = typeof body?.message === "string" ? body.message.trim() : "";
     const history = Array.isArray(body?.history)
-      ? body.history.filter((item: any) =>
-          item &&
-          (item.role === "assistant" || item.role === "user") &&
-          typeof item.content === "string"
-        ).slice(-8).map((item: any) => ({ role: item.role, content: item.content.slice(0, 1200) }))
+      ? body.history
+          .filter(
+            (item: any) =>
+              item &&
+              (item.role === "assistant" || item.role === "user") &&
+              typeof item.content === "string"
+          )
+          .slice(-8)
+          .map((item: any) => ({ role: item.role, content: item.content.slice(0, 1200) }))
       : [];
 
     if (!message) {
@@ -23,12 +56,19 @@ export async function POST(request: Request) {
     }
 
     const attachments = Array.isArray(body?.attachments)
-      ? body.attachments.slice(0, 5).filter((item: any) =>
-          item && typeof item.name === "string" &&
-          typeof item.mimeType === "string" && item.mimeType.startsWith("image/") &&
-          typeof item.dataUrl === "string" && item.dataUrl.startsWith(`data:${item.mimeType};base64,`) &&
-          item.dataUrl.length <= 7_000_000
-        ).map((item: any) => ({ name: item.name.slice(0, 160), mimeType: item.mimeType, dataUrl: item.dataUrl }))
+      ? body.attachments
+          .slice(0, 5)
+          .filter(
+            (item: any) =>
+              item &&
+              typeof item.name === "string" &&
+              typeof item.mimeType === "string" &&
+              item.mimeType.startsWith("image/") &&
+              typeof item.dataUrl === "string" &&
+              item.dataUrl.startsWith(`data:${item.mimeType};base64,`) &&
+              item.dataUrl.length <= 7_000_000
+          )
+          .map((item: any) => ({ name: item.name.slice(0, 160), mimeType: item.mimeType, dataUrl: item.dataUrl }))
       : [];
 
     let approvedListings: any[] = [];
@@ -41,7 +81,9 @@ export async function POST(request: Request) {
       });
       const { data, error } = await adminClient
         .from("listings")
-        .select("id, title, category, description, price, currency, condition, city, country, image_urls, listing_type, created_at, seller_id")
+        .select(
+          "id, title, category, description, price, currency, condition, city, country, image_urls, listing_type, created_at, seller_id"
+        )
         .eq("status", "approved")
         .order("created_at", { ascending: false })
         .limit(100);
@@ -58,9 +100,11 @@ export async function POST(request: Request) {
             .select("id, verification_status")
             .in("id", sellerIds);
           if (!profileError) {
-            verifiedIds = new Set((profiles ?? [])
-              .filter((profile) => profile.verification_status === "verified")
-              .map((profile) => profile.id));
+            verifiedIds = new Set(
+              (profiles ?? [])
+                .filter((profile) => profile.verification_status === "verified")
+                .map((profile) => profile.id)
+            );
           }
         }
         approvedListings = rows.map(({ seller_id, ...listing }) => ({
@@ -71,7 +115,24 @@ export async function POST(request: Request) {
     }
 
     const result = await runRaystraCommand(message, history, approvedListings);
-    const gameCreationRequest = /\b(make|create|build|develop|design|start|generate)\b[\s\S]{0,120}\b(game|video game|gameplay|rpg|horror game|racing game|platformer|shooter)\b|\b(game|video game)\b[\s\S]{0,100}\b(make|create|build|develop|design|start)\b/i.test(message);
+
+    // Live Neuro-Symbolic Epistemic Verification
+    const mathExpr = extractVerifiableMath(message);
+    const rtlBlock = extractVerilogBlock(result.reply) ?? extractVerilogBlock(message);
+    let verification: VerificationOutcome;
+
+    if (mathExpr) {
+      verification = await verifyMathExpression(mathExpr);
+    } else if (rtlBlock) {
+      verification = await verifyVerilogSnippet(rtlBlock);
+    } else {
+      verification = verifyDbGrounding(result.listings);
+    }
+
+    const gameCreationRequest =
+      /\b(make|create|build|develop|design|start|generate)\b[\s\S]{0,120}\b(game|video game|gameplay|rpg|horror game|racing game|platformer|shooter)\b|\b(game|video game)\b[\s\S]{0,100}\b(make|create|build|develop|design|start)\b/i.test(
+        message
+      );
     const destination = gameCreationRequest
       ? `/games-studio/engine?create=${encodeURIComponent(message.slice(0, 1800))}`
       : routeForAction(result.action);
@@ -81,25 +142,37 @@ export async function POST(request: Request) {
       listings: result.listings,
       destination,
       actionLabel: destination
-        ? gameCreationRequest ? "Start creating this game"
-        : result.action === "sell" ? "Open listing form"
-          : result.action === "orders" ? "Open my orders"
-          : result.action === "login" ? "Open sign in"
-          : result.action === "buyer_dashboard" ? "Open buyer dashboard"
-          : result.action === "seller_dashboard" ? "Open seller dashboard"
-          : result.action === "games_studio" ? "Explore Games Studio"
-          : "Explore Marketplace"
+        ? gameCreationRequest
+          ? "Start creating this game"
+          : result.action === "sell"
+            ? "Open listing form"
+            : result.action === "orders"
+              ? "Open my orders"
+              : result.action === "login"
+                ? "Open sign in"
+                : result.action === "buyer_dashboard"
+                  ? "Open buyer dashboard"
+                  : result.action === "seller_dashboard"
+                    ? "Open seller dashboard"
+                    : result.action === "games_studio"
+                      ? "Explore Games Studio"
+                      : result.action === "silicon"
+                        ? "Open Silicon R&D Lab"
+                        : "Explore Marketplace"
         : null,
       provider: result.provider || "grounded-fallback",
       model: result.model || "deterministic-v1",
       subCategory: result.subCategory || "RAYSTRA Concierge",
-      mode: result.provider && !result.provider.startsWith("grounded") ? `${result.provider}:${result.model}` : "grounded-fallback"
+      epistemicTag: verification.epistemicTag,
+      verification,
+      attachmentCount: attachments.length,
+      mode:
+        result.provider && !result.provider.startsWith("grounded")
+          ? `${result.provider}:${result.model}`
+          : "grounded-fallback"
     });
   } catch (error) {
     console.error("RAYSTRA AI command error:", error);
     return NextResponse.json({ error: "RAYSTRA AI could not process that message. Please try again." }, { status: 400 });
   }
 }
-
-
-
