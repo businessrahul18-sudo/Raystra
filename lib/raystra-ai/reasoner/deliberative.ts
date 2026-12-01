@@ -149,7 +149,7 @@ export async function runDeliberativeReasoning(options: {
     if (domain === "math") {
       if (claimCheck && claimCheck.method === "sympy") {
         const isTrueIdentity = claimCheck.verified && claimCheck.details.verifiedIdentity === true;
-        const saysFalse = /\b(false|not\s+(?:an\s+)?identity|incorrect|invalid|does\s+not\s+equal|counterexample)\b/i.test(`${answer} ${verifiableArtifact ?? ""}`);
+        const saysFalse = /\b(false|no|not\s+(?:a\s+valid|an?\s+)?(?:algebraic\s+)?identity|not\s+valid|incorrect|invalid|does\s+not\s+equal|not\s+equal|fails|counterexample)\b|!=/i.test(`${answer} ${verifiableArtifact ?? ""}`);
         const saysTrue = /\b(true|valid\s+identity|holds|equal)\b/i.test(`${answer} ${verifiableArtifact ?? ""}`);
         const matchesSympy = isTrueIdentity ? saysTrue && !saysFalse : saysFalse;
         verification = { verified: matchesSympy, epistemicTag: matchesSympy ? "VERIFIED_SYMBOLIC" : "UNCERTAIN", method: "sympy", details: { claimCheck: claimCheck.details, matchesSympy } };

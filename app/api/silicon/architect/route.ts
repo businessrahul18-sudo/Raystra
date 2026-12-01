@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { callRaystraLLM, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
+import { verifySiliconArchitecture } from "@/lib/raystra-silicon/ppa-verifier";
 import {
   getNodeSpecs,
   sanitizeModuleName,
