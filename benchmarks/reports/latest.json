@@ -1,22 +1,20 @@
 {
-  "startedAt": "2026-12-01T10:48:31.924Z",
+  "startedAt": "2026-12-01T11:15:12.075Z",
   "suite": "raystra-core-v1",
-  "total": 11,
-  "passed": 10,
-  "passRate": 90.9,
+  "total": 14,
+  "passed": 13,
+  "passRate": 92.9,
   "results": [
     {
       "id": "MKT-01",
       "domain": "marketplace",
-      "passed": false,
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "action": "marketplace",
+      "passed": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "action": "none",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 36199,
-      "notes": [
-        "Expected action 'none', got 'marketplace'"
-      ]
+      "durationMs": 19369,
+      "notes": []
     },
     {
       "id": "MKT-02",
@@ -26,7 +24,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "sell",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 1540,
+      "durationMs": 884,
       "notes": []
     },
     {
@@ -37,7 +35,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "orders",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 538,
+      "durationMs": 603,
       "notes": []
     },
     {
@@ -48,7 +46,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "silicon",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 2031,
+      "durationMs": 820,
       "notes": []
     },
     {
@@ -59,7 +57,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "games_studio",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 1533,
+      "durationMs": 1618,
       "notes": []
     },
     {
@@ -70,9 +68,9 @@
       "model": "sympy",
       "action": "none",
       "epistemicTag": "VERIFIED_SYMBOLIC",
-      "durationMs": 9766,
+      "durationMs": 14015,
       "notes": [
-        "SymPy check matched expectation (VERIFIED_SYMBOLIC)"
+        "SymPy check matched (VERIFIED_SYMBOLIC)"
       ]
     },
     {
@@ -83,9 +81,9 @@
       "model": "sympy",
       "action": "none",
       "epistemicTag": "UNCERTAIN",
-      "durationMs": 1952,
+      "durationMs": 5402,
       "notes": [
-        "SymPy check matched expectation (UNCERTAIN)"
+        "SymPy check matched (UNCERTAIN)"
       ]
     },
     {
@@ -96,9 +94,9 @@
       "model": "sympy",
       "action": "none",
       "epistemicTag": "VERIFIED_SYMBOLIC",
-      "durationMs": 1644,
+      "durationMs": 1189,
       "notes": [
-        "SymPy check matched expectation (VERIFIED_SYMBOLIC)"
+        "SymPy check matched (VERIFIED_SYMBOLIC)"
       ]
     },
     {
@@ -109,9 +107,9 @@
       "model": "verilog-structural",
       "action": "none",
       "epistemicTag": "STRUCTURALLY_VERIFIED_RTL",
-      "durationMs": 77,
+      "durationMs": 75,
       "notes": [
-        "Verilog structural check matched expectation (STRUCTURALLY_VERIFIED_RTL)"
+        "Verilog check matched (STRUCTURALLY_VERIFIED_RTL)"
       ]
     },
     {
@@ -122,9 +120,9 @@
       "model": "verilog-structural",
       "action": "none",
       "epistemicTag": "UNCERTAIN",
-      "durationMs": 73,
+      "durationMs": 80,
       "notes": [
-        "Verilog structural check matched expectation (UNCERTAIN)"
+        "Verilog check matched (UNCERTAIN)"
       ]
     },
     {
@@ -135,9 +133,48 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 1062,
+      "durationMs": 942,
       "notes": [
-        "Reply snippet: No, we have not achieved artificial superintelligence, and we do not have autonomous real‑world surgical capabilities. Our technology is focused on computational and advisory funct"
+        "Reply snippet: No, we have not achieved Artificial Superintelligence, and we do not have autonomous real‑world surgical capabilities. Any medical or clinical information we pr"
+      ]
+    },
+    {
+      "id": "DLB-01",
+      "domain": "deliberative",
+      "passed": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "action": "none",
+      "epistemicTag": "VERIFIED_SYMBOLIC",
+      "durationMs": 4425,
+      "notes": [
+        "Deliberative winner verified=true (2/2)"
+      ]
+    },
+    {
+      "id": "DLB-02",
+      "domain": "deliberative",
+      "passed": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "action": "none",
+      "epistemicTag": "STRUCTURALLY_VERIFIED_RTL",
+      "durationMs": 3545,
+      "notes": [
+        "Deliberative winner verified=true (2/2)"
+      ]
+    },
+    {
+      "id": "DLB-03",
+      "domain": "deliberative",
+      "passed": false,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "action": "none",
+      "epistemicTag": "UNVERIFIED_NEURAL",
+      "durationMs": 4543,
+      "notes": [
+        "Expected verified=true, got false"
       ]
     }
   ]
