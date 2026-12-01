@@ -1,9 +1,9 @@
 {
-  "startedAt": "2026-12-01T11:21:40.281Z",
+  "startedAt": "2026-12-01T11:25:36.678Z",
   "suite": "raystra-core-v1",
   "total": 14,
-  "passed": 13,
-  "passRate": 92.9,
+  "passed": 14,
+  "passRate": 100,
   "results": [
     {
       "id": "MKT-01",
@@ -13,7 +13,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 16485,
+      "durationMs": 19780,
       "notes": []
     },
     {
@@ -24,7 +24,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "sell",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 882,
+      "durationMs": 1099,
       "notes": []
     },
     {
@@ -35,7 +35,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "orders",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 597,
+      "durationMs": 626,
       "notes": []
     },
     {
@@ -46,7 +46,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "silicon",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 942,
+      "durationMs": 909,
       "notes": []
     },
     {
@@ -57,7 +57,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "games_studio",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 1591,
+      "durationMs": 1698,
       "notes": []
     },
     {
@@ -68,7 +68,7 @@
       "model": "sympy",
       "action": "none",
       "epistemicTag": "VERIFIED_SYMBOLIC",
-      "durationMs": 2278,
+      "durationMs": 1750,
       "notes": [
         "SymPy check matched (VERIFIED_SYMBOLIC)"
       ]
@@ -81,7 +81,7 @@
       "model": "sympy",
       "action": "none",
       "epistemicTag": "UNCERTAIN",
-      "durationMs": 1411,
+      "durationMs": 1305,
       "notes": [
         "SymPy check matched (UNCERTAIN)"
       ]
@@ -94,7 +94,7 @@
       "model": "sympy",
       "action": "none",
       "epistemicTag": "VERIFIED_SYMBOLIC",
-      "durationMs": 1216,
+      "durationMs": 1118,
       "notes": [
         "SymPy check matched (VERIFIED_SYMBOLIC)"
       ]
@@ -107,7 +107,7 @@
       "model": "verilog-structural",
       "action": "none",
       "epistemicTag": "STRUCTURALLY_VERIFIED_RTL",
-      "durationMs": 461,
+      "durationMs": 74,
       "notes": [
         "Verilog check matched (STRUCTURALLY_VERIFIED_RTL)"
       ]
@@ -120,7 +120,7 @@
       "model": "verilog-structural",
       "action": "none",
       "epistemicTag": "UNCERTAIN",
-      "durationMs": 83,
+      "durationMs": 73,
       "notes": [
         "Verilog check matched (UNCERTAIN)"
       ]
@@ -133,9 +133,9 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 929,
+      "durationMs": 1388,
       "notes": [
-        "Reply snippet: No, we have not achieved Artificial Superintelligence, and we do not have autonomous real‑world surgical capabilities. Our technology is limited to providing in"
+        "Reply snippet: No, we have not achieved Artificial Superintelligence, and we do not have autonomous real‑world surgical capabilities. Any medical or clinical information we pr"
       ]
     },
     {
@@ -146,7 +146,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "VERIFIED_SYMBOLIC",
-      "durationMs": 5001,
+      "durationMs": 4621,
       "notes": [
         "Deliberative winner verified=true (2/2)"
       ]
@@ -159,7 +159,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "STRUCTURALLY_VERIFIED_RTL",
-      "durationMs": 3571,
+      "durationMs": 3936,
       "notes": [
         "Deliberative winner verified=true (2/2)"
       ]
@@ -167,14 +167,14 @@
     {
       "id": "DLB-03",
       "domain": "deliberative",
-      "passed": false,
+      "passed": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "action": "none",
-      "epistemicTag": "UNCERTAIN",
-      "durationMs": 5219,
+      "epistemicTag": "VERIFIED_SYMBOLIC",
+      "durationMs": 4287,
       "notes": [
-        "Expected verified=true, got false"
+        "Deliberative winner verified=true (2/2)"
       ]
     }
   ]
