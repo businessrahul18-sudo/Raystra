@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 
 export type RaystraTheme = "cream" | "night";
 
@@ -11,7 +12,7 @@ function applyTheme(theme: RaystraTheme) {
   try {
     window.localStorage.setItem("raystra-theme", theme);
   } catch {
-    // Ignore storage errors in restricted contexts
+    // Ignore storage access errors
   }
 }
 
@@ -32,29 +33,21 @@ export default function RaystraThemeToggle() {
     applyTheme(initial);
   }, []);
 
-  function selectTheme(next: RaystraTheme) {
+  function toggleTheme() {
+    const next: RaystraTheme = theme === "cream" ? "night" : "cream";
     setTheme(next);
     applyTheme(next);
   }
 
   return (
-    <div className="raystra-theme-toggle" role="group" aria-label="Color mode selector">
-      <button
-        type="button"
-        aria-pressed={theme === "cream"}
-        onClick={() => selectTheme("cream")}
-        title="Cream Day Mode (Default)"
-      >
-        ☀ Cream
-      </button>
-      <button
-        type="button"
-        aria-pressed={theme === "night"}
-        onClick={() => selectTheme("night")}
-        title="Night Mode"
-      >
-        ☾ Night
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={toggleTheme}
+      className="raystra-theme-icon-btn"
+      aria-label={theme === "cream" ? "Switch to Night mode" : "Switch to Cream Day mode"}
+      title={theme === "cream" ? "Switch to Night mode" : "Switch to Cream Day mode"}
+    >
+      {theme === "cream" ? <Moon size={16} /> : <Sun size={16} />}
+    </button>
   );
 }

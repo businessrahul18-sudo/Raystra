@@ -1020,22 +1020,98 @@ button {
 
 
 /* Universal Cream (Default) & Night Color Grading Across All Departments */
-html[data-raystra-theme="cream"] body {
-  background: radial-gradient(circle at top right, rgba(217, 179, 98, 0.14), transparent 45%), var(--bg);
-  color: var(--ink);
-  transition: background-color 0.25s ease, color 0.25s ease;
+.raystra-theme-icon-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  z-index: 9998;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--gold);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(10px);
+  transition: transform 0.18s ease, background-color 0.22s ease, color 0.22s ease;
 }
 
-html[data-raystra-theme="night"] body {
-  background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 45%), var(--bg);
-  color: var(--ink);
-  transition: background-color 0.25s ease, color 0.25s ease;
+.raystra-theme-icon-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold);
 }
 
+html[data-raystra-theme="cream"],
+html[data-raystra-theme="cream"] body,
+html[data-raystra-theme="cream"] main,
+html[data-raystra-theme="cream"] .site-shell,
+html[data-raystra-theme="cream"] .rs-page,
+html[data-raystra-theme="cream"] .rs-footer {
+  background-color: #f5efe2 !important;
+  color: #171512 !important;
+}
+
+html[data-raystra-theme="cream"] .rs-header,
 html[data-raystra-theme="cream"] .nav,
 html[data-raystra-theme="cream"] header {
-  background: rgba(252, 249, 242, 0.92);
-  border-color: var(--line);
+  background-color: rgba(251, 247, 238, 0.94) !important;
+  color: #171512 !important;
+  border-color: rgba(150, 107, 27, 0.22) !important;
+}
+
+html[data-raystra-theme="cream"] .rs-div-card,
+html[data-raystra-theme="cream"] .rs-quick-card,
+html[data-raystra-theme="cream"] .rs-fx-frame,
+html[data-raystra-theme="cream"] .rs-cta,
+html[data-raystra-theme="cream"] .rs-chat-shell,
+html[data-raystra-theme="cream"] .av-live-ai-shell,
+html[data-raystra-theme="cream"] .av-live-ai-thread,
+html[data-raystra-theme="cream"] .panel,
+html[data-raystra-theme="cream"] [class*="card"],
+html[data-raystra-theme="cream"] [class*="panel"] {
+  background-color: #fbf7ee !important;
+  color: #171512 !important;
+  border-color: rgba(150, 107, 27, 0.24) !important;
+}
+
+html[data-raystra-theme="cream"] .rs-hero-badge,
+html[data-raystra-theme="cream"] .av-live-ai-starters button,
+html[data-raystra-theme="cream"] .rs-btn-secondary {
+  background-color: #efe7d6 !important;
+  color: #171512 !important;
+  border-color: rgba(150, 107, 27, 0.3) !important;
+}
+
+html[data-raystra-theme="cream"] .rs-hero-desc,
+html[data-raystra-theme="cream"] .rs-section-head p,
+html[data-raystra-theme="cream"] .rs-div-body p,
+html[data-raystra-theme="cream"] .rs-quick-card small,
+html[data-raystra-theme="cream"] .rs-footer-brand p,
+html[data-raystra-theme="cream"] .av-live-ai-caption,
+html[data-raystra-theme="cream"] p,
+html[data-raystra-theme="cream"] small {
+  color: #575044 !important;
+}
+
+html[data-raystra-theme="cream"] h1,
+html[data-raystra-theme="cream"] h2,
+html[data-raystra-theme="cream"] h3,
+html[data-raystra-theme="cream"] strong,
+html[data-raystra-theme="cream"] .rs-hero-title,
+html[data-raystra-theme="cream"] .av-live-ai-form input {
+  color: #171512 !important;
+}
+
+html[data-raystra-theme="cream"] .av-live-ai-form input {
+  background-color: #ffffff !important;
+}
+
+html[data-raystra-theme="cream"] .rs-btn-primary,
+html[data-raystra-theme="cream"] .av-live-ai-form button[type="submit"] {
+  background: linear-gradient(135deg, #9c701d, #795410) !important;
+  color: #fffdf8 !important;
 }
 
 html[data-raystra-theme="cream"] [style*="background: #05070d"],
@@ -1050,63 +1126,58 @@ html[data-raystra-theme="cream"] [style*="background:#0f1626"],
 html[data-raystra-theme="cream"] [style*="background: #12192b"],
 html[data-raystra-theme="cream"] [style*="background:#12192b"] {
   background: #fbf7ee !important;
-  color: #181613 !important;
-  border-color: rgba(154, 112, 32, 0.24) !important;
-}
-
-html[data-raystra-theme="cream"] [style*="color: #f8fafc"],
-html[data-raystra-theme="cream"] [style*="color: #e2e8f0"],
-html[data-raystra-theme="cream"] [style*="color: #f3ede0"],
-html[data-raystra-theme="cream"] [style*="color:#f3ede0"],
-html[data-raystra-theme="cream"] [style*="color: #cbd5e1"] {
-  color: #181613 !important;
-}
-
-html[data-raystra-theme="cream"] [style*="color: #94a3b8"],
-html[data-raystra-theme="cream"] [style*="color: #aaa598"],
-html[data-raystra-theme="cream"] [style*="color: #b6ae9c"] {
-  color: #5c5549 !important;
+  color: #171512 !important;
+  border-color: rgba(150, 107, 27, 0.25) !important;
 }
 
 html[data-raystra-theme="cream"] input,
 html[data-raystra-theme="cream"] textarea,
 html[data-raystra-theme="cream"] select {
   background-color: #ffffff !important;
-  color: #181613 !important;
-  border-color: rgba(154, 112, 32, 0.35) !important;
+  color: #171512 !important;
+  border-color: rgba(150, 107, 27, 0.34) !important;
 }
 
-.raystra-theme-toggle {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 9998;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--ink);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-  backdrop-filter: blur(10px);
-  font-size: 12px;
-  font-weight: 600;
+html[data-raystra-theme="night"],
+html[data-raystra-theme="night"] body,
+html[data-raystra-theme="night"] main,
+html[data-raystra-theme="night"] .site-shell,
+html[data-raystra-theme="night"] .rs-page,
+html[data-raystra-theme="night"] .rs-footer {
+  background-color: #0b0d12 !important;
+  color: #f1ebe0 !important;
 }
 
-.raystra-theme-toggle button {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  transition: all 0.2s ease;
+html[data-raystra-theme="night"] .rs-header,
+html[data-raystra-theme="night"] .nav,
+html[data-raystra-theme="night"] header {
+  background-color: rgba(13, 16, 23, 0.94) !important;
+  color: #f1ebe0 !important;
+  border-color: rgba(212, 178, 106, 0.2) !important;
 }
 
-.raystra-theme-toggle button[aria-pressed="true"] {
-  background: linear-gradient(135deg, #b68930, #8a6217);
-  color: #fffdf8;
+html[data-raystra-theme="night"] .rs-div-card,
+html[data-raystra-theme="night"] .rs-quick-card,
+html[data-raystra-theme="night"] .rs-fx-frame,
+html[data-raystra-theme="night"] .rs-cta,
+html[data-raystra-theme="night"] .rs-chat-shell,
+html[data-raystra-theme="night"] .av-live-ai-shell,
+html[data-raystra-theme="night"] .av-live-ai-thread {
+  background-color: #131722 !important;
+  color: #f1ebe0 !important;
+  border-color: rgba(212, 178, 106, 0.22) !important;
+}
+
+html[data-raystra-theme="night"] .rs-hero-badge,
+html[data-raystra-theme="night"] .av-live-ai-starters button,
+html[data-raystra-theme="night"] .rs-btn-secondary {
+  background-color: #191f2e !important;
+  color: #f1ebe0 !important;
+  border-color: rgba(212, 178, 106, 0.28) !important;
+}
+
+html[data-raystra-theme="night"] .rs-btn-primary,
+html[data-raystra-theme="night"] .av-live-ai-form button[type="submit"] {
+  background: linear-gradient(135deg, #d4b26a, #a68236) !important;
+  color: #111318 !important;
 }
