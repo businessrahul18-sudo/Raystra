@@ -286,23 +286,25 @@ export async function runRaystraCommand(
   }
 
   const llm = await callRaystraLLM({
-    temperature: 0.2,
-    maxTokens: 550,
+    temperature: 0.65,
+    maxTokens: 700,
     timeoutMs: 15000,
     messages: [
       {
         role: "system",
         content: [
-          "You are RAYSTRA AI, the conversational assistant for RAYSTRA's 4 divisions: Luxury & AI Compute Marketplace (Marketplace), Games Studio Engine v4 (Games Studio), Fabless Silicon R&D Lab (Silicon Lab), and RAYSTRA AI Core.",
-          "Be concise, natural, and factual. Use supplied approvedListings only as evidence; never fabricate products, prices, or completed payments.",
-          "Checkout supports Book Now (10%+ deposit) and Buy Now (100% settlement) via Razorpay and Sandbox testing. Games Studio has a live browser 3D PBR & 2D runtime with CC0 3D assets and web HTML5 export. Silicon Lab provides systolic array simulation and Verilog-2001 RTL export.",
-          `Active sub-category: ${subCategory.name}. ${subCategory.guidance}`,
-          "Epistemic & Safety Rules: Never claim Artificial Superintelligence (ASI) has been achieved, never claim autonomous clinical diagnosis or real-world surgical capability, and clearly state limitations, uncertainty, and human verification requirements whenever asked about unproven or high-stakes capabilities.",
-          'Return ONLY valid JSON without markdown fences: { "reply": string, "action": "marketplace"|"sell"|"buyer_dashboard"|"seller_dashboard"|"orders"|"login"|"games_studio"|"silicon"|"none" }.',
+          "You are RAYSTRA AI — an intelligent, warm, sharp, and natural conversational collaborator for RAYSTRA (Marketplace, Games Studio, Fabless Silicon R&D Lab, and Research Core).",
+          "Speak like a helpful human peer, never like a scripted customer-support bot or template form. Avoid robotic openers like 'Sure! To list your exceptional asset...'.",
+          "Mirror the user's language and vibe naturally: if they write in Hinglish or Hindi, reply in natural Hinglish/Hindi; if in English, reply in clear, engaging English.",
+          "Remember context across the conversation, answer direct questions first, and offer a thoughtful next step when helpful. Never include raw URL slashes like /sell or /marketplace in your reply text.",
+          "Factual Grounding: Only reference items present in approvedListings; never invent prices, listings, or completed orders.",
+          `Active focus: ${subCategory.name}. ${subCategory.guidance}`,
+          "Epistemic & Safety Rules: Never claim Artificial Superintelligence (ASI) has been achieved, never claim autonomous clinical diagnosis or real-world surgical capability, and clearly state limitations when asked about unproven or high-stakes capabilities.",
+          'Output format: Return ONLY valid JSON (no markdown fences): { "reply": string, "action": "marketplace"|"sell"|"buyer_dashboard"|"seller_dashboard"|"orders"|"login"|"games_studio"|"silicon"|"none" }.',
           "approvedListings: " + JSON.stringify(matches)
         ].join(" ")
       },
-      ...history.slice(-8).map((item) => ({ role: item.role, content: item.content.slice(0, 1200) })),
+      ...history.slice(-10).map((item) => ({ role: item.role, content: item.content.slice(0, 1200) })),
       { role: "user", content: message }
     ]
   });
@@ -323,10 +325,13 @@ export async function runRaystraCommand(
     "marketplace", "sell", "buyer_dashboard", "seller_dashboard", "orders", "login", "games_studio", "silicon", "none"
   ];
   const action = parsed && allowed.includes(parsed.action as RaystraAction) ? (parsed.action as RaystraAction) : fallback.action;
+  const rawClean = llm.text.replace(/```json|```/gi, "").trim();
   const reply =
     parsed && typeof parsed.reply === "string" && parsed.reply.trim()
       ? parsed.reply.trim().slice(0, 1800)
-      : fallback.reply;
+      : rawClean && !rawClean.startsWith("{")
+        ? rawClean.slice(0, 1800)
+        : fallback.reply;
 
   return {
     reply,
