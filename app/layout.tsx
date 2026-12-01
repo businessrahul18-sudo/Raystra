@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import RaystraAssistant from "@/components/RaystraAssistant";
+import RaystraThemeToggle from "@/components/RaystraThemeToggle";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,9 +21,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      data-raystra-theme="cream"
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
       <body>
         {children}
+        <RaystraThemeToggle />
         <RaystraAssistant />
       </body>
     </html>

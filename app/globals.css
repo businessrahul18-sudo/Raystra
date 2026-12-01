@@ -1,13 +1,35 @@
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
 
-:root {
-  --bg: #0b0b0a;
-  --panel: #131310;
-  --gold: #c6a66a;
-  --cream: #f0eadf;
-  --muted: #a7a198;
-  --line: rgba(198, 166, 106, 0.24);
+:root,
+html[data-raystra-theme="cream"] {
+  --bg: #f6f1e6;
+  --panel: #fcf9f2;
+  --surface-elevated: #ffffff;
+  --gold: #9a7020;
+  --gold-soft: rgba(154, 112, 32, 0.14);
+  --cream: #181613;
+  --ink: #181613;
+  --muted: #5c5549;
+  --line: rgba(154, 112, 32, 0.26);
+  --accent-blue: #1d4ed8;
+  --accent-crimson: #b91c1c;
+  color-scheme: light;
+}
+
+html[data-raystra-theme="night"] {
+  --bg: #080a10;
+  --panel: #101522;
+  --surface-elevated: #161d2e;
+  --gold: #dfc27b;
+  --gold-soft: rgba(223, 194, 123, 0.14);
+  --cream: #f3ede0;
+  --ink: #f3ede0;
+  --muted: #a9a295;
+  --line: rgba(223, 194, 123, 0.24);
+  --accent-blue: #60a5fa;
+  --accent-crimson: #f87171;
+  color-scheme: dark;
 }
 
 * {
@@ -996,3 +1018,95 @@ button {
 @media(max-width:390px){.av-feature-grid,.av-quick-grid{grid-template-columns:1fr}.av-trust-strip span{font-size:9px}.av-trust-strip b{font-size:7px}.av-card-art{flex-basis:29%;width:29%}}
 @media(prefers-reduced-motion:reduce){.av-home *{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Universal Cream (Default) & Night Color Grading Across All Departments */
+html[data-raystra-theme="cream"] body {
+  background: radial-gradient(circle at top right, rgba(217, 179, 98, 0.14), transparent 45%), var(--bg);
+  color: var(--ink);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html[data-raystra-theme="night"] body {
+  background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 45%), var(--bg);
+  color: var(--ink);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html[data-raystra-theme="cream"] .nav,
+html[data-raystra-theme="cream"] header {
+  background: rgba(252, 249, 242, 0.92);
+  border-color: var(--line);
+}
+
+html[data-raystra-theme="cream"] [style*="background: #05070d"],
+html[data-raystra-theme="cream"] [style*="background:#05070d"],
+html[data-raystra-theme="cream"] [style*="background: #080a10"],
+html[data-raystra-theme="cream"] [style*="background: #090d18"],
+html[data-raystra-theme="cream"] [style*="background:#090d18"],
+html[data-raystra-theme="cream"] [style*="background: #0b1120"],
+html[data-raystra-theme="cream"] [style*="background: #020617"],
+html[data-raystra-theme="cream"] [style*="background: #0f172a"],
+html[data-raystra-theme="cream"] [style*="background:#0f1626"],
+html[data-raystra-theme="cream"] [style*="background: #12192b"],
+html[data-raystra-theme="cream"] [style*="background:#12192b"] {
+  background: #fbf7ee !important;
+  color: #181613 !important;
+  border-color: rgba(154, 112, 32, 0.24) !important;
+}
+
+html[data-raystra-theme="cream"] [style*="color: #f8fafc"],
+html[data-raystra-theme="cream"] [style*="color: #e2e8f0"],
+html[data-raystra-theme="cream"] [style*="color: #f3ede0"],
+html[data-raystra-theme="cream"] [style*="color:#f3ede0"],
+html[data-raystra-theme="cream"] [style*="color: #cbd5e1"] {
+  color: #181613 !important;
+}
+
+html[data-raystra-theme="cream"] [style*="color: #94a3b8"],
+html[data-raystra-theme="cream"] [style*="color: #aaa598"],
+html[data-raystra-theme="cream"] [style*="color: #b6ae9c"] {
+  color: #5c5549 !important;
+}
+
+html[data-raystra-theme="cream"] input,
+html[data-raystra-theme="cream"] textarea,
+html[data-raystra-theme="cream"] select {
+  background-color: #ffffff !important;
+  color: #181613 !important;
+  border-color: rgba(154, 112, 32, 0.35) !important;
+}
+
+.raystra-theme-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.raystra-theme-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.raystra-theme-toggle button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #b68930, #8a6217);
+  color: #fffdf8;
+}
