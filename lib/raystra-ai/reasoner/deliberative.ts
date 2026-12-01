@@ -63,7 +63,7 @@ function extractVerilog(text: string): string | null {
 function extractIdentity(prompt: string): string | null {
   const m = prompt.match(/([a-zA-Z0-9+\-*/^() ]+=[a-zA-Z0-9+\-*/^() ]+)/);
   if (!m) return null;
-  const parts = m[1].split("="); const lhs = parts[0].replace(/^.*?\b(?:whether|that|if|verify|check|prove|determine)\b\s*/i, "").trim(); const rhs = parts[1].replace(/\s+\b(?:is|are|holds|valid|true|false|an|a)\b.*$/i, "").replace(/[?.!,]+$/, "").trim(); const c = `${lhs} = ${rhs}`;
+  const parts = m[1].split("="); const lhs = parts[0].replace(/^.*\b(?:whether|that|if|verify|check|prove|determine)\b\s*/i, "").trim(); const rhs = parts[1].replace(/\s+\b(?:is|are|holds|valid|true|false|an|a)\b.*$/i, "").replace(/[?.!,]+$/, "").trim(); const c = `${lhs} = ${rhs}`;
   return c.includes("=") && c.length >= 5 ? c : null;
 }
 
