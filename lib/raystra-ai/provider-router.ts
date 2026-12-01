@@ -9,6 +9,7 @@ type ProviderAdapter = {
   apiKey: string;
   model: string;
   isLocal?: boolean;
+  isAdvancedLocal?: boolean;
   extraHeaders?: Record<string, string>;
 };
 
@@ -21,7 +22,6 @@ export type LlmCallResult = {
 function normalizeBaseUrl(raw: string): string {
   const trimmed = raw.trim().replace(/\/$/, "");
   if (!trimmed) return "";
-  // Support bare Ollama host like http://127.0.0.1:11434 or http://localhost:11434
   if (/^https?:\/\/[^/]+:\d+$/i.test(trimmed) || /^https?:\/\/(localhost|127\.0\.0\.1)$/i.test(trimmed)) {
     return `${trimmed}/v1`;
   }
@@ -30,16 +30,31 @@ function normalizeBaseUrl(raw: string): string {
 
 function getConfiguredProviders(): ProviderAdapter[] {
   const list: ProviderAdapter[] = [];
-
-  // 1. Primary Local / Self-Hosted Ollama LLM (largely powers RAYSTRA AI when available)
   const ollamaUrl = normalizeBaseUrl(process.env.OLLAMA_BASE_URL || "");
+  const ollamaApiKey = process.env.OLLAMA_API_KEY?.trim() || "ollama";
+
+  // 1a. Advanced Local Ollama Model (for complex / coding / Silicon / Games prompts when device handles it)
+  const advOllamaModel = process.env.OLLAMA_ADVANCED_MODEL?.trim();
+  if (ollamaUrl && advOllamaModel) {
+    list.push({
+      name: "ollama-advanced",
+      baseUrl: ollamaUrl,
+      apiKey: ollamaApiKey,
+      model: advOllamaModel,
+      isLocal: true,
+      isAdvancedLocal: true
+    });
+  }
+
+  // 1b. Standard / Fast Local Ollama Model (default local model)
   if (ollamaUrl) {
     list.push({
       name: "ollama-local",
       baseUrl: ollamaUrl,
-      apiKey: process.env.OLLAMA_API_KEY?.trim() || "ollama",
+      apiKey: ollamaApiKey,
       model: process.env.OLLAMA_MODEL?.trim() || "qwen2.5:3b",
-      isLocal: true
+      isLocal: true,
+      isAdvancedLocal: false
     });
   }
 
@@ -48,15 +63,10 @@ function getConfiguredProviders(): ProviderAdapter[] {
   const customKey = process.env.RAYSTRA_AI_API_KEY?.trim();
   const customModel = process.env.RAYSTRA_AI_MODEL?.trim();
   if (customUrl && customKey && customModel) {
-    list.push({
-      name: "custom-adapter",
-      baseUrl: customUrl,
-      apiKey: customKey,
-      model: customModel
-    });
+    list.push({ name: "custom-adapter", baseUrl: customUrl, apiKey: customKey, model: customModel });
   }
 
-  // 3. Groq (Fast API fallback when device is busy or prompt is heavy)
+  // 3. Groq (Fast Cloud API fallback)
   const groqKey = process.env.GROQ_API_KEY?.trim();
   if (groqKey) {
     list.push({
@@ -67,7 +77,7 @@ function getConfiguredProviders(): ProviderAdapter[] {
     });
   }
 
-  // 4. Google Gemini OpenAI-compatible endpoint
+  // 4. Google Gemini (Cloud API fallback)
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey) {
     list.push({
@@ -150,17 +160,21 @@ export async function callRaystraLLM(options: {
   const providers = getConfiguredProviders();
   if (providers.length === 0) return null;
 
-  // If task is heavy and cloud APIs exist, prefer cloud APIs first so local device isn't overloaded,
-  // while still falling back to local Ollama if cloud APIs fail.
   const heavy = isHeavyTask(options.messages);
-  const cloudFirst = providers.filter((p) => !p.isLocal);
-  const localOnly = providers.filter((p) => p.isLocal);
-  const ordered = heavy && cloudFirst.length > 0 ? [...cloudFirst, ...localOnly] : providers;
+  const advLocal = providers.filter((p) => p.isAdvancedLocal);
+  const stdLocal = providers.filter((p) => p.isLocal && !p.isAdvancedLocal);
+  const cloud = providers.filter((p) => !p.isLocal);
+
+  // Heavy tasks: try advanced local model first (with tight timeout so device won't hang),
+  // then cloud APIs if device is busy/overloaded, then fast local model.
+  // Light/normal tasks: try fast local model first, then advanced local, then cloud APIs.
+  const ordered = heavy
+    ? [...advLocal, ...cloud, ...stdLocal]
+    : [...stdLocal, ...advLocal, ...cloud];
 
   for (const adapter of ordered) {
-    // Keep local timeout tight so if PC/Ollama is busy or offline, cloud fallback takes over quickly
     const effectiveTimeout = adapter.isLocal
-      ? Math.min(options.timeoutMs ?? 8000, 8000)
+      ? Math.min(options.timeoutMs ?? (adapter.isAdvancedLocal ? 10000 : 7000), adapter.isAdvancedLocal ? 10000 : 7000)
       : (options.timeoutMs ?? 20000);
 
     try {
@@ -183,7 +197,7 @@ export async function callRaystraLLM(options: {
       });
 
       if (!response.ok) {
-        console.warn(`RAYSTRA LLM failover: ${adapter.name} returned HTTP ${response.status}`);
+        console.warn(`RAYSTRA LLM failover: ${adapter.name} (${adapter.model}) returned HTTP ${response.status}`);
         continue;
       }
 
@@ -193,7 +207,7 @@ export async function callRaystraLLM(options: {
       }
     } catch (error) {
       console.warn(
-        `RAYSTRA LLM failover: ${adapter.name} failed (${error instanceof Error ? error.message : "unavailable"})`
+        `RAYSTRA LLM failover: ${adapter.name} (${adapter.model}) failed (${error instanceof Error ? error.message : "unavailable"})`
       );
     }
   }
