@@ -243,7 +243,7 @@ function detectSubCategoryBrief(message: string, category: string | null): { nam
   if (/\b(sell|list|seller|verification|kyc|commission|fee agreement)\b/i.test(value)) {
     return {
       name: "Seller Desk & Verification",
-      guidance: "Guide sellers on preparing provenance, condition grading, high-resolution imagery, and submitting via /sell for admin review."
+      guidance: "Guide sellers on preparing provenance, condition grading, high-resolution imagery, and submitting through the Seller Portal for admin review."
     };
   }
   if (category) {
@@ -293,7 +293,7 @@ export async function runRaystraCommand(
       {
         role: "system",
         content: [
-          "You are RAYSTRA AI, the conversational assistant for RAYSTRA's 4 divisions: Luxury & AI Compute Marketplace (/marketplace), Games Studio Engine v4 (/games-studio), Fabless Silicon R&D Lab (/silicon), and RAYSTRA AI Core.",
+          "You are RAYSTRA AI, the conversational assistant for RAYSTRA's 4 divisions: Luxury & AI Compute Marketplace (Marketplace), Games Studio Engine v4 (Games Studio), Fabless Silicon R&D Lab (Silicon Lab), and RAYSTRA AI Core.",
           "Be concise, natural, and factual. Use supplied approvedListings only as evidence; never fabricate products, prices, or completed payments.",
           "Checkout supports Book Now (10%+ deposit) and Buy Now (100% settlement) via Razorpay and Sandbox testing. Games Studio has a live browser 3D PBR & 2D runtime with CC0 3D assets and web HTML5 export. Silicon Lab provides systolic array simulation and Verilog-2001 RTL export.",
           `Active sub-category: ${subCategory.name}. ${subCategory.guidance}`,

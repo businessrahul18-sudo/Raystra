@@ -156,7 +156,7 @@ export default function HomePage() {
         <section className="rs-hero">
           <div className="rs-hero-badge">
             <span className="rs-hero-dot" />
-            <span>RAYSTRA ECOSYSTEM &middot; ONE ARCHITECTURE</span>
+            <span>RAYSTRA PLATFORM &middot; ALL-IN-ONE ECOSYSTEM</span>
           </div>
 
           <h1 className="rs-hero-title">
@@ -168,7 +168,7 @@ export default function HomePage() {
             fabless silicon R&amp;D &mdash; unified under one intelligent platform.
           </p>
 
-          <div className="rs-chat-shell" id="raystra-ai">
+          <div className="rs-chat-shell" id="raystra-ai" style={{ maxWidth: 740, margin: "24px auto 18px" }}>
             <div className="rs-chat-inner">
               <RaystraHomeChat compact />
             </div>

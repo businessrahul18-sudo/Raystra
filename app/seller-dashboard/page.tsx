@@ -462,7 +462,7 @@ useEffect(() => { void loadSellerOffers(); }, [loadSellerOffers]);
             <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400 }}>Sign in to continue</h2>
             <p style={{ color: "#aaa598", lineHeight: 1.8 }}>You need an active RAYSTRA account session to view your private seller dashboard.</p>
             <p style={{ color: "#aaa598", fontSize: 12 }}>If your app does not have a working login page yet, sign in through your existing authentication flow first.</p>
-            <a href="/" style={linkButton}>Back to RAYSTRA</a>
+            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 16 }}><a href="/login?returnTo=%2Fseller-dashboard" style={{ ...linkButton, background: "#dfc27b", color: "#090a0d", fontWeight: 700 }}>Sign In</a><a href="/login?mode=signup&returnTo=%2Fseller-dashboard" style={linkButton}>Create Account</a><a href="/" style={linkButton}>Back to RAYSTRA</a></div>
           </div>
         )}
 

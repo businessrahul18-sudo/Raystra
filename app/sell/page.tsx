@@ -36,6 +36,7 @@ const listingTypes: { value: ListingType; title: string; description: string; ic
 
 export default function SellPage() {
   const [listingType, setListingType] = useState<ListingType>("sale");
+  const [stepMode, setStepMode] = useState<"choose" | "details">("choose");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -246,7 +247,23 @@ export default function SellPage() {
           <textarea id="description" required minLength={20} maxLength={3000} rows={6} value={form.description} onChange={(e) => updateField("description", e.target.value)} placeholder={listingType === "fundraising" ? "Describe the business model, traction, use of funds, risks and milestones." : listingType === "business_sale" ? "Describe operations, assets included, indicative terms and relevant business details." : listingType === "rent" ? "Describe specifications, included services, usage conditions and rental requirements." : "Describe the asset, history, specifications and distinguishing features."} />
           <p className="hint">{form.description.length}/3000 characters · Avoid passwords, payment details or sensitive identity-document numbers.</p>
 
-          <h2 className="section-title">Photography</h2><p className="section-copy">Add up to 8 JPG, PNG or WebP images. Each image must be 8 MB or smaller.</p><label className="field-label" htmlFor="assetPhotos">PHOTOS (OPTIONAL)</label><input id="assetPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handlePhotoChange} />
+          <h2 className="section-title">Catalog Card &amp; Media Sheet</h2>
+          <p className="section-copy">Upload up to 8 high-resolution JPG, PNG or WebP visuals (max 8 MB each). Your asset is formatted as a structured RAYSTRA Catalog Card with specs and pricing.</p>
+          <div style={{ background: "rgba(12,15,24,0.9)", border: "1px solid rgba(223,194,123,0.28)", borderRadius: 12, padding: 14, marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            <div>
+              <span style={{ fontSize: 10, letterSpacing: 2, color: "#dfc27b", textTransform: "uppercase" }}>LIVE CATALOG PREVIEW · {form.category}</span>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "#f6f1e3", marginTop: 2 }}>{form.title.trim() || "Untitled Catalog Entry"}</div>
+              <div style={{ fontSize: 12, color: "#b6ae9c" }}>{form.location.trim() || "Location pending"} · {form.condition}</div>
+            </div>
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#dfc27b" }}>
+                {listingType === "rent"
+                  ? `${form.rentalCurrency} ${form.rentalPrice || "0"} / ${form.rentalPeriod}`
+                  : `${form.currency} ${(listingType === "sale" ? form.price : form.businessValuation) || "0"}`}
+              </div>
+              <span style={{ fontSize: 11, color: "#8fd694" }}>● Structured Catalog Sheet</span>
+            </div>
+          </div><label className="field-label" htmlFor="assetPhotos">PHOTOS (OPTIONAL)</label><input id="assetPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handlePhotoChange} />
           {photos.length > 0 && <div className="photo-grid">{photos.map((photo, index) => <div className="photo-card" key={`${photo.name}-${index}`}><img src={photo.url} alt={`Selected listing photo ${index + 1}`} /><p className="hint" style={{ overflowWrap: "anywhere" }}>{photo.name}</p><button type="button" className="btn btn-secondary" style={{ marginTop: 6, padding: 9 }} onClick={() => removePhoto(index)}>Remove photo</button></div>)}</div>}<p className="hint">{photos.length} of 8 photos selected.</p>
 
           <h2 className="section-title">Your contact details</h2><div className="field-grid"><div><label className="field-label" htmlFor="sellerName">YOUR NAME *</label><input id="sellerName" required maxLength={100} autoComplete="name" value={form.sellerName} onChange={(e) => updateField("sellerName", e.target.value)} placeholder="Full name" /></div><div><label className="field-label" htmlFor="sellerEmail">EMAIL ADDRESS *</label><input id="sellerEmail" type="email" required maxLength={254} autoComplete="email" value={form.sellerEmail} onChange={(e) => updateField("sellerEmail", e.target.value)} placeholder="you@example.com" /></div></div>

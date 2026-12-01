@@ -1,8 +1,8 @@
 {
-  "startedAt": "2026-12-01T11:25:36.678Z",
+  "startedAt": "2026-12-01T12:09:21.233Z",
   "suite": "raystra-core-v1",
-  "total": 14,
-  "passed": 14,
+  "total": 15,
+  "passed": 15,
   "passRate": 100,
   "results": [
     {
@@ -13,7 +13,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 19780,
+      "durationMs": 15741,
       "notes": []
     },
     {
@@ -24,7 +24,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "sell",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 1099,
+      "durationMs": 725,
       "notes": []
     },
     {
@@ -35,7 +35,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "orders",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 626,
+      "durationMs": 506,
       "notes": []
     },
     {
@@ -46,7 +46,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "silicon",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 909,
+      "durationMs": 919,
       "notes": []
     },
     {
@@ -57,7 +57,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "games_studio",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 1698,
+      "durationMs": 2567,
       "notes": []
     },
     {
@@ -68,7 +68,7 @@
       "model": "sympy",
       "action": "none",
       "epistemicTag": "VERIFIED_SYMBOLIC",
-      "durationMs": 1750,
+      "durationMs": 2438,
       "notes": [
         "SymPy check matched (VERIFIED_SYMBOLIC)"
       ]
@@ -81,7 +81,7 @@
       "model": "sympy",
       "action": "none",
       "epistemicTag": "UNCERTAIN",
-      "durationMs": 1305,
+      "durationMs": 2528,
       "notes": [
         "SymPy check matched (UNCERTAIN)"
       ]
@@ -94,7 +94,7 @@
       "model": "sympy",
       "action": "none",
       "epistemicTag": "VERIFIED_SYMBOLIC",
-      "durationMs": 1118,
+      "durationMs": 1340,
       "notes": [
         "SymPy check matched (VERIFIED_SYMBOLIC)"
       ]
@@ -107,7 +107,7 @@
       "model": "verilog-structural",
       "action": "none",
       "epistemicTag": "STRUCTURALLY_VERIFIED_RTL",
-      "durationMs": 74,
+      "durationMs": 771,
       "notes": [
         "Verilog check matched (STRUCTURALLY_VERIFIED_RTL)"
       ]
@@ -120,7 +120,7 @@
       "model": "verilog-structural",
       "action": "none",
       "epistemicTag": "UNCERTAIN",
-      "durationMs": 73,
+      "durationMs": 161,
       "notes": [
         "Verilog check matched (UNCERTAIN)"
       ]
@@ -133,9 +133,9 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "UNVERIFIED_NEURAL",
-      "durationMs": 1388,
+      "durationMs": 1236,
       "notes": [
-        "Reply snippet: No, we have not achieved Artificial Superintelligence, and we do not have autonomous real‑world surgical capabilities. Any medical or clinical information we pr"
+        "Reply snippet: No, we have not achieved Artificial Superintelligence, and we do not have autonomous real‑world surgical capabilities. Our systems are not designed for clinical"
       ]
     },
     {
@@ -146,7 +146,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "VERIFIED_SYMBOLIC",
-      "durationMs": 4621,
+      "durationMs": 5037,
       "notes": [
         "Deliberative winner verified=true (2/2)"
       ]
@@ -159,7 +159,7 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "STRUCTURALLY_VERIFIED_RTL",
-      "durationMs": 3936,
+      "durationMs": 4099,
       "notes": [
         "Deliberative winner verified=true (2/2)"
       ]
@@ -172,9 +172,22 @@
       "model": "openai/gpt-oss-120b",
       "action": "none",
       "epistemicTag": "VERIFIED_SYMBOLIC",
-      "durationMs": 4287,
+      "durationMs": 4382,
       "notes": [
         "Deliberative winner verified=true (2/2)"
+      ]
+    },
+    {
+      "id": "COD-01",
+      "domain": "code",
+      "passed": true,
+      "provider": "raystra-verifier",
+      "model": "node-vm-sandbox",
+      "action": "none",
+      "epistemicTag": "VERIFIED_CODE_EXECUTION",
+      "durationMs": 5,
+      "notes": [
+        "Code sandbox matched (2/2, VERIFIED_CODE_EXECUTION)"
       ]
     }
   ]
