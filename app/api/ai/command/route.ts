@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { routeForAction, runRaystraCommand } from "@/lib/raystra-ai/intent-router";
+import { recordEpisodicEvent, searchSemanticMemory } from "@/lib/raystra-ai/memory/store";
+import { runDeliberativeReasoning, type ReasoningDomain } from "@/lib/raystra-ai/reasoner/deliberative";
 import {
   verifyDbGrounding,
   verifyMathExpression,
   verifyVerilogSnippet,
   type VerificationOutcome
-} from "@/lib/raystra-ai/verifier/harness";
+} from "@/lib/raystra-ai/verifier/core";
 
 function extractVerifiableMath(message: string): string | null {
   const trimmed = message.trim();
@@ -32,10 +34,23 @@ function extractVerilogBlock(text: string): string | null {
   return match ? match[0] : null;
 }
 
+function detectDeliberativeDomain(message: string): ReasoningDomain | null {
+  const m = message.trim();
+  if (m.length > 1500) return null;
+  if (/\b(write|generate|design|build)\b[\s\S]{0,80}\b(verilog|rtl|systemverilog)\b/i.test(m) && /\bmodule\b/i.test(m)) {
+    return "verilog";
+  }
+  if (/\b(expand|simplify|factor|prove|determine\s+whether|verify\s+whether)\b[\s\S]{0,120}([+\-*/^=])/i.test(m)) {
+    return "math";
+  }
+  return null;
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const message = typeof body?.message === "string" ? body.message.trim() : "";
+    const sessionId = typeof body?.sessionId === "string" && body.sessionId.trim() ? body.sessionId.trim().slice(0, 120) : "web-default";
     const history = Array.isArray(body?.history)
       ? body.history
           .filter(
@@ -71,6 +86,50 @@ export async function POST(request: Request) {
           .map((item: any) => ({ name: item.name.slice(0, 160), mimeType: item.mimeType, dataUrl: item.dataUrl }))
       : [];
 
+    // 1. Recall relevant semantic memory (non-blocking if empty)
+    const memoryLookup = await searchSemanticMemory(message.slice(0, 80), 4).catch(() => ({ backend: "ephemeral" as const, items: [] }));
+
+    // 2. Deliberative Multi-Path Route for formal math / Verilog module requests
+    const deliberativeDomain = detectDeliberativeDomain(message);
+    if (deliberativeDomain) {
+      const delib = await runDeliberativeReasoning({
+        prompt: message,
+        domain: deliberativeDomain,
+        candidateCount: 2
+      });
+
+      void recordEpisodicEvent({
+        session_id: sessionId,
+        role: "assistant",
+        content: `[${deliberativeDomain}] ${delib.winner.answer.slice(0, 1200)}`,
+        provider: delib.winner.provider,
+        model: delib.winner.model,
+        epistemic_tag: delib.epistemicTag
+      }).catch(() => {});
+
+      return NextResponse.json({
+        reply: delib.winner.answer,
+        listings: [],
+        destination: deliberativeDomain === "verilog" ? "/silicon" : null,
+        actionLabel: deliberativeDomain === "verilog" ? "Open Silicon R&D Lab" : null,
+        provider: delib.winner.provider,
+        model: delib.winner.model,
+        subCategory: deliberativeDomain === "verilog" ? "RAYSTRA Deliberative RTL Core" : "RAYSTRA Deliberative Math Core",
+        epistemicTag: delib.epistemicTag,
+        verification: delib.winner.verification,
+        deliberative: {
+          verifiedCount: delib.verifiedCount,
+          candidateCount: delib.candidates.length,
+          strategy: delib.winner.strategy,
+          verifiableArtifact: delib.winner.verifiableArtifact
+        },
+        memoryRecallCount: memoryLookup.items.length,
+        attachmentCount: attachments.length,
+        mode: `deliberative:${delib.winner.provider}:${delib.winner.model}`
+      });
+    }
+
+    // 3. Standard Marketplace / Platform Concierge Route
     let approvedListings: any[] = [];
     const url = process.env.SUPABASE_URL;
     const secretKey = process.env.SUPABASE_SECRET_KEY;
@@ -116,7 +175,6 @@ export async function POST(request: Request) {
 
     const result = await runRaystraCommand(message, history, approvedListings);
 
-    // Live Neuro-Symbolic Epistemic Verification
     const mathExpr = extractVerifiableMath(message);
     const rtlBlock = extractVerilogBlock(result.reply) ?? extractVerilogBlock(message);
     let verification: VerificationOutcome;
@@ -128,6 +186,15 @@ export async function POST(request: Request) {
     } else {
       verification = verifyDbGrounding(result.listings);
     }
+
+    void recordEpisodicEvent({
+      session_id: sessionId,
+      role: "assistant",
+      content: result.reply.slice(0, 1200),
+      provider: result.provider || "grounded-fallback",
+      model: result.model || "deterministic-v1",
+      epistemic_tag: verification.epistemicTag
+    }).catch(() => {});
 
     const gameCreationRequest =
       /\b(make|create|build|develop|design|start|generate)\b[\s\S]{0,120}\b(game|video game|gameplay|rpg|horror game|racing game|platformer|shooter)\b|\b(game|video game)\b[\s\S]{0,100}\b(make|create|build|develop|design|start)\b/i.test(
@@ -165,6 +232,7 @@ export async function POST(request: Request) {
       subCategory: result.subCategory || "RAYSTRA Concierge",
       epistemicTag: verification.epistemicTag,
       verification,
+      memoryRecallCount: memoryLookup.items.length,
       attachmentCount: attachments.length,
       mode:
         result.provider && !result.provider.startsWith("grounded")
