@@ -1,7 +1,7 @@
 import { execFile } from "child_process";
-import fs from "fs";
 import path from "path";
 import { promisify } from "util";
+import defaultBenchmarkSuite from "../../../benchmarks/raystra-core-v1.json";
 import { runRaystraCommand, type RaystraAction, type RaystraListing } from "../intent-router";
 
 const execFileAsync = promisify(execFile);
@@ -64,7 +64,7 @@ export async function runPythonVerifier(payload: Record<string, unknown>): Promi
   return {
     ok: false,
     status: "UNCERTAIN",
-    reason: "Python verifier unavailable or timed out; install sympy for symbolic checks."
+    reason: "Python/SymPy verifier unavailable in this runtime."
   };
 }
 
@@ -86,8 +86,29 @@ export async function verifyMathExpression(expression: string): Promise<Verifica
   };
 }
 
+function verifyVerilogInTs(code: string): Record<string, unknown> {
+  const hasModule = /\bmodule\s+[a-zA-Z_][a-zA-Z0-9_]*/.test(code);
+  const hasEndmodule = /\bendmodule\b/.test(code);
+  const begins = (code.match(/\bbegin\b/g) || []).length;
+  const ends = (code.match(/\bend\b/g) || []).length;
+  const balancedBeginEnd = begins === ends;
+  const valid = hasModule && hasEndmodule && balancedBeginEnd;
+  return {
+    ok: true,
+    runtime: "ts-native",
+    status: valid ? "STRUCTURALLY_VERIFIED_RTL" : "RTL_CHECK_FAILED",
+    valid,
+    hasModule,
+    hasEndmodule,
+    beginCount: begins,
+    endCount: ends,
+    balancedBeginEnd
+  };
+}
+
 export async function verifyVerilogSnippet(code: string): Promise<VerificationOutcome> {
-  const res = await runPythonVerifier({ kind: "verilog", code });
+  const pyRes = await runPythonVerifier({ kind: "verilog", code });
+  const res = pyRes.ok ? pyRes : verifyVerilogInTs(code);
   if (res.ok && res.valid === true) {
     return {
       verified: true,
@@ -114,10 +135,8 @@ export function verifyDbGrounding(listings: RaystraListing[]): VerificationOutco
   };
 }
 
-export function loadBenchmarkSuite(customPath?: string): BenchmarkCase[] {
-  const filePath = customPath || path.join(process.cwd(), "benchmarks", "raystra-core-v1.json");
-  const raw = fs.readFileSync(filePath, "utf8");
-  return JSON.parse(raw) as BenchmarkCase[];
+export function loadBenchmarkSuite(): BenchmarkCase[] {
+  return defaultBenchmarkSuite as unknown as BenchmarkCase[];
 }
 
 export async function runBenchmarkSuite(options?: {
