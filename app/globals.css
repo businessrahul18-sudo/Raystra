@@ -1020,6 +1020,28 @@ button {
 
 
 /* Universal Cream (Default) & Night Color Grading Across All Departments */
+:root {
+  --bg-canvas: #f6f1e7;
+  --bg-surface: #fffdf8;
+  --bg-subtle: #ede5d5;
+  --ink-primary: #0f1f1a;
+  --ink-secondary: #36453f;
+  --accent-primary: #124334;
+  --accent-gold: #9e7524;
+  --border-hairline: rgba(18, 67, 52, 0.20);
+}
+
+html[data-raystra-theme="night"] {
+  --bg-canvas: #091310;
+  --bg-surface: #10201b;
+  --bg-subtle: #172c25;
+  --ink-primary: #f3ede0;
+  --ink-secondary: #c7d1cc;
+  --accent-primary: #d8b467;
+  --accent-gold: #d8b467;
+  --border-hairline: rgba(216, 180, 103, 0.26);
+}
+
 .raystra-theme-icon-btn {
   position: fixed;
   right: 16px;
@@ -1030,19 +1052,20 @@ button {
   border-radius: 999px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(138, 99, 25, 0.36);
-  background: #fbf8f1;
-  color: #111111;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--accent-primary);
+  box-shadow: 0 6px 18px rgba(15, 31, 26, 0.14);
+  backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
-html[data-raystra-theme="night"] .raystra-theme-icon-btn {
-  background: #161411;
-  color: #d4b26a;
-  border-color: rgba(212, 178, 106, 0.36);
+.raystra-theme-icon-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-gold);
 }
 
-/* CREAM / IVORY DEFAULT: Cream background + crisp black text across all files */
+/* ================= COMPLETE DAY PALETTE (WARM IVORY + ROYAL EMERALD) ================= */
 html[data-raystra-theme="cream"],
 html[data-raystra-theme="cream"] body,
 html[data-raystra-theme="cream"] main,
@@ -1053,8 +1076,8 @@ html[data-raystra-theme="cream"] .av-sil-page,
 html[data-raystra-theme="cream"] .av-studio-shell,
 html[data-raystra-theme="cream"] .raystra-marketplace,
 html[data-raystra-theme="cream"] .sell-page {
-  background-color: #f4efe4 !important;
-  color: #111111 !important;
+  background-color: var(--bg-canvas) !important;
+  color: var(--ink-primary) !important;
 }
 
 html[data-raystra-theme="cream"] .rs-header,
@@ -1085,10 +1108,11 @@ html[data-raystra-theme="cream"] .aur-detail-box,
 html[data-raystra-theme="cream"] .av-stat,
 html[data-raystra-theme="cream"] .sell-page .type-card,
 html[data-raystra-theme="cream"] .sell-page .photo-card {
-  background-color: #fbf8f1 !important;
+  background-color: var(--bg-surface) !important;
   background-image: none !important;
-  color: #111111 !important;
-  border-color: rgba(24, 21, 18, 0.16) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--border-hairline) !important;
+  box-shadow: 0 6px 22px rgba(15, 31, 26, 0.05) !important;
 }
 
 html[data-raystra-theme="cream"] [style*="background: #11110f"],
@@ -1118,11 +1142,13 @@ html[data-raystra-theme="cream"] [style*="background: #0b101b"],
 html[data-raystra-theme="cream"] [style*="background: #0d0e0c"],
 html[data-raystra-theme="cream"] [style*="background: #11120f"],
 html[data-raystra-theme="cream"] [style*="background: #17150f"],
+html[data-raystra-theme="cream"] [style*="background: #f4efe4"],
+html[data-raystra-theme="cream"] [style*="background: #fbf8f1"],
 html[data-raystra-theme="cream"] [style*="linear-gradient"] {
-  background-color: #fbf8f1 !important;
+  background-color: var(--bg-surface) !important;
   background-image: none !important;
-  color: #111111 !important;
-  border-color: rgba(24, 21, 18, 0.16) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--border-hairline) !important;
 }
 
 html[data-raystra-theme="cream"] h1,
@@ -1131,17 +1157,34 @@ html[data-raystra-theme="cream"] h3,
 html[data-raystra-theme="cream"] h4,
 html[data-raystra-theme="cream"] h5,
 html[data-raystra-theme="cream"] h6,
+html[data-raystra-theme="cream"] strong,
+html[data-raystra-theme="cream"] b,
+html[data-raystra-theme="cream"] label {
+  color: var(--ink-primary) !important;
+  -webkit-text-fill-color: var(--ink-primary) !important;
+}
+
 html[data-raystra-theme="cream"] p,
 html[data-raystra-theme="cream"] small,
 html[data-raystra-theme="cream"] span,
 html[data-raystra-theme="cream"] li,
-html[data-raystra-theme="cream"] label,
-html[data-raystra-theme="cream"] strong,
-html[data-raystra-theme="cream"] b,
 html[data-raystra-theme="cream"] a,
 html[data-raystra-theme="cream"] button {
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
+  color: var(--ink-secondary) !important;
+  -webkit-text-fill-color: var(--ink-secondary) !important;
+}
+
+html[data-raystra-theme="cream"] .rs-hero-badge,
+html[data-raystra-theme="cream"] .av-live-ai-starters button,
+html[data-raystra-theme="cream"] .rs-btn-secondary,
+html[data-raystra-theme="cream"] .av-sil-chip,
+html[data-raystra-theme="cream"] .av-pill,
+html[data-raystra-theme="cream"] .aur-chip {
+  background-color: var(--bg-subtle) !important;
+  background-image: none !important;
+  color: var(--ink-primary) !important;
+  -webkit-text-fill-color: var(--ink-primary) !important;
+  border-color: var(--border-hairline) !important;
 }
 
 html[data-raystra-theme="cream"] .rs-btn-primary,
@@ -1150,23 +1193,22 @@ html[data-raystra-theme="cream"] .av-sil-btn-primary,
 html[data-raystra-theme="cream"] .av-btn-primary,
 html[data-raystra-theme="cream"] .sell-page .btn,
 html[data-raystra-theme="cream"] .aur-button {
-  background-color: #181512 !important;
-  background-image: none !important;
-  color: #fbf8f1 !important;
-  -webkit-text-fill-color: #fbf8f1 !important;
-  border-color: #181512 !important;
+  background: linear-gradient(135deg, #165240, #0d362a) !important;
+  color: #fffdf8 !important;
+  -webkit-text-fill-color: #fffdf8 !important;
+  border-color: #0d362a !important;
 }
 
 html[data-raystra-theme="cream"] input,
 html[data-raystra-theme="cream"] textarea,
 html[data-raystra-theme="cream"] select {
   background-color: #ffffff !important;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-  border-color: rgba(24, 21, 18, 0.25) !important;
+  color: var(--ink-primary) !important;
+  -webkit-text-fill-color: var(--ink-primary) !important;
+  border-color: var(--border-hairline) !important;
 }
 
-/* NIGHT MODE */
+/* ================= COMPLETE NIGHT PALETTE (NOCTURNAL EMERALD + GOLD) ================= */
 html[data-raystra-theme="night"],
 html[data-raystra-theme="night"] body,
 html[data-raystra-theme="night"] main,
@@ -1174,9 +1216,11 @@ html[data-raystra-theme="night"] .site-shell,
 html[data-raystra-theme="night"] .rs-page,
 html[data-raystra-theme="night"] .rs-footer,
 html[data-raystra-theme="night"] .av-sil-page,
-html[data-raystra-theme="night"] .av-studio-shell {
-  background-color: #0d0c0a !important;
-  color: #f2ece1 !important;
+html[data-raystra-theme="night"] .av-studio-shell,
+html[data-raystra-theme="night"] .raystra-marketplace,
+html[data-raystra-theme="night"] .sell-page {
+  background-color: var(--bg-canvas) !important;
+  color: var(--ink-primary) !important;
 }
 
 html[data-raystra-theme="night"] .rs-header,
@@ -1197,10 +1241,10 @@ html[data-raystra-theme="night"] .av-sil-card,
 html[data-raystra-theme="night"] .av-sil-panel,
 html[data-raystra-theme="night"] .av-card,
 html[data-raystra-theme="night"] .panel {
-  background-color: #161411 !important;
+  background-color: var(--bg-surface) !important;
   background-image: none !important;
-  color: #f2ece1 !important;
-  border-color: rgba(212, 178, 106, 0.24) !important;
+  color: var(--ink-primary) !important;
+  border-color: var(--border-hairline) !important;
 }
 
 html[data-raystra-theme="night"] h1,
@@ -1215,15 +1259,15 @@ html[data-raystra-theme="night"] label,
 html[data-raystra-theme="night"] strong,
 html[data-raystra-theme="night"] b,
 html[data-raystra-theme="night"] a {
-  color: #f2ece1 !important;
-  -webkit-text-fill-color: #f2ece1 !important;
+  color: var(--ink-primary) !important;
+  -webkit-text-fill-color: var(--ink-primary) !important;
 }
 
 html[data-raystra-theme="night"] .rs-btn-primary,
 html[data-raystra-theme="night"] .av-live-ai-form button[type="submit"],
 html[data-raystra-theme="night"] .av-sil-btn-primary,
 html[data-raystra-theme="night"] .av-btn-primary {
-  background: linear-gradient(135deg, #d4b26a, #a68236) !important;
-  color: #12100d !important;
-  -webkit-text-fill-color: #12100d !important;
+  background: linear-gradient(135deg, #d8b467, #a88332) !important;
+  color: #091310 !important;
+  -webkit-text-fill-color: #091310 !important;
 }
