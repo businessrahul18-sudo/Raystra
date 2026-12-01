@@ -1021,130 +1021,275 @@ button {
 
 /* Universal Cream (Default) & Night Color Grading Across All Departments */
 .raystra-theme-icon-btn {
-  position: fixed; right: 16px; bottom: 86px; z-index: 9998;
-  width: 36px; height: 36px; border-radius: 999px;
-  display: grid; place-items: center;
+  position: fixed;
+  right: 16px;
+  bottom: 86px;
+  z-index: 9998;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
   border: 1px solid rgba(138, 99, 25, 0.35);
-  background: #fbf8f1; color: #8a6319;
+  background: #fbf8f1;
+  color: #8a6319;
   box-shadow: 0 4px 16px rgba(24, 21, 18, 0.12);
   backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, background-color 0.2s ease, color 0.2s ease;
 }
+
+.raystra-theme-icon-btn:hover {
+  transform: translateY(-1px);
+  border-color: #8a6319;
+}
+
 html[data-raystra-theme="night"] .raystra-theme-icon-btn {
-  background: #161411; color: #d4b26a;
+  background: #161411;
+  color: #d4b26a;
   border-color: rgba(212, 178, 106, 0.34);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
-html[data-raystra-theme="cream"], html[data-raystra-theme="cream"] body,
-html[data-raystra-theme="cream"] main, html[data-raystra-theme="cream"] .site-shell,
-html[data-raystra-theme="cream"] .rs-page, html[data-raystra-theme="cream"] .rs-footer,
-html[data-raystra-theme="cream"] .av-sil-page, html[data-raystra-theme="cream"] .av-studio-shell {
-  background-color: #f4efe4 !important; color: #181512 !important;
+
+/* ================= OLD MONEY CREAM MODE (DEFAULT) ================= */
+html[data-raystra-theme="cream"],
+html[data-raystra-theme="cream"] body,
+html[data-raystra-theme="cream"] main,
+html[data-raystra-theme="cream"] .site-shell,
+html[data-raystra-theme="cream"] .rs-page,
+html[data-raystra-theme="cream"] .rs-footer,
+html[data-raystra-theme="cream"] .av-sil-page,
+html[data-raystra-theme="cream"] .av-studio-shell {
+  background-color: #f4efe4 !important;
+  color: #181512 !important;
 }
-html[data-raystra-theme="cream"] .rs-header, html[data-raystra-theme="cream"] .nav,
-html[data-raystra-theme="cream"] header, html[data-raystra-theme="cream"] .av-sil-topbar,
+
+/* Top navigation & department headers */
+html[data-raystra-theme="cream"] .rs-header,
+html[data-raystra-theme="cream"] .nav,
+html[data-raystra-theme="cream"] header,
+html[data-raystra-theme="cream"] .av-sil-topbar,
 html[data-raystra-theme="cream"] .av-topbar {
-  background: rgba(251, 248, 241, 0.96) !important; color: #181512 !important;
+  background: rgba(251, 248, 241, 0.96) !important;
+  color: #181512 !important;
   border-color: rgba(138, 99, 25, 0.22) !important;
 }
-html[data-raystra-theme="cream"] .rs-header a, html[data-raystra-theme="cream"] .rs-header button,
-html[data-raystra-theme="cream"] .nav nav a { color: #241f19 !important; }
-html[data-raystra-theme="cream"] [style*="#141720"], html[data-raystra-theme="cream"] [style*="#12151d"],
-html[data-raystra-theme="cream"] [style*="#10131a"], html[data-raystra-theme="cream"] [style*="#181b24"],
-html[data-raystra-theme="cream"] [style*="#05070d"], html[data-raystra-theme="cream"] [style*="#080a10"],
-html[data-raystra-theme="cream"] [style*="#090d18"], html[data-raystra-theme="cream"] [style*="#0b1120"],
-html[data-raystra-theme="cream"] [style*="#020617"], html[data-raystra-theme="cream"] [style*="#0f172a"],
-html[data-raystra-theme="cream"] [style*="#0f1626"], html[data-raystra-theme="cream"] [style*="#12192b"] {
-  background: #fbf8f1 !important; color: #181512 !important;
+
+html[data-raystra-theme="cream"] .rs-header a,
+html[data-raystra-theme="cream"] .rs-header button,
+html[data-raystra-theme="cream"] .nav nav a,
+html[data-raystra-theme="cream"] .av-sil-topbar a,
+html[data-raystra-theme="cream"] .av-topbar a {
+  color: #241f19 !important;
+}
+
+/* Force warm cream/ivory cards & hero banners so dark text has high contrast */
+html[data-raystra-theme="cream"] [style*="linear-gradient"],
+html[data-raystra-theme="cream"] [style*="#141720"],
+html[data-raystra-theme="cream"] [style*="#12151d"],
+html[data-raystra-theme="cream"] [style*="#10131a"],
+html[data-raystra-theme="cream"] [style*="#181b24"],
+html[data-raystra-theme="cream"] [style*="rgba(18, 21, 30"],
+html[data-raystra-theme="cream"] [style*="rgba(20, 23, 32"],
+html[data-raystra-theme="cream"] [style*="#05070d"],
+html[data-raystra-theme="cream"] [style*="#080a10"],
+html[data-raystra-theme="cream"] [style*="#090d18"],
+html[data-raystra-theme="cream"] [style*="#0b1120"],
+html[data-raystra-theme="cream"] [style*="#020617"],
+html[data-raystra-theme="cream"] [style*="#0f172a"],
+html[data-raystra-theme="cream"] [style*="#0f1626"],
+html[data-raystra-theme="cream"] [style*="#12192b"] {
+  background: #fbf8f1 !important;
+  color: #181512 !important;
   border-color: rgba(138, 99, 25, 0.25) !important;
 }
-html[data-raystra-theme="cream"] .av-sil-card, html[data-raystra-theme="cream"] .av-sil-panel,
-html[data-raystra-theme="cream"] .av-sil-kpi, html[data-raystra-theme="cream"] .av-sil-code,
-html[data-raystra-theme="cream"] .av-card, html[data-raystra-theme="cream"] .av-panel,
-html[data-raystra-theme="cream"] .av-inspector, html[data-raystra-theme="cream"] .av-chat-pane,
-html[data-raystra-theme="cream"] .rs-div-card, html[data-raystra-theme="cream"] .rs-quick-card,
-html[data-raystra-theme="cream"] .rs-fx-frame, html[data-raystra-theme="cream"] .rs-cta,
-html[data-raystra-theme="cream"] .panel {
-  background: #fbf8f1 !important; color: #181512 !important;
+
+/* All cards, panels, grids & studio containers in Cream */
+html[data-raystra-theme="cream"] .av-sil-card,
+html[data-raystra-theme="cream"] .av-sil-panel,
+html[data-raystra-theme="cream"] .av-sil-kpi,
+html[data-raystra-theme="cream"] .av-sil-code,
+html[data-raystra-theme="cream"] .av-card,
+html[data-raystra-theme="cream"] .av-panel,
+html[data-raystra-theme="cream"] .av-inspector,
+html[data-raystra-theme="cream"] .av-chat-pane,
+html[data-raystra-theme="cream"] .av-starter-card,
+html[data-raystra-theme="cream"] .rs-div-card,
+html[data-raystra-theme="cream"] .rs-quick-card,
+html[data-raystra-theme="cream"] .rs-fx-frame,
+html[data-raystra-theme="cream"] .rs-cta,
+html[data-raystra-theme="cream"] .panel,
+html[data-raystra-theme="cream"] article {
+  background: #fbf8f1 !important;
+  color: #181512 !important;
   border-color: rgba(138, 99, 25, 0.24) !important;
 }
-html[data-raystra-theme="cream"] .rs-hero-badge, html[data-raystra-theme="cream"] .av-live-ai-starters button,
-html[data-raystra-theme="cream"] .rs-btn-secondary, html[data-raystra-theme="cream"] .av-sil-chip,
-html[data-raystra-theme="cream"] .av-pill {
-  background: #ede4d2 !important; color: #241f19 !important;
-  border-color: rgba(138, 99, 25, 0.3) !important;
+
+/* Badges, pills & starter chips */
+html[data-raystra-theme="cream"] .rs-hero-badge,
+html[data-raystra-theme="cream"] .av-live-ai-starters button,
+html[data-raystra-theme="cream"] .rs-btn-secondary,
+html[data-raystra-theme="cream"] .av-sil-chip,
+html[data-raystra-theme="cream"] .av-pill,
+html[data-raystra-theme="cream"] .av-badge {
+  background: #ede4d2 !important;
+  color: #241f19 !important;
+  -webkit-text-fill-color: #241f19 !important;
+  border-color: rgba(138, 99, 25, 0.32) !important;
 }
-html[data-raystra-theme="cream"] h1, html[data-raystra-theme="cream"] h2,
-html[data-raystra-theme="cream"] h3, html[data-raystra-theme="cream"] h4,
-html[data-raystra-theme="cream"] strong, html[data-raystra-theme="cream"] b,
-html[data-raystra-theme="cream"] .rs-hero-title, html[data-raystra-theme="cream"] .rs-hero-title em {
-  color: #181512 !important; -webkit-text-fill-color: #181512 !important; background: none !important;
+
+/* Crisp dark ink on headings & key labels so nothing blends into cream/white */
+html[data-raystra-theme="cream"] h1,
+html[data-raystra-theme="cream"] h2,
+html[data-raystra-theme="cream"] h3,
+html[data-raystra-theme="cream"] h4,
+html[data-raystra-theme="cream"] strong,
+html[data-raystra-theme="cream"] b,
+html[data-raystra-theme="cream"] label,
+html[data-raystra-theme="cream"] .rs-hero-title,
+html[data-raystra-theme="cream"] .rs-hero-title em,
+html[data-raystra-theme="cream"] .av-starter-title {
+  color: #181512 !important;
+  -webkit-text-fill-color: #181512 !important;
+  background: none !important;
 }
-html[data-raystra-theme="cream"] p, html[data-raystra-theme="cream"] small,
-html[data-raystra-theme="cream"] .rs-hero-desc, html[data-raystra-theme="cream"] .rs-section-head p,
-html[data-raystra-theme="cream"] .rs-div-body p, html[data-raystra-theme="cream"] .rs-quick-card small,
-html[data-raystra-theme="cream"] .rs-footer-brand p, html[data-raystra-theme="cream"] .av-live-ai-caption,
-html[data-raystra-theme="cream"] .rs-hero-signals, html[data-raystra-theme="cream"] .rs-hero-signals span {
-  color: #574e42 !important; -webkit-text-fill-color: #574e42 !important;
+
+/* Readable warm bronze-charcoal body/secondary text (never pale/faded white) */
+html[data-raystra-theme="cream"] p,
+html[data-raystra-theme="cream"] small,
+html[data-raystra-theme="cream"] span,
+html[data-raystra-theme="cream"] li,
+html[data-raystra-theme="cream"] .rs-hero-desc,
+html[data-raystra-theme="cream"] .rs-section-head p,
+html[data-raystra-theme="cream"] .rs-div-body p,
+html[data-raystra-theme="cream"] .rs-quick-card small,
+html[data-raystra-theme="cream"] .rs-footer-brand p,
+html[data-raystra-theme="cream"] .av-live-ai-caption,
+html[data-raystra-theme="cream"] .rs-hero-signals,
+html[data-raystra-theme="cream"] .rs-hero-signals span {
+  color: #4f463a !important;
+  -webkit-text-fill-color: #4f463a !important;
 }
-html[data-raystra-theme="cream"] .rs-kicker, html[data-raystra-theme="cream"] .rs-div-link,
-html[data-raystra-theme="cream"] .av-live-ai-starters button span, html[data-raystra-theme="cream"] .av-live-ai-spark {
-  color: #8a6319 !important; -webkit-text-fill-color: #8a6319 !important; text-shadow: none !important;
+
+html[data-raystra-theme="cream"] .rs-kicker,
+html[data-raystra-theme="cream"] .rs-div-link,
+html[data-raystra-theme="cream"] .av-live-ai-starters button span,
+html[data-raystra-theme="cream"] .av-live-ai-spark {
+  color: #8a6319 !important;
+  -webkit-text-fill-color: #8a6319 !important;
+  text-shadow: none !important;
 }
-html[data-raystra-theme="cream"] .rs-chat-shell, html[data-raystra-theme="cream"] .rs-chat-inner,
-html[data-raystra-theme="cream"] .av-live-ai, html[data-raystra-theme="cream"] .av-live-ai-shell,
+
+/* Seamless Old Money Chat Shell & Input in Cream Mode */
+html[data-raystra-theme="cream"] .rs-chat-shell,
+html[data-raystra-theme="cream"] .rs-chat-inner,
+html[data-raystra-theme="cream"] .av-live-ai,
+html[data-raystra-theme="cream"] .av-live-ai-shell,
 html[data-raystra-theme="cream"] .av-live-ai-form {
-  background: #fbf8f1 !important; color: #181512 !important;
-  border-color: rgba(138, 99, 25, 0.32) !important; box-shadow: 0 8px 28px rgba(24, 21, 18, 0.06) !important;
+  background: #fbf8f1 !important;
+  color: #181512 !important;
+  border-color: rgba(138, 99, 25, 0.32) !important;
+  box-shadow: 0 8px 28px rgba(24, 21, 18, 0.06) !important;
 }
-html[data-raystra-theme="cream"] .av-live-ai-form input, html[data-raystra-theme="cream"] .av-live-ai-form textarea {
-  background: transparent !important; color: #181512 !important; -webkit-text-fill-color: #181512 !important;
-  border: 0 !important; box-shadow: none !important;
+
+html[data-raystra-theme="cream"] .av-live-ai-form input,
+html[data-raystra-theme="cream"] .av-live-ai-form textarea {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #181512 !important;
+  -webkit-text-fill-color: #181512 !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
-html[data-raystra-theme="cream"] .av-live-ai-form input::placeholder {
-  color: #6f6557 !important; -webkit-text-fill-color: #6f6557 !important;
+
+html[data-raystra-theme="cream"] .av-live-ai-form input::placeholder,
+html[data-raystra-theme="cream"] .av-live-ai-form textarea::placeholder {
+  color: #6f6557 !important;
+  -webkit-text-fill-color: #6f6557 !important;
 }
+
 html[data-raystra-theme="cream"] .av-live-ai-message.user .av-live-ai-message-body {
-  background: #e9dec8 !important; color: #181512 !important; border-color: rgba(138, 99, 25, 0.35) !important;
+  background: #e9dec8 !important;
+  color: #181512 !important;
+  border-color: rgba(138, 99, 25, 0.35) !important;
 }
+
 html[data-raystra-theme="cream"] .av-live-ai-message.assistant .av-live-ai-message-body {
-  background: #fbf8f1 !important; color: #181512 !important; border-color: rgba(138, 99, 25, 0.24) !important;
+  background: #fbf8f1 !important;
+  color: #181512 !important;
+  border-color: rgba(138, 99, 25, 0.24) !important;
 }
-html[data-raystra-theme="cream"] .rs-btn-primary, html[data-raystra-theme="cream"] .av-live-ai-form button[type="submit"],
-html[data-raystra-theme="cream"] .av-sil-btn-primary, html[data-raystra-theme="cream"] .av-btn-primary {
+
+html[data-raystra-theme="cream"] .rs-btn-primary,
+html[data-raystra-theme="cream"] .av-live-ai-form button[type="submit"],
+html[data-raystra-theme="cream"] .av-sil-btn-primary,
+html[data-raystra-theme="cream"] .av-btn-primary {
   background: linear-gradient(135deg, #8f671c, #6d4c10) !important;
-  color: #fbf8f1 !important; -webkit-text-fill-color: #fbf8f1 !important; box-shadow: none !important;
+  color: #fbf8f1 !important;
+  -webkit-text-fill-color: #fbf8f1 !important;
+  box-shadow: none !important;
 }
+
 html[data-raystra-theme="cream"] input:not(.av-live-ai-form input),
 html[data-raystra-theme="cream"] textarea:not(.av-live-ai-form textarea),
 html[data-raystra-theme="cream"] select {
-  background-color: #fbf8f1 !important; color: #181512 !important; border-color: rgba(138, 99, 25, 0.34) !important;
+  background-color: #fbf8f1 !important;
+  color: #181512 !important;
+  border-color: rgba(138, 99, 25, 0.34) !important;
 }
-html[data-raystra-theme="night"], html[data-raystra-theme="night"] body,
-html[data-raystra-theme="night"] main, html[data-raystra-theme="night"] .site-shell,
-html[data-raystra-theme="night"] .rs-page, html[data-raystra-theme="night"] .rs-footer,
-html[data-raystra-theme="night"] .av-sil-page, html[data-raystra-theme="night"] .av-studio-shell {
-  background-color: #0d0c0a !important; color: #f2ece1 !important;
+
+/* ================= OLD MONEY NIGHT MODE ================= */
+html[data-raystra-theme="night"],
+html[data-raystra-theme="night"] body,
+html[data-raystra-theme="night"] main,
+html[data-raystra-theme="night"] .site-shell,
+html[data-raystra-theme="night"] .rs-page,
+html[data-raystra-theme="night"] .rs-footer,
+html[data-raystra-theme="night"] .av-sil-page,
+html[data-raystra-theme="night"] .av-studio-shell {
+  background-color: #0d0c0a !important;
+  color: #f2ece1 !important;
 }
-html[data-raystra-theme="night"] .rs-header, html[data-raystra-theme="night"] .nav,
-html[data-raystra-theme="night"] header, html[data-raystra-theme="night"] .av-sil-topbar,
+
+html[data-raystra-theme="night"] .rs-header,
+html[data-raystra-theme="night"] .nav,
+html[data-raystra-theme="night"] header,
+html[data-raystra-theme="night"] .av-sil-topbar,
 html[data-raystra-theme="night"] .av-topbar {
-  background: rgba(17, 15, 12, 0.96) !important; color: #f2ece1 !important;
+  background: rgba(17, 15, 12, 0.96) !important;
+  color: #f2ece1 !important;
   border-color: rgba(212, 178, 106, 0.22) !important;
 }
-html[data-raystra-theme="night"] .rs-chat-shell, html[data-raystra-theme="night"] .rs-chat-inner,
-html[data-raystra-theme="night"] .av-live-ai, html[data-raystra-theme="night"] .av-live-ai-shell,
-html[data-raystra-theme="night"] .av-live-ai-form, html[data-raystra-theme="night"] .rs-div-card,
-html[data-raystra-theme="night"] .rs-quick-card, html[data-raystra-theme="night"] .rs-fx-frame,
-html[data-raystra-theme="night"] .rs-cta, html[data-raystra-theme="night"] .panel,
-html[data-raystra-theme="night"] .av-sil-card, html[data-raystra-theme="night"] .av-sil-panel,
+
+html[data-raystra-theme="night"] .rs-chat-shell,
+html[data-raystra-theme="night"] .rs-chat-inner,
+html[data-raystra-theme="night"] .av-live-ai,
+html[data-raystra-theme="night"] .av-live-ai-shell,
+html[data-raystra-theme="night"] .av-live-ai-form,
+html[data-raystra-theme="night"] .rs-div-card,
+html[data-raystra-theme="night"] .rs-quick-card,
+html[data-raystra-theme="night"] .rs-fx-frame,
+html[data-raystra-theme="night"] .rs-cta,
+html[data-raystra-theme="night"] .panel,
+html[data-raystra-theme="night"] .av-sil-card,
+html[data-raystra-theme="night"] .av-sil-panel,
 html[data-raystra-theme="night"] .av-card {
-  background: #161411 !important; color: #f2ece1 !important;
+  background: #161411 !important;
+  color: #f2ece1 !important;
   border-color: rgba(212, 178, 106, 0.24) !important;
 }
-html[data-raystra-theme="night"] .av-live-ai-form input, html[data-raystra-theme="night"] .av-live-ai-form textarea {
-  background: transparent !important; color: #f2ece1 !important; -webkit-text-fill-color: #f2ece1 !important;
+
+html[data-raystra-theme="night"] .av-live-ai-form input,
+html[data-raystra-theme="night"] .av-live-ai-form textarea {
+  background: transparent !important;
+  color: #f2ece1 !important;
+  -webkit-text-fill-color: #f2ece1 !important;
 }
-html[data-raystra-theme="night"] .rs-btn-primary, html[data-raystra-theme="night"] .av-live-ai-form button[type="submit"],
-html[data-raystra-theme="night"] .av-sil-btn-primary, html[data-raystra-theme="night"] .av-btn-primary {
+
+html[data-raystra-theme="night"] .rs-btn-primary,
+html[data-raystra-theme="night"] .av-live-ai-form button[type="submit"],
+html[data-raystra-theme="night"] .av-sil-btn-primary,
+html[data-raystra-theme="night"] .av-btn-primary {
   background: linear-gradient(135deg, #d4b26a, #a68236) !important;
-  color: #12100d !important; -webkit-text-fill-color: #12100d !important;
+  color: #12100d !important;
+  -webkit-text-fill-color: #12100d !important;
 }
