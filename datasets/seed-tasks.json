@@ -1,0 +1,10 @@
+[
+  { "id": "RLVR-M1", "domain": "math", "prompt": "Expand (2*x + 3)**2" },
+  { "id": "RLVR-M2", "domain": "math", "prompt": "Expand (x - 4)*(x + 5)" },
+  { "id": "RLVR-M3", "domain": "math", "prompt": "Simplify (x**2 - 9)/(x - 3)" },
+  { "id": "RLVR-M4", "domain": "math", "prompt": "Determine whether (a + b)**2 = a**2 + 2*a*b + b**2 is a valid algebraic identity" },
+  { "id": "RLVR-M5", "domain": "math", "prompt": "Determine whether (x + y)**3 = x**3 + y**3 is a valid algebraic identity" },
+  { "id": "RLVR-V1", "domain": "verilog", "prompt": "Write a minimal Verilog module named mac_pe with clk, rst_n, a, b, and acc" },
+  { "id": "RLVR-V2", "domain": "verilog", "prompt": "Write a minimal Verilog module named relu_act with in_data and out_data" },
+  { "id": "RLVR-V3", "domain": "verilog", "prompt": "Write a minimal Verilog module named systolic_cell with clk, x_in, w_in, and y_out" }
+]
