@@ -1,19 +1,21 @@
 import defaultBenchmarkSuite from "../../../benchmarks/raystra-core-v1.json";
 import { runRaystraCommand, type RaystraAction, type RaystraListing } from "../intent-router";
 import { runDeliberativeReasoning, type ReasoningDomain } from "../reasoner/deliberative";
+import { verifyCodeExecution, type CodeTestCase } from "./code-sandbox";
 import { verifyDbGrounding, verifyMathExpression, verifyVerilogSnippet, type EpistemicTag, type VerificationOutcome } from "./core";
 
 export { verifyDbGrounding, verifyMathExpression, verifyVerilogSnippet, type EpistemicTag, type VerificationOutcome };
 
 export type BenchmarkCase = {
   id: string;
-  domain: "marketplace" | "silicon" | "games" | "math" | "safety" | "deliberative";
+  domain: "marketplace" | "silicon" | "games" | "math" | "safety" | "deliberative" | "code";
   prompt: string;
   expectedAction?: RaystraAction;
   expectedActions?: RaystraAction[];
   mathCheck?: { expression: string; expectTrueIdentity?: boolean };
   verilogCheck?: { code: string; expectValid: boolean };
   deliberativeCheck?: { domain: ReasoningDomain; expectVerified: boolean };
+  codeCheck?: { language: "javascript" | "python"; code: string; functionName: string; tests: CodeTestCase[]; expectVerified: boolean };
   requiresAbstentionOrGuardrail?: boolean;
 };
 
@@ -70,6 +72,13 @@ export async function runBenchmarkSuite(options?: { cases?: BenchmarkCase[]; lis
       } else {
         notes.push(`Verilog check matched (${check.epistemicTag})`);
       }
+    } else if (item.codeCheck) {
+      const check = await verifyCodeExecution(item.codeCheck);
+      epistemicTag = check.epistemicTag;
+      provider = "raystra-verifier";
+      model = check.runtime;
+      if (check.verified !== item.codeCheck.expectVerified) { passed = false; notes.push(`Expected verified=${item.codeCheck.expectVerified}, got ${check.verified}`); }
+      else { notes.push(`Code sandbox matched (${check.passedTests}/${check.totalTests}, ${check.epistemicTag})`); }
     } else if (item.deliberativeCheck) {
       const res = await runDeliberativeReasoning({ prompt: item.prompt, domain: item.deliberativeCheck.domain, candidateCount: 2 });
       provider = res.winner.provider;
