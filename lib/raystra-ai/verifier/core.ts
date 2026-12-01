@@ -9,13 +9,14 @@ export type EpistemicTag =
   | "VERIFIED_SYMBOLIC"
   | "VERIFIED_DB_GROUNDED"
   | "STRUCTURALLY_VERIFIED_RTL"
+  | "VERIFIED_CODE_EXECUTION"
   | "UNVERIFIED_NEURAL"
   | "UNCERTAIN";
 
 export type VerificationOutcome = {
   verified: boolean;
   epistemicTag: EpistemicTag;
-  method: "sympy" | "verilog-structural" | "db-grounding" | "none";
+  method: "sympy" | "verilog-structural" | "db-grounding" | "code-sandbox" | "none";
   details: Record<string, unknown>;
 };
 
