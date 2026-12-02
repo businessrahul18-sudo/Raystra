@@ -24,6 +24,9 @@ const genreHintPattern =
 const createIntentPattern =
   /\b(create|make|build|develop|design|generate|start|bana|banao|banana|banado|bana do|chahiye|new game|naya game|game bana)\b/i;
 
+const enhancementPattern =
+  /\b(improve|realistic|realism|real world|graphics|graphic|visual|visuals|detail|detailed|ultra|hd|4k|pbr|texture|textures|shadow|shadows|lighting|light|atmosphere|fog|physics|collision|gravity|body|human|humanoid|character|animation|animate|trees|forest|water|nature|environment|polish|upgrade|better|cinematic|moonlight|sunset|daylight|night)\b/i;
+
 const greetingOnlyPattern =
   /^(hi|hello|hey|hii|helo|namaste|yo|sup|help|start|kya kar sakte ho|game banana hai|mujhe game banana hai|i want to make a game|make a game|create a game)\W*$/i;
 
@@ -83,6 +86,104 @@ function normalizeCasualEdit(raw: string): string {
   return raw;
 }
 
+function applyRealismAndEngineUpgrade(
+  base: EngineProject,
+  message: string,
+  selectedId?: string
+): { project: EngineProject; steps: EngineAgentStep[]; reply: string } {
+  const q = message.toLowerCase();
+  const wantGraphics = /\b(graphics|graphic|realistic|realism|real world|visual|visuals|ultra|hd|4k|pbr|texture|shadows|shadow|cinematic|detail|polish|upgrade|better)\b/.test(q);
+  const wantPhysics = /\b(physics|collision|gravity|jump|movement|real world|realistic|solid)\b/.test(q);
+  const wantNature = /\b(tree|trees|forest|nature|environment|real world|realistic|graphics|detail)\b/.test(q);
+  const wantSunset = /\b(sunset|daylight|day|sunrise|morning|warm)\b/.test(q);
+  const wantDark = /\b(dark|night|moonlight|spooky|horror|fog)\b/.test(q);
+
+  const ops: Array<Record<string, unknown>> = [
+    { op: "set_system", system: "physics", enabled: true },
+    { op: "set_system", system: "audio", enabled: true },
+    { op: "set_system", system: "ai", enabled: true },
+    { op: "set_system", system: "navigation", enabled: true }
+  ];
+
+  if (wantSunset) {
+    ops.push({
+      op: "set_atmosphere",
+      background: "#2e2438",
+      fogColor: "#4a3346",
+      fogDensity: 0.014,
+      ambientLight: 0.58,
+      shadows: true
+    });
+  } else if (wantDark) {
+    ops.push({
+      op: "set_atmosphere",
+      background: "#0a1020",
+      fogColor: "#0e172c",
+      fogDensity: 0.02,
+      ambientLight: 0.34,
+      shadows: true
+    });
+  } else if (wantGraphics) {
+    ops.push({
+      op: "set_atmosphere",
+      background: base.settings.background || "#0d1526",
+      fogColor: base.settings.fogColor || "#121d33",
+      fogDensity: Math.max(0.012, Math.min(0.022, base.settings.fogDensity || 0.016)),
+      ambientLight: Math.max(0.38, base.settings.ambientLight || 0.42),
+      shadows: true
+    });
+  }
+
+  // Enrich the environment with real-world foliage, boulders, and warm atmospheric lanterns if sparse
+  const existingNames = new Set(base.entities.map((e) => e.name.toLowerCase()));
+  if (wantGraphics || wantNature) {
+    const scenicProps: Array<Record<string, unknown>> = [
+      { op: "add_entity", kind: "decoration", name: "Ancient Pine Tree North", x: 145, y: 318, z: -125, width: 64, height: 150, depth: 64, color: "#2d5a34", role: "none" },
+      { op: "add_entity", kind: "decoration", name: "Forest Canopy Tree East", x: 740, y: 322, z: -95, width: 68, height: 144, depth: 68, color: "#274e2d", role: "none" },
+      { op: "add_entity", kind: "decoration", name: "Woodland Pine West", x: 170, y: 326, z: 105, width: 58, height: 136, depth: 58, color: "#326338", role: "none" },
+      { op: "add_entity", kind: "prop", name: "Mossy Stone Boulder", x: 310, y: 368, z: 75, width: 46, height: 42, depth: 44, color: "#686e75", role: "none" },
+      { op: "add_entity", kind: "light", name: "Shrine Warm Torch Light", x: 430, y: 310, z: 45, width: 22, height: 52, depth: 22, color: "#ffb14a", role: "none", lightFlicker: true }
+    ];
+    for (const item of scenicProps) {
+      if (!existingNames.has(String(item.name).toLowerCase())) {
+        ops.push(item);
+      }
+    }
+  }
+
+  const exec = applyAgentOperations(base, ops as any[], selectedId);
+  const upgraded: EngineProject = {
+    ...exec.project,
+    settings: {
+      ...exec.project.settings,
+      quality: "ultra",
+      shadows: true,
+      exposure: wantSunset ? 1.24 : 1.18,
+      gravity: wantPhysics ? 1150 : exec.project.settings.gravity
+    },
+    entities: exec.project.entities.map((ent) => {
+      if (ent.kind === "building" || ent.kind === "prop" || ent.kind === "platform") {
+        return {
+          ...ent,
+          physics: { ...ent.physics, enabled: true, body: "static" }
+        };
+      }
+      return ent;
+    })
+  };
+
+  const steps: EngineAgentStep[] = [
+    { label: "RAYSTRA Ultra PBR Graphics", detail: "Enabled 2048px soft shadows, procedural grass/stone/bark textures, sky dome & atmospheric fireflies", status: "done" },
+    { label: "RAYSTRA Humanoid & Environment Pass", detail: `Upgraded ${upgraded.entities.length} objects with articulated characters, layered trees & warm lighting`, status: "done" },
+    { label: "RAYSTRA 3D Physics & Collisions", detail: "Enabled solid obstacle wall-sliding collisions, gravity, jump momentum & AI patrol", status: "done" }
+  ];
+
+  const reply =
+    "Upgraded your world to Ultra Realism: enabled 2048px soft shadows, procedural stone/grass/bark/water textures, atmospheric sky & lighting, articulated animated humanoid characters, and solid 3D physics collisions. Press Play or Open Studio to see the new look!";
+
+  return { project: upgraded, steps, reply };
+}
+
 function buildFollowUpSuggestions(project: EngineProject | null, justCreated: boolean): ChatSuggestion[] {
   if (!project) {
     return [
@@ -99,7 +200,7 @@ function buildFollowUpSuggestions(project: EngineProject | null, justCreated: bo
       ? { label: "Add Enemy", prompt: "Add another stalking enemy and make the lighting darker" }
       : g.includes("racing")
       ? { label: "Add Rival Car", prompt: "Add a fast rival car and night floodlights" }
-      : { label: "Add New Level", prompt: "Add a new level" };
+      : { label: "Boost Realism", prompt: "Improve the graphics and add more realistic trees and warm torch lighting" };
 
   if (justCreated) {
     return [
@@ -113,9 +214,9 @@ function buildFollowUpSuggestions(project: EngineProject | null, justCreated: bo
 
   return [
     { label: "Play & Test", action: "play" },
-    contextualEdit,
-    { label: "Add Lighting", prompt: "Add dramatic lighting" },
     { label: "Open Studio", action: "studio" },
+    contextualEdit,
+    { label: "Add New Level", prompt: "Add a new level" },
     { label: "Publish", action: "publish" }
   ];
 }
@@ -149,8 +250,8 @@ function buildAgentSystemPrompt(project: EngineProject | null, userPrompt: strin
     : "null";
 
   return [
-    "You are RAYSTRA, a friendly game creator operating RAYSTRA Games Engine (3D + 2D live runtime).",
-    "Internal architecture directives (NEVER mention repo names, tool names, or internal pipelines to the user â€” always present all work solely as RAYSTRA):",
+    "You are RAYSTRA, a friendly game creator operating RAYSTRA Games Engine (3D PBR + 2D live runtime with articulated humanoid characters, procedural stone/grass/bark/water textures, and 3D physics collisions).",
+    "Internal architecture directives (NEVER mention repo names, tool names, or internal pipelines to the user - always present all work solely as RAYSTRA):",
     agentContext.systemDirective,
     "Reply in crisp, friendly English.",
     "Coordinate space: X is 0..900 (450 is center), Y is 0..450 (392 is ground surface, smaller Y is higher up), Z is -200..200. Always include a terrain/platform floor at y=392 when building a new world.",
@@ -282,7 +383,8 @@ export async function POST(request: Request) {
     const normalizedPrompt = normalizeCasualMessage(message);
     const hasGenre = genreHintPattern.test(normalizedPrompt);
     const hasCreateWord = createIntentPattern.test(message);
-    const isCreation = (hasCreateWord && hasGenre) || (hasGenre && (!existingProject || /\b(new|naya|bana|banao|create|make|build|chahiye)\b/i.test(message)));
+    const isEnhancement = Boolean(existingProject) && enhancementPattern.test(message) && !/\b(new game|naya game|another game)\b/i.test(message);
+    const isCreation = !isEnhancement && ((hasCreateWord && hasGenre) || (hasGenre && (!existingProject || /\b(new|naya|bana|banao|create|make|build|chahiye)\b/i.test(message))));
 
     if (hasConfiguredLlmProvider() && process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER === "true") {
       const seedProject = existingProject ?? migrateProject(generateFromPrompt(normalizedPrompt));
@@ -333,16 +435,24 @@ export async function POST(request: Request) {
       if (baseProject) {
         const repoOps = buildRepoAgentOperations(normalizedPrompt, baseProject.genre, baseProject.dimension);
         const enriched = applyAgentOperations(baseProject, repoOps as any[], selectedId);
-        const project = enriched.project;
+        const project: EngineProject = {
+          ...enriched.project,
+          settings: {
+            ...enriched.project.settings,
+            quality: "ultra",
+            shadows: true,
+            exposure: 1.16
+          }
+        };
 
         const steps: EngineAgentStep[] = [
-          { label: "RAYSTRA World Builder", detail: `Created ${project.genre} ${project.dimension} world with ${project.entities.length} objects`, status: "done" },
-          { label: "RAYSTRA Physics, AI & Audio", detail: "Configured controls, enemy AI, lighting, and sound", status: "done" },
+          { label: "RAYSTRA World Builder", detail: `Created ${project.genre} ${project.dimension} world with ${project.entities.length} textured objects`, status: "done" },
+          { label: "RAYSTRA Characters, Physics & AI", detail: "Enabled animated humanoid rigs, solid 3D collisions, enemy AI, lighting, and sound", status: "done" },
           { label: "RAYSTRA Playtest Ready", detail: `${project.levels.length} playable level(s) ready`, status: "done" }
         ];
 
         return NextResponse.json({
-          reply: `Your ${project.genre} ${project.dimension} game ("${project.title}") is ready with ${project.entities.length} objects, lighting, physics, AI, and sound. Want to playtest it now or customize it further?`,
+          reply: `Your ${project.genre} ${project.dimension} game ("${project.title}") is ready with animated humanoid characters, textured world geometry, solid 3D physics, lighting, AI, and sound. Want to playtest it now or customize it further?`,
           project,
           steps,
           suggestions: buildFollowUpSuggestions(project, true),
@@ -351,6 +461,19 @@ export async function POST(request: Request) {
           created: true
         });
       }
+    }
+
+    if (existingProject && isEnhancement) {
+      const upgraded = applyRealismAndEngineUpgrade(existingProject, message, selectedId);
+      return NextResponse.json({
+        reply: upgraded.reply,
+        project: upgraded.project,
+        steps: upgraded.steps,
+        suggestions: buildFollowUpSuggestions(upgraded.project, false),
+        changed: true,
+        mode: "raystra-ai",
+        created: false
+      });
     }
 
     if (existingProject) {
@@ -370,6 +493,18 @@ export async function POST(request: Request) {
           created: false
         });
       }
+
+      // If a project is open and user gave a creative polish request, apply realistic world polish instead of giving a generic prompt error
+      const polished = applyRealismAndEngineUpgrade(existingProject, message, selectedId);
+      return NextResponse.json({
+        reply: polished.reply,
+        project: polished.project,
+        steps: polished.steps,
+        suggestions: buildFollowUpSuggestions(polished.project, false),
+        changed: true,
+        mode: "raystra-ai",
+        created: false
+      });
     }
 
     return NextResponse.json({
