@@ -76,15 +76,42 @@ type OrbitState = {
   lastY: number;
 };
 
+type VehicleRuntime = {
+  id: string;
+  entity: EngineEntity;
+  object: THREE.Object3D;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  yaw: number;
+  speed: number;
+  maxSpeed: number;
+  halfW: number;
+  halfH: number;
+};
+
+type DynamicPropRuntime = {
+  id: string;
+  object: THREE.Object3D;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  rotVel: THREE.Vector3;
+  halfSize: number;
+  mass: number;
+};
+
 type PlayRuntime = {
   active: boolean;
   status: "editor" | "playing" | "victory" | "defeat";
+  cameraMode: "third" | "first";
   playerId: string | null;
   playerObj: THREE.Object3D | null;
   playerHalfH: number;
   playerHalfW: number;
   playerSpeed: number;
   isVehicle: boolean;
+  activeVehicle: VehicleRuntime | null;
+  vehicles: VehicleRuntime[];
+  dynamicProps: DynamicPropRuntime[];
   pos: THREE.Vector3;
   vel: THREE.Vector3;
   yaw: number;
@@ -108,6 +135,42 @@ type PlayRuntime = {
   goals: Array<{ entity: EngineEntity; pos: THREE.Vector3; radius: number }>;
   collectibles: Array<{ entity: EngineEntity; object: THREE.Object3D; pos: THREE.Vector3; radius: number }>;
 };
+
+let lastVoiceTime = 0;
+function speakGameLine(text: string, audioEnabled: boolean): void {
+  if (!audioEnabled || typeof window === "undefined") return;
+  const now = performance.now();
+  if (now - lastVoiceTime < 2200) return;
+  lastVoiceTime = now;
+
+  void fetch("/api/games/voice", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text })
+  })
+    .then(async (res) => {
+      const ct = res.headers.get("content-type") || "";
+      if (ct.includes("audio/mpeg")) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.volume = 0.72;
+        audio.onended = () => URL.revokeObjectURL(url);
+        void audio.play().catch(() => URL.revokeObjectURL(url));
+        return;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.05;
+        utter.volume = 0.65;
+        window.speechSynthesis.speak(utter);
+      }
+    })
+    .catch(() => {
+      // silent fallback
+    });
+}
 
 type ViewportInstance = {
   renderer: THREE.WebGLRenderer;
@@ -999,12 +1062,16 @@ function emptyPlayRuntime(): PlayRuntime {
   return {
     active: false,
     status: "editor",
+    cameraMode: "third",
     playerId: null,
     playerObj: null,
     playerHalfH: 1.2,
     playerHalfW: 0.75,
     playerSpeed: 9,
     isVehicle: false,
+    activeVehicle: null,
+    vehicles: [],
+    dynamicProps: [],
     pos: new THREE.Vector3(),
     vel: new THREE.Vector3(),
     yaw: 0,
@@ -1238,6 +1305,44 @@ function getOrCreateViewport(canvas: HTMLCanvasElement, project: EngineProject):
       if (instance.play.flashlight) instance.play.flashlight.visible = instance.play.flashlightOn;
       instance.options.onEvent?.(instance.play.flashlightOn ? "Flashlight ON" : "Flashlight OFF");
     }
+    if (instance.play.active && k === "v" && !ev.repeat) {
+      instance.play.cameraMode = instance.play.cameraMode === "third" ? "first" : "third";
+      if (instance.play.playerObj && !instance.play.activeVehicle) {
+        instance.play.playerObj.visible = instance.play.cameraMode === "third";
+      }
+      instance.options.onEvent?.(instance.play.cameraMode === "first" ? "First-Person Camera" : "Third-Person Camera");
+    }
+    if (instance.play.active && k === "e" && !ev.repeat && !instance.play.isVehicle) {
+      const p = instance.play;
+      if (p.activeVehicle) {
+        const v = p.activeVehicle;
+        p.pos.set(v.pos.x - Math.cos(v.yaw) * (v.halfW + 1.15), v.pos.y + 0.4, v.pos.z + Math.sin(v.yaw) * (v.halfW + 1.15));
+        p.vel.set(0, 0, 0);
+        p.activeVehicle = null;
+        if (p.playerObj) {
+          p.playerObj.position.copy(p.pos);
+          p.playerObj.visible = p.cameraMode === "third";
+        }
+        instance.options.onEvent?.(`Exited ${v.entity.name}`);
+      } else if (p.vehicles.length > 0) {
+        let nearest: VehicleRuntime | null = null;
+        let bestDist = 5.2;
+        for (const v of p.vehicles) {
+          const dist = p.pos.distanceTo(v.pos);
+          if (dist < bestDist) {
+            bestDist = dist;
+            nearest = v;
+          }
+        }
+        if (nearest) {
+          p.activeVehicle = nearest;
+          p.pos.copy(nearest.pos);
+          p.yaw = nearest.yaw;
+          if (p.playerObj) p.playerObj.visible = false;
+          instance.options.onEvent?.(`Driving ${nearest.entity.name} (WASD drive, Space drift, V cam, E exit)`);
+        }
+      }
+    }
   };
   const onKeyUp = (ev: KeyboardEvent) => keys.delete(ev.key.toLowerCase());
 
@@ -1367,7 +1472,18 @@ function rebuildScene(instance: ViewportInstance, project: EngineProject, playin
       });
     }
 
-    if (e.kind === "building" || e.kind === "prop" || (e.kind === "decoration" && group.userData.isTree)) {
+    const isDynamicPhysicsProp = e.kind === "prop" && (/crate|barrel|box|cone|barrier|physics|ball/i.test(e.name) || Math.max(e.width, e.depth) <= 36);
+    if (isDynamicPhysicsProp) {
+      instance.play.dynamicProps.push({
+        id: e.id,
+        object: group,
+        pos: new THREE.Vector3(wx, wy, wz),
+        vel: new THREE.Vector3(),
+        rotVel: new THREE.Vector3(),
+        halfSize: Math.max(hw, hh, hd),
+        mass: Math.max(0.8, (e.width * e.height * e.depth) / 18000)
+      });
+    } else if (e.kind === "building" || e.kind === "prop" || (e.kind === "decoration" && group.userData.isTree)) {
       const shrink = group.userData.isTree ? 0.32 : 0.96;
       rawObstacles.push({
         id: e.id,
@@ -1376,6 +1492,21 @@ function rebuildScene(instance: ViewportInstance, project: EngineProject, playin
           minY: wy - hh, maxY: wy + hh,
           minZ: wz - hd * shrink, maxZ: wz + hd * shrink
         }
+      });
+    }
+
+    if (e.kind === "vehicle") {
+      instance.play.vehicles.push({
+        id: e.id,
+        entity: e,
+        object: group,
+        pos: new THREE.Vector3(wx, wy, wz),
+        vel: new THREE.Vector3(),
+        yaw: (e.rotationY * Math.PI) / 180,
+        speed: 0,
+        maxSpeed: Math.max(15, (e.behavior.speed || 300) * SCALE),
+        halfW: Math.max(hw, hd) * 0.78,
+        halfH: hh
       });
     }
 
@@ -1476,82 +1607,176 @@ function stepPlaySimulation(instance: ViewportInstance, project: EngineProject, 
   const moveZ = (k.has("s") || k.has("arrowdown") ? 1 : 0) - (k.has("w") || k.has("arrowup") ? 1 : 0);
   const sprinting = k.has("shift");
   const crouching = k.has("c") || k.has("control");
-
-  const speedMult = sprinting ? 1.52 : crouching ? 0.52 : 1.0;
-  const targetSpeed = play.playerSpeed * speedMult;
-
-  if (moveX !== 0 || moveZ !== 0) {
-    const len = Math.hypot(moveX, moveZ);
-    const nx = moveX / len;
-    const nz = moveZ / len;
-    const accel = Math.min(1, dt * 11);
-    play.vel.x += (nx * targetSpeed - play.vel.x) * accel;
-    play.vel.z += (nz * targetSpeed - play.vel.z) * accel;
-
-    const desiredYaw = Math.atan2(nx, nz);
-    let diff = desiredYaw - play.yaw;
-    while (diff > Math.PI) diff -= Math.PI * 2;
-    while (diff < -Math.PI) diff += Math.PI * 2;
-    play.yaw += diff * Math.min(1, dt * 12);
-
-    play.footstepTimer -= dt;
-    if (play.grounded && play.footstepTimer <= 0) {
-      const loudness = sprinting ? 1.0 : crouching ? 0.18 : 0.55;
-      if (project.systems.audio) engineAudio.playFootstep(loudness);
-      play.lastNoisePos = play.pos.clone();
-      play.lastNoiseRadius = sprinting ? 18 : crouching ? 3.5 : 10;
-      play.lastNoiseTime = nowSec;
-      play.footstepTimer = sprinting ? 0.27 : crouching ? 0.56 : 0.38;
-    }
-  } else {
-    const damping = Math.max(0, 1 - dt * 10);
-    play.vel.x *= damping;
-    play.vel.z *= damping;
-  }
-
-  if (play.grounded) play.coyoteTimer = 0.12;
-  else play.coyoteTimer = Math.max(0, play.coyoteTimer - dt);
-
-  if (k.has(" ") && play.coyoteTimer > 0 && !play.isVehicle) {
-    play.vel.y = Math.max(9.8, Math.sqrt(2 * (project.settings.gravity * SCALE) * 2.2));
-    play.grounded = false;
-    play.coyoteTimer = 0;
-  }
-
   const gravityWorld = (project.settings.gravity || 1100) * SCALE * 0.45;
-  play.vel.y -= gravityWorld * dt;
 
-  // Solid horizontal obstacle collisions with smooth wall sliding
-  resolveHorizontalMove(play.pos, play.vel.x * dt, play.vel.z * dt, play.playerHalfW, play.playerHalfH, play.obstacles);
-  play.pos.y += play.vel.y * dt;
+  if (play.activeVehicle) {
+    const v = play.activeVehicle;
+    const throttle = (k.has("w") || k.has("arrowup") ? 1 : 0) - (k.has("s") || k.has("arrowdown") ? 1 : 0);
+    const steer = (k.has("a") || k.has("arrowleft") ? 1 : 0) - (k.has("d") || k.has("arrowright") ? 1 : 0);
+    const handbrake = k.has(" ");
 
-  // Floor & elevated platform collision
-  play.grounded = false;
-  for (const box of play.floors) {
-    const withinXZ =
-      play.pos.x + play.playerHalfW > box.minX &&
-      play.pos.x - play.playerHalfW < box.maxX &&
-      play.pos.z + play.playerHalfW > box.minZ &&
-      play.pos.z - play.playerHalfW < box.maxZ;
-    const feetY = play.pos.y - play.playerHalfH;
-    if (withinXZ && play.vel.y <= 0 && feetY <= box.maxY + 0.18 && feetY >= box.minY - 1.2) {
-      play.pos.y = box.maxY + play.playerHalfH;
-      play.vel.y = 0;
-      play.grounded = true;
+    if (throttle !== 0) {
+      v.speed += throttle * (throttle > 0 ? 22 : 16) * dt;
+    } else {
+      v.speed *= Math.max(0, 1 - dt * 2.4);
     }
+    if (handbrake) v.speed *= Math.max(0, 1 - dt * 4.5);
+    v.speed = Math.max(-v.maxSpeed * 0.45, Math.min(v.maxSpeed, v.speed));
+
+    if (Math.abs(v.speed) > 0.25) {
+      const turnRate = (handbrake ? 3.1 : 2.15) * Math.min(1, Math.abs(v.speed) / 5);
+      v.yaw += steer * turnRate * dt * (v.speed >= 0 ? 1 : -1);
+    }
+
+    const fwdX = Math.sin(v.yaw);
+    const fwdZ = Math.cos(v.yaw);
+    const grip = handbrake ? 2.2 : 6.5;
+    v.vel.x += (fwdX * v.speed - v.vel.x) * Math.min(1, dt * grip);
+    v.vel.z += (fwdZ * v.speed - v.vel.z) * Math.min(1, dt * grip);
+
+    const prevX = v.pos.x;
+    const prevZ = v.pos.z;
+    resolveHorizontalMove(v.pos, v.vel.x * dt, v.vel.z * dt, v.halfW, v.halfH, play.obstacles);
+    if (Math.abs(v.pos.x - prevX) < Math.abs(v.vel.x * dt) * 0.35 || Math.abs(v.pos.z - prevZ) < Math.abs(v.vel.z * dt) * 0.35) {
+      v.speed *= -0.22;
+    }
+
+    v.object.position.copy(v.pos);
+    v.object.rotation.y = v.yaw - Math.PI / 2;
+    play.pos.copy(v.pos);
+    play.vel.copy(v.vel);
+    play.yaw = v.yaw;
+    play.grounded = true;
+  } else {
+    const speedMult = sprinting ? 1.52 : crouching ? 0.52 : 1.0;
+    const targetSpeed = play.playerSpeed * speedMult;
+
+    if (play.cameraMode === "first") {
+      const turn = (k.has("a") || k.has("arrowleft") ? 1 : 0) - (k.has("d") || k.has("arrowright") ? 1 : 0);
+      play.yaw += turn * 2.4 * dt;
+      const fwd = (k.has("w") || k.has("arrowup") ? 1 : 0) - (k.has("s") || k.has("arrowdown") ? 1 : 0);
+      if (fwd !== 0) {
+        const accel = Math.min(1, dt * 11);
+        play.vel.x += (Math.sin(play.yaw) * fwd * targetSpeed - play.vel.x) * accel;
+        play.vel.z += (Math.cos(play.yaw) * fwd * targetSpeed - play.vel.z) * accel;
+      } else {
+        const damping = Math.max(0, 1 - dt * 10);
+        play.vel.x *= damping;
+        play.vel.z *= damping;
+      }
+    } else if (moveX !== 0 || moveZ !== 0) {
+      const len = Math.hypot(moveX, moveZ);
+      const nx = moveX / len;
+      const nz = moveZ / len;
+      const accel = Math.min(1, dt * 11);
+      play.vel.x += (nx * targetSpeed - play.vel.x) * accel;
+      play.vel.z += (nz * targetSpeed - play.vel.z) * accel;
+
+      const desiredYaw = Math.atan2(nx, nz);
+      let diff = desiredYaw - play.yaw;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      play.yaw += diff * Math.min(1, dt * 12);
+    } else {
+      const damping = Math.max(0, 1 - dt * 10);
+      play.vel.x *= damping;
+      play.vel.z *= damping;
+    }
+
+    const movingOnFoot = Math.hypot(play.vel.x, play.vel.z) > 0.6;
+    if (movingOnFoot) {
+      play.footstepTimer -= dt;
+      if (play.grounded && play.footstepTimer <= 0) {
+        const loudness = sprinting ? 1.0 : crouching ? 0.18 : 0.55;
+        if (project.systems.audio) engineAudio.playFootstep(loudness);
+        play.lastNoisePos = play.pos.clone();
+        play.lastNoiseRadius = sprinting ? 18 : crouching ? 3.5 : 10;
+        play.lastNoiseTime = nowSec;
+        play.footstepTimer = sprinting ? 0.27 : crouching ? 0.56 : 0.38;
+      }
+    }
+
+    if (play.grounded) play.coyoteTimer = 0.12;
+    else play.coyoteTimer = Math.max(0, play.coyoteTimer - dt);
+
+    if (k.has(" ") && play.coyoteTimer > 0 && !play.isVehicle) {
+      play.vel.y = Math.max(9.8, Math.sqrt(2 * (project.settings.gravity * SCALE) * 2.2));
+      play.grounded = false;
+      play.coyoteTimer = 0;
+    }
+
+    play.vel.y -= gravityWorld * dt;
+    resolveHorizontalMove(play.pos, play.vel.x * dt, play.vel.z * dt, play.playerHalfW, play.playerHalfH, play.obstacles);
+    play.pos.y += play.vel.y * dt;
+
+    play.grounded = false;
+    for (const box of play.floors) {
+      const withinXZ =
+        play.pos.x + play.playerHalfW > box.minX &&
+        play.pos.x - play.playerHalfW < box.maxX &&
+        play.pos.z + play.playerHalfW > box.minZ &&
+        play.pos.z - play.playerHalfW < box.maxZ;
+      const feetY = play.pos.y - play.playerHalfH;
+      if (withinXZ && play.vel.y <= 0 && feetY <= box.maxY + 0.18 && feetY >= box.minY - 1.2) {
+        play.pos.y = box.maxY + play.playerHalfH;
+        play.vel.y = 0;
+        play.grounded = true;
+      }
+    }
+
+    if (play.pos.y < -12) {
+      play.pos.set(0, 6, 0);
+      play.vel.set(0, 0, 0);
+      instance.options.onEvent?.("Player respawned inside level bounds");
+    }
+
+    play.playerObj.position.copy(play.pos);
+    play.playerObj.rotation.y = play.isVehicle ? play.yaw - Math.PI / 2 : play.yaw;
+    play.playerObj.visible = play.cameraMode === "third";
+
+    const horizSpeed = Math.hypot(play.vel.x, play.vel.z);
+    animateHumanoidRig(play.playerObj, horizSpeed, nowSec, crouching, 0);
   }
 
-  if (play.pos.y < -12) {
-    play.pos.set(0, 6, 0);
-    play.vel.set(0, 0, 0);
-    instance.options.onEvent?.("Player respawned inside level bounds");
+  // Simulate dynamic rigid-body physics props (crates, barrels, cones)
+  const actorRadius = play.activeVehicle ? play.activeVehicle.halfW + 0.6 : play.playerHalfW + 0.3;
+  for (const prop of play.dynamicProps) {
+    const dx = prop.pos.x - play.pos.x;
+    const dz = prop.pos.z - play.pos.z;
+    const dist = Math.hypot(dx, dz);
+    const minDist = actorRadius + prop.halfSize;
+    if (dist > 0.001 && dist < minDist && Math.abs(prop.pos.y - play.pos.y) < 2.2) {
+      const nx = dx / dist;
+      const nz = dz / dist;
+      const impact = Math.max(4.5, Math.hypot(play.vel.x, play.vel.z) * (play.activeVehicle ? 1.45 : 0.95));
+      prop.vel.x += (nx * impact) / prop.mass;
+      prop.vel.z += (nz * impact) / prop.mass;
+      prop.vel.y = Math.max(prop.vel.y, (play.activeVehicle ? 4.8 : 2.2) / prop.mass);
+      prop.rotVel.set((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+      prop.pos.x += nx * (minDist - dist);
+      prop.pos.z += nz * (minDist - dist);
+    }
+
+    prop.vel.y -= gravityWorld * dt;
+    resolveHorizontalMove(prop.pos, prop.vel.x * dt, prop.vel.z * dt, prop.halfSize, prop.halfSize, play.obstacles);
+    prop.pos.y += prop.vel.y * dt;
+
+    for (const box of play.floors) {
+      const feetY = prop.pos.y - prop.halfSize;
+      if (prop.pos.x > box.minX && prop.pos.x < box.maxX && prop.pos.z > box.minZ && prop.pos.z < box.maxZ && feetY <= box.maxY && prop.vel.y < 0) {
+        prop.pos.y = box.maxY + prop.halfSize;
+        prop.vel.y = Math.abs(prop.vel.y) > 2.2 ? -prop.vel.y * 0.32 : 0;
+        prop.vel.x *= Math.max(0, 1 - dt * 3.8);
+        prop.vel.z *= Math.max(0, 1 - dt * 3.8);
+        prop.rotVel.multiplyScalar(Math.max(0, 1 - dt * 4.5));
+      }
+    }
+
+    prop.object.position.copy(prop.pos);
+    prop.object.rotation.x += prop.rotVel.x * dt;
+    prop.object.rotation.y += prop.rotVel.y * dt;
+    prop.object.rotation.z += prop.rotVel.z * dt;
   }
-
-  play.playerObj.position.copy(play.pos);
-  play.playerObj.rotation.y = play.isVehicle ? play.yaw - Math.PI / 2 : play.yaw;
-
-  const horizSpeed = Math.hypot(play.vel.x, play.vel.z);
-  animateHumanoidRig(play.playerObj, horizSpeed, nowSec, crouching, 0);
 
   if (play.flashlight && play.flashlightTarget) {
     const dirX = Math.sin(play.yaw);
@@ -1560,9 +1785,22 @@ function stepPlaySimulation(instance: ViewportInstance, project: EngineProject, 
     play.flashlightTarget.position.set(play.pos.x + dirX * 11, play.pos.y, play.pos.z + dirZ * 11);
   }
 
-  const desiredCam = new THREE.Vector3(play.pos.x - Math.sin(play.yaw) * 10.5, play.pos.y + 5.8, play.pos.z + 12.5);
-  instance.camera.position.lerp(desiredCam, Math.min(1, dt * 5.2));
-  instance.camera.lookAt(play.pos.x, play.pos.y + 0.85, play.pos.z);
+  // First-Person vs Third-Person Camera
+  const fwdX = Math.sin(play.yaw);
+  const fwdZ = Math.cos(play.yaw);
+  if (play.cameraMode === "first") {
+    const eyeY = play.activeVehicle ? play.pos.y + 1.05 : play.pos.y + play.playerHalfH * 0.68;
+    const eyeX = play.pos.x + fwdX * (play.activeVehicle ? 0.45 : 0.2);
+    const eyeZ = play.pos.z + fwdZ * (play.activeVehicle ? 0.45 : 0.2);
+    instance.camera.position.set(eyeX, eyeY, eyeZ);
+    instance.camera.lookAt(eyeX + fwdX * 14, eyeY - 0.18, eyeZ + fwdZ * 14);
+  } else {
+    const backDist = play.activeVehicle ? 11.5 : 9.5;
+    const camHeight = play.activeVehicle ? 4.8 : 5.4;
+    const desiredCam = new THREE.Vector3(play.pos.x - fwdX * backDist, play.pos.y + camHeight, play.pos.z - fwdZ * backDist);
+    instance.camera.position.lerp(desiredCam, Math.min(1, dt * 6));
+    instance.camera.lookAt(play.pos.x + fwdX * 2.5, play.pos.y + 0.9, play.pos.z + fwdZ * 2.5);
+  }
 
   for (const item of play.collectibles) {
     if (play.collectedIds.has(item.entity.id)) continue;
@@ -1572,7 +1810,7 @@ function stepPlaySimulation(instance: ViewportInstance, project: EngineProject, 
       play.score += 25;
       play.inventory.push(item.entity.name);
       if (project.systems.audio) engineAudio.playPickup();
-      instance.options.onEvent?.(`Collected ${item.entity.name}`);
+      instance.options.onEvent?.(`Completed ${item.entity.name}`); speakGameLine(`Objective completed: ${item.entity.name}`, project.systems.audio);
     }
   }
 
@@ -1581,7 +1819,7 @@ function stepPlaySimulation(instance: ViewportInstance, project: EngineProject, 
       play.status = "victory";
       play.score += 100;
       if (project.systems.audio) engineAudio.playVictory();
-      instance.options.onEvent?.(`Reached ${goal.entity.name} - Level Complete!`);
+      instance.options.onEvent?.(`Reached ${goal.entity.name} - Mission Complete!`); speakGameLine("Mission complete. Excellent work.", project.systems.audio);
       return;
     }
   }

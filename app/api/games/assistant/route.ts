@@ -19,10 +19,13 @@ type ChatSuggestion = {
 };
 
 const genreHintPattern =
-  /\b(horror|scary|darawna|daravna|bhoot|ghost|hospital|haunted|zombie|racing|race|car|gadi|bike|hypercar|circuit|track|rpg|adventure|forest|jungle|ramayana|ramayan|platformer|jump|shooter|gun|fps|survival|puzzle|action|fighting|stealth|open world|sandbox|space|neon|sci-fi|surprise)\b/i;
+  /\b(gta|grand theft|open world|open-world|city|crime|gang|police|missions|mission|horror|scary|darawna|daravna|bhoot|ghost|hospital|haunted|zombie|racing|race|car|cars|gadi|bike|hypercar|circuit|track|rpg|adventure|forest|jungle|ramayana|ramayan|platformer|jump|shooter|gun|fps|survival|puzzle|action|fighting|stealth|sandbox|space|neon|sci-fi|surprise)\b/i;
 
 const createIntentPattern =
   /\b(create|make|build|develop|design|generate|start|bana|banao|banana|banado|bana do|chahiye|new game|naya game|game bana)\b/i;
+
+const openWorldCityPattern =
+  /\b(gta|grand theft|open world|open-world|city|multiple cars|missions|police|crime|vice|los santos|street|urban)\b/i;
 
 const enhancementPattern =
   /\b(improve|realistic|realism|real world|graphics|graphic|visual|visuals|detail|detailed|ultra|hd|4k|pbr|texture|textures|shadow|shadows|lighting|light|atmosphere|fog|physics|collision|gravity|body|human|humanoid|character|animation|animate|trees|forest|water|nature|environment|polish|upgrade|better|cinematic|moonlight|sunset|daylight|night)\b/i;
@@ -66,7 +69,7 @@ function normalizeCasualMessage(raw: string): string {
     return `${t} (3D adventure game)`;
   }
   if (/\b(surprise|kuch bhi|koi bhi|random|cool game)\b/.test(lower)) {
-    return "Create a 3D neon sci-fi survival adventure game with glowing portals, moving guards, collectibles and dramatic lighting";
+    return "Create a 3D open world city action game with multiple cars, missions, and realistic physics";
   }
   return t;
 }
@@ -77,13 +80,94 @@ function normalizeCasualEdit(raw: string): string {
   if (/\b(ruko|stop karo|band karo|pause)\b/.test(lower)) return "stop";
   if (/\b(dark|andhera|raat|night|scary|spooky|fog|dhund)\b/.test(lower)) return "make it darker with atmospheric fog";
   if (/\b(bright|ujala|din|daylight|sunny|roshni)\b/.test(lower)) return "add bright light";
-  if (/\b(monster|enemy|bhoot|zombie|dushman|villain|boss)\b/.test(lower)) return "add enemy";
+  if (/\b(monster|enemy|bhoot|zombie|dushman|villain|boss|police|guard)\b/.test(lower)) return "add enemy";
   if (/\b(car|gadi|gaadi|vehicle|bike)\b/.test(lower)) return "add vehicle";
-  if (/\b(coin|collectible|treasure|key|item|powerup)\b/.test(lower)) return "add collectible";
+  if (/\b(coin|collectible|treasure|key|item|powerup|mission)\b/.test(lower)) return "add collectible";
   if (/\b(light|lamp|torch|flashlight)\b/.test(lower)) return "add light";
   if (/\b(level|stage|floor|room|area)\b/.test(lower)) return "add level";
   if (/\b(platform|floor|bridge|wall)\b/.test(lower)) return "add platform";
   return raw;
+}
+
+function buildOpenWorldCityProject(rawPrompt: string, selectedId?: string): EngineProject | null {
+  const seed = migrateProject(generateFromPrompt("Create a 3D open world city action game"));
+  if (!seed) return null;
+
+  const isNight = /\b(night|neon|vice|dark|midnight)\b/i.test(rawPrompt);
+  const title = /\bgta\b/i.test(rawPrompt) ? "Vice Metro Open World" : "Metro Open World 3D";
+
+  const cityOps: Array<Record<string, unknown>> = [
+    { op: "set_project_meta", title, genre: "Open World", dimension: "3D", clearEntities: true },
+    {
+      op: "set_atmosphere",
+      background: isNight ? "#0d1324" : "#22344d",
+      fogColor: isNight ? "#121b30" : "#2c415e",
+      fogDensity: isNight ? 0.014 : 0.009,
+      ambientLight: isNight ? 0.44 : 0.72,
+      gravity: 1150,
+      shadows: true
+    },
+    { op: "set_system", system: "physics", enabled: true },
+    { op: "set_system", system: "audio", enabled: true },
+    { op: "set_system", system: "ai", enabled: true },
+    { op: "set_system", system: "navigation", enabled: true },
+
+    // Large City Road & Ground Surface (y=392 top surface)
+    { op: "add_entity", kind: "terrain", name: "Downtown Asphalt Boulevard", x: -240, y: 392, z: 0, width: 1380, height: 58, depth: 760, color: "#323741", role: "none" },
+
+    // Player starts on foot right next to drivable cars
+    { op: "add_entity", kind: "player", name: "City Protagonist", x: 410, y: 336, z: 42, width: 32, height: 56, depth: 32, color: "#2d7ff9", role: "player", speed: 205 },
+
+    // Multiple Drivable Cars (Press E near any car to drive/exit, V for 1st/3rd person!)
+    { op: "add_entity", kind: "vehicle", name: "Crimson GT Supercar", x: 475, y: 356, z: 38, width: 82, height: 36, depth: 44, color: "#dc2626", role: "none", speed: 340 },
+    { op: "add_entity", kind: "vehicle", name: "Sunset Muscle Coupe", x: 250, y: 356, z: -28, width: 80, height: 36, depth: 42, color: "#f59e0b", role: "none", speed: 310 },
+    { op: "add_entity", kind: "vehicle", name: "Metro Police Interceptor", x: 640, y: 356, z: -34, width: 84, height: 38, depth: 44, color: "#1e3a8a", role: "none", speed: 330 },
+    { op: "add_entity", kind: "vehicle", name: "Stealth Street SUV", x: 140, y: 356, z: 95, width: 86, height: 42, depth: 46, color: "#10b981", role: "none", speed: 285 },
+
+    // City Skyline & Architectural Blocks (solid physics colliders)
+    { op: "add_entity", kind: "building", name: "Downtown Tower Plaza", x: 90, y: 192, z: -185, width: 145, height: 200, depth: 120, color: "#4f5866", role: "none" },
+    { op: "add_entity", kind: "building", name: "Harbor Hotel Highrise", x: 350, y: 162, z: -195, width: 165, height: 230, depth: 125, color: "#5b6472", role: "none" },
+    { op: "add_entity", kind: "building", name: "Central Bank Building", x: 625, y: 202, z: -185, width: 155, height: 190, depth: 120, color: "#4a5360", role: "none" },
+    { op: "add_entity", kind: "building", name: "Waterfront Warehouse", x: 780, y: 262, z: 125, width: 145, height: 130, depth: 110, color: "#5c4d42", role: "none" },
+    { op: "add_entity", kind: "building", name: "Southside Garage", x: 40, y: 272, z: 165, width: 130, height: 120, depth: 105, color: "#4e545e", role: "none" },
+
+    // Street Trees & Palm/Pine Foliage
+    { op: "add_entity", kind: "decoration", name: "Boulevard Pine Tree East", x: 560, y: 292, z: 125, width: 52, height: 100, depth: 52, color: "#2d6a3e", role: "none" },
+    { op: "add_entity", kind: "decoration", name: "Boulevard Pine Tree West", x: 275, y: 292, z: 135, width: 52, height: 100, depth: 52, color: "#2d6a3e", role: "none" },
+
+    // Dynamic Rigid-Body Physics Props (pushable/rammable crates & street barriers)
+    { op: "add_entity", kind: "prop", name: "Physics Wood Crate A", x: 520, y: 364, z: 92, width: 28, height: 28, depth: 28, color: "#b47b44", role: "none" },
+    { op: "add_entity", kind: "prop", name: "Physics Wood Crate B", x: 552, y: 364, z: 96, width: 28, height: 28, depth: 28, color: "#a16b38", role: "none" },
+    { op: "add_entity", kind: "prop", name: "Street Hazard Barrel", x: 345, y: 364, z: 72, width: 24, height: 30, depth: 24, color: "#ea580c", role: "none" },
+    { op: "add_entity", kind: "prop", name: "Roadside Barrier Cone", x: 605, y: 366, z: 22, width: 24, height: 26, depth: 24, color: "#f97316", role: "none" },
+
+    // Streetlights
+    { op: "add_entity", kind: "light", name: "Avenue Streetlamp West", x: 280, y: 292, z: -95, width: 20, height: 100, depth: 20, color: "#ffd27d", role: "none", lightFlicker: false },
+    { op: "add_entity", kind: "light", name: "Avenue Streetlamp East", x: 610, y: 292, z: -95, width: 20, height: 100, depth: 20, color: "#ffd27d", role: "none", lightFlicker: false },
+    { op: "add_entity", kind: "light", name: "Neon Plaza Lamp", x: 450, y: 292, z: 120, width: 20, height: 100, depth: 20, color: "#38bdf8", role: "none", lightFlicker: true },
+
+    // NPCs & Patrol Rival Guards
+    { op: "add_entity", kind: "npc", name: "Mission Fixer Contact", x: 360, y: 336, z: 62, width: 32, height: 56, depth: 32, color: "#14b8a6", role: "none" },
+    { op: "add_entity", kind: "enemy", name: "Syndicate Patrol Guard", x: 700, y: 336, z: 58, width: 34, height: 58, depth: 34, color: "#ef4444", role: "patrol", speed: 105, detectionRadius: 190, hearingRadius: 230, attackRange: 44, damage: 15 },
+    { op: "add_entity", kind: "enemy", name: "District Security Unit", x: 185, y: 336, z: -72, width: 34, height: 58, depth: 34, color: "#dc2626", role: "patrol", speed: 110, detectionRadius: 185, hearingRadius: 220, attackRange: 44, damage: 15 },
+
+    // Missions: Collect 3 Mission Briefcases/Intel & Escape to Safehouse Portal
+    { op: "add_entity", kind: "collectible", name: "Mission 1: Bank Vault Keycard", x: 645, y: 358, z: -95, width: 28, height: 28, depth: 28, color: "#facc15", role: "collect" },
+    { op: "add_entity", kind: "collectible", name: "Mission 2: Encrypted City Drive", x: 215, y: 358, z: 128, width: 28, height: 28, depth: 28, color: "#38bdf8", role: "collect" },
+    { op: "add_entity", kind: "collectible", name: "Mission 3: Syndicate Cash Case", x: 735, y: 358, z: 95, width: 28, height: 28, depth: 28, color: "#4ade80", role: "collect" },
+    { op: "add_entity", kind: "goal", name: "Final Mission: Safehouse Extraction", x: 125, y: 344, z: 68, width: 46, height: 46, depth: 46, color: "#c084fc", role: "finish" }
+  ];
+
+  const exec = applyAgentOperations(seed, cityOps as any[], selectedId);
+  return {
+    ...exec.project,
+    settings: {
+      ...exec.project.settings,
+      quality: "ultra",
+      shadows: true,
+      exposure: 1.16
+    }
+  };
 }
 
 function applyRealismAndEngineUpgrade(
@@ -134,15 +218,13 @@ function applyRealismAndEngineUpgrade(
     });
   }
 
-  // Enrich the environment with real-world foliage, boulders, and warm atmospheric lanterns if sparse
   const existingNames = new Set(base.entities.map((e) => e.name.toLowerCase()));
-  if (wantGraphics || wantNature) {
+  if (wantGraphics || wantNature || wantPhysics) {
     const scenicProps: Array<Record<string, unknown>> = [
       { op: "add_entity", kind: "decoration", name: "Ancient Pine Tree North", x: 145, y: 318, z: -125, width: 64, height: 150, depth: 64, color: "#2d5a34", role: "none" },
       { op: "add_entity", kind: "decoration", name: "Forest Canopy Tree East", x: 740, y: 322, z: -95, width: 68, height: 144, depth: 68, color: "#274e2d", role: "none" },
-      { op: "add_entity", kind: "decoration", name: "Woodland Pine West", x: 170, y: 326, z: 105, width: 58, height: 136, depth: 58, color: "#326338", role: "none" },
-      { op: "add_entity", kind: "prop", name: "Mossy Stone Boulder", x: 310, y: 368, z: 75, width: 46, height: 42, depth: 44, color: "#686e75", role: "none" },
-      { op: "add_entity", kind: "light", name: "Shrine Warm Torch Light", x: 430, y: 310, z: 45, width: 22, height: 52, depth: 22, color: "#ffb14a", role: "none", lightFlicker: true }
+      { op: "add_entity", kind: "prop", name: "Physics Wood Crate", x: 360, y: 364, z: 68, width: 28, height: 28, depth: 28, color: "#b47b44", role: "none" },
+      { op: "add_entity", kind: "light", name: "Warm Atmospheric Lantern", x: 430, y: 310, z: 45, width: 22, height: 52, depth: 22, color: "#ffb14a", role: "none", lightFlicker: true }
     ];
     for (const item of scenicProps) {
       if (!existingNames.has(String(item.name).toLowerCase())) {
@@ -160,26 +242,16 @@ function applyRealismAndEngineUpgrade(
       shadows: true,
       exposure: wantSunset ? 1.24 : 1.18,
       gravity: wantPhysics ? 1150 : exec.project.settings.gravity
-    },
-    entities: exec.project.entities.map((ent) => {
-      if (ent.kind === "building" || ent.kind === "prop" || ent.kind === "platform") {
-        return {
-          ...ent,
-          physics: { ...ent.physics, enabled: true, body: "static" }
-        };
-      }
-      return ent;
-    })
+    }
   };
 
   const steps: EngineAgentStep[] = [
-    { label: "RAYSTRA Ultra PBR Graphics", detail: "Enabled 2048px soft shadows, procedural grass/stone/bark textures, sky dome & atmospheric fireflies", status: "done" },
-    { label: "RAYSTRA Humanoid & Environment Pass", detail: `Upgraded ${upgraded.entities.length} objects with articulated characters, layered trees & warm lighting`, status: "done" },
-    { label: "RAYSTRA 3D Physics & Collisions", detail: "Enabled solid obstacle wall-sliding collisions, gravity, jump momentum & AI patrol", status: "done" }
+    { label: "RAYSTRA Ultra PBR Graphics", detail: "Enabled 2048px soft shadows, procedural textures, sky dome & lighting", status: "done" },
+    { label: "RAYSTRA Rigid-Body Physics", detail: "Enabled pushable physics props, solid wall collisions, 1st/3rd person camera (V) & vehicle entry (E)", status: "done" }
   ];
 
   const reply =
-    "Upgraded your world to Ultra Realism: enabled 2048px soft shadows, procedural stone/grass/bark/water textures, atmospheric sky & lighting, articulated animated humanoid characters, and solid 3D physics collisions. Press Play or Open Studio to see the new look!";
+    "Upgraded your current game with Ultra PBR lighting, procedural textures, and dynamic 3D physics. Press V to toggle 1st/3rd person view, or E near any vehicle to drive!";
 
   return { project: upgraded, steps, reply };
 }
@@ -187,27 +259,29 @@ function applyRealismAndEngineUpgrade(
 function buildFollowUpSuggestions(project: EngineProject | null, justCreated: boolean): ChatSuggestion[] {
   if (!project) {
     return [
+      { label: "Open World City (GTA Style)", prompt: "Create a 3D GTA style open world city game with multiple cars, missions, and 1st/3rd person views" },
       { label: "Scary Hospital Escape", prompt: "Create a 3D abandoned hospital horror game with a stalking creature and dark corridors" },
       { label: "Night City Racing", prompt: "Create a 3D night city hypercar racing game with a rival car and floodlights" },
-      { label: "Mythic Forest Quest", prompt: "Create a 3D ancient forest temple adventure game with moonlight and a quest" },
-      { label: "Neon 2D Platformer", prompt: "Create a 2D neon sci-fi platformer with elevated platforms, coins, and a portal exit" }
+      { label: "Mythic Forest Quest", prompt: "Create a 3D ancient forest temple adventure game with moonlight and a quest" }
     ];
   }
 
   const g = project.genre.toLowerCase();
   const contextualEdit: ChatSuggestion =
-    g.includes("horror") || g.includes("survival")
+    g.includes("open") || g.includes("city")
+      ? { label: "Add Sports Car", prompt: "Add a fast sports car to the street" }
+      : g.includes("horror") || g.includes("survival")
       ? { label: "Add Enemy", prompt: "Add another stalking enemy and make the lighting darker" }
       : g.includes("racing")
       ? { label: "Add Rival Car", prompt: "Add a fast rival car and night floodlights" }
-      : { label: "Boost Realism", prompt: "Improve the graphics and add more realistic trees and warm torch lighting" };
+      : { label: "Boost Realism", prompt: "Improve the graphics and add dynamic physics props" };
 
   if (justCreated) {
     return [
       { label: "Play Game", action: "play" },
       { label: "Open Studio", action: "studio" },
       contextualEdit,
-      { label: "Darker & Foggy", prompt: "Make it darker with atmospheric fog" },
+      { label: "Night Mode", prompt: "Make it darker with atmospheric night fog" },
       { label: "Publish", action: "publish" }
     ];
   }
@@ -250,7 +324,7 @@ function buildAgentSystemPrompt(project: EngineProject | null, userPrompt: strin
     : "null";
 
   return [
-    "You are RAYSTRA, a friendly game creator operating RAYSTRA Games Engine (3D PBR + 2D live runtime with articulated humanoid characters, procedural stone/grass/bark/water textures, and 3D physics collisions).",
+    "You are RAYSTRA, a friendly game creator operating RAYSTRA Games Engine (3D PBR + 2D live runtime with articulated humanoid characters, drivable vehicles with E key, 1st/3rd person camera with V key, dynamic physics props, and AI patrols).",
     "Internal architecture directives (NEVER mention repo names, tool names, or internal pipelines to the user - always present all work solely as RAYSTRA):",
     agentContext.systemDirective,
     "Reply in crisp, friendly English.",
@@ -383,11 +457,19 @@ export async function POST(request: Request) {
     const normalizedPrompt = normalizeCasualMessage(message);
     const hasGenre = genreHintPattern.test(normalizedPrompt);
     const hasCreateWord = createIntentPattern.test(message);
-    const isEnhancement = Boolean(existingProject) && enhancementPattern.test(message) && !/\b(new game|naya game|another game)\b/i.test(message);
-    const isCreation = !isEnhancement && ((hasCreateWord && hasGenre) || (hasGenre && (!existingProject || /\b(new|naya|bana|banao|create|make|build|chahiye)\b/i.test(message))));
+    const explicitNewGame = /\b(create|make|build|develop|design|generate|start|bana|banao|banana|banado|bana do)\b[\s\S]{0,60}\b(a|an|new|naya|similar|like|3d|2d|open world|gta)?[\s\S]{0,40}\b(game|world|city|simulator)\b/i.test(message);
+
+    // CRITICAL FIX: Explicit new game creation ALWAYS takes priority over editing the old game!
+    const isCreation = explicitNewGame || (hasCreateWord && hasGenre) || (hasGenre && !existingProject);
+    const isEnhancement = !isCreation && Boolean(existingProject) && enhancementPattern.test(message);
 
     if (hasConfiguredLlmProvider() && process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER === "true") {
-      const seedProject = existingProject ?? migrateProject(generateFromPrompt(normalizedPrompt));
+      const seedProject = isCreation
+        ? (openWorldCityPattern.test(normalizedPrompt)
+            ? buildOpenWorldCityProject(normalizedPrompt, selectedId)
+            : migrateProject(generateFromPrompt(normalizedPrompt)))
+        : (existingProject ?? migrateProject(generateFromPrompt(normalizedPrompt)));
+
       const llm = await callRaystraLLM({
         temperature: 0.25,
         maxTokens: 1800,
@@ -408,29 +490,49 @@ export async function POST(request: Request) {
             typeof parsed.reply === "string" && parsed.reply.trim()
               ? parsed.reply.trim().slice(0, 4500)
               : exec.changed
-              ? "Done! RAYSTRA updated your game."
-              : "Got it! What would you like to add or adjust next?";
-
-          const cleanSteps: EngineAgentStep[] = [
-            { label: "RAYSTRA World & Mechanics", detail: `Updated ${exec.project.title} (${exec.project.entities.length} objects)`, status: "done" },
-            { label: "RAYSTRA Live Runtime", detail: "Ready to test in viewport", status: "done" }
-          ];
+              ? "Done! RAYSTRA built your update."
+              : "Got it! What would you like to customize next?";
 
           return NextResponse.json({
             reply: replyText,
-            project: exec.changed ? exec.project : null,
-            steps: cleanSteps,
-            suggestions: buildFollowUpSuggestions(exec.project, isCreation && exec.changed),
-            changed: exec.changed,
+            project: exec.changed || isCreation ? exec.project : null,
+            steps: [
+              { label: "RAYSTRA World & Physics", detail: `${exec.project.title} (${exec.project.entities.length} objects)`, status: "done" },
+              { label: "RAYSTRA Live Runtime", detail: "Press Play: WASD move, E enter/exit cars, V 1st/3rd person view", status: "done" }
+            ],
+            suggestions: buildFollowUpSuggestions(exec.project, isCreation),
+            changed: exec.changed || isCreation,
             play: exec.play,
             mode: "raystra-ai",
-            created: isCreation && exec.changed
+            created: isCreation
           });
         }
       }
     }
 
     if (isCreation) {
+      // Dedicated GTA / Open World City builder
+      if (openWorldCityPattern.test(normalizedPrompt)) {
+        const cityProject = buildOpenWorldCityProject(normalizedPrompt, selectedId);
+        if (cityProject) {
+          const steps: EngineAgentStep[] = [
+            { label: "RAYSTRA Open-World City", detail: `Built ${cityProject.title} with downtown skyline, asphalt roads, 4 drivable cars & street lighting`, status: "done" },
+            { label: "RAYSTRA Physics & Camera Systems", detail: "Enabled rigid-body pushable props, solid building collisions, car driving (E) & 1st/3rd person view (V)", status: "done" },
+            { label: "RAYSTRA Missions & AI", detail: "Added 3 mission objectives, Fixer NPC, patrol guards & Safehouse extraction", status: "done" }
+          ];
+
+          return NextResponse.json({
+            reply: `Created your brand new Open World 3D game ("${cityProject.title}") with 4 drivable cars, 3 playable missions, patrol AI, dynamic physics props, and 1st/3rd person views! Press Play: walk with WASD, press E near any car to drive/exit, Space for jump/drift, and V to switch between First-Person and Third-Person camera.`,
+            project: cityProject,
+            steps,
+            suggestions: buildFollowUpSuggestions(cityProject, true),
+            changed: true,
+            mode: "raystra-ai",
+            created: true
+          });
+        }
+      }
+
       const baseProject = migrateProject(generateFromPrompt(normalizedPrompt));
       if (baseProject) {
         const repoOps = buildRepoAgentOperations(normalizedPrompt, baseProject.genre, baseProject.dimension);
@@ -447,12 +549,12 @@ export async function POST(request: Request) {
 
         const steps: EngineAgentStep[] = [
           { label: "RAYSTRA World Builder", detail: `Created ${project.genre} ${project.dimension} world with ${project.entities.length} textured objects`, status: "done" },
-          { label: "RAYSTRA Characters, Physics & AI", detail: "Enabled animated humanoid rigs, solid 3D collisions, enemy AI, lighting, and sound", status: "done" },
+          { label: "RAYSTRA Characters, Physics & Views", detail: "Enabled animated humanoid rigs, rigid-body props, car driving (E) & 1st/3rd person camera (V)", status: "done" },
           { label: "RAYSTRA Playtest Ready", detail: `${project.levels.length} playable level(s) ready`, status: "done" }
         ];
 
         return NextResponse.json({
-          reply: `Your ${project.genre} ${project.dimension} game ("${project.title}") is ready with animated humanoid characters, textured world geometry, solid 3D physics, lighting, AI, and sound. Want to playtest it now or customize it further?`,
+          reply: `Created your new ${project.genre} ${project.dimension} game ("${project.title}") with animated characters, solid 3D physics, lighting, AI, and sound. Press Play to test (press V for 1st/3rd person view, E near cars to drive).`,
           project,
           steps,
           suggestions: buildFollowUpSuggestions(project, true),
@@ -479,13 +581,10 @@ export async function POST(request: Request) {
     if (existingProject) {
       const result = runCompoundLocalCommands(existingProject, message, selectedId);
       if (result.changed || result.play !== undefined) {
-        const cleanSteps: EngineAgentStep[] = [
-          { label: "RAYSTRA Live Update", detail: result.reply, status: "done" }
-        ];
         return NextResponse.json({
           reply: `${result.reply} What would you like to do next?`,
           project: result.changed ? result.project : null,
-          steps: cleanSteps,
+          steps: [{ label: "RAYSTRA Live Update", detail: result.reply, status: "done" }],
           suggestions: buildFollowUpSuggestions(result.project, false),
           changed: result.changed,
           play: result.play,
@@ -494,7 +593,6 @@ export async function POST(request: Request) {
         });
       }
 
-      // If a project is open and user gave a creative polish request, apply realistic world polish instead of giving a generic prompt error
       const polished = applyRealismAndEngineUpgrade(existingProject, message, selectedId);
       return NextResponse.json({
         reply: polished.reply,

@@ -84,6 +84,11 @@ type WorkbenchMessage = EngineChatMessage & {
 
 const STARTER_PROMPTS = [
   {
+    title: "Open World City (GTA Style)",
+    tag: "3D Open World",
+    prompt: "Create a 3D GTA style open world city game with multiple cars, missions, 1st and 3rd person views, and realistic physics."
+  },
+  {
     title: "Scary Hospital Escape",
     tag: "3D Horror",
     prompt: "Create a 3D abandoned hospital horror game with a stalking creature and dark corridors."
@@ -399,6 +404,18 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
     setTelemetry((t) => ({ ...t, status: "editor" }));
     setNotice("Returned to Editor Mode");
   }, []);
+
+  const startNewGameSession = () => {
+    setPlaying(false);
+    setOptionsOpen(false);
+    const blank = freshProject();
+    setProject(blank);
+    projectRef.current = blank;
+    setSelected(blank.entities[0]?.id ?? "");
+    setMessages([]);
+    setMode("chat");
+    setNotice("Started new game chat");
+  };
 
   const handleSuggestion = (item: ChatSuggestion) => {
     setOptionsOpen(false);
@@ -902,6 +919,9 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
               <Play size={13} /> Play
             </button>
           )}
+          <button type="button" className="av-btn" onClick={startNewGameSession} title="Start a brand new game">
+            + New Game
+          </button>
           <div className="av-options-wrap">
             <button
               type="button"
