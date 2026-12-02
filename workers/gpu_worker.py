@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 
 try:
@@ -38,7 +39,10 @@ def run_blender_glb_pipeline(prompt: str, out_glb: Path) -> dict:
         "    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=1.1, depth=2.2, location=(0, 2.1, 0))\n"
         "else:\n"
         "    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1.0, location=(0, 1.0, 0))\n"
-        f"bpy.ops.export_scene.gltf(filepath={json.dumps(str(out_glb))}, export_format=\"GLB\")\n"
+        "bpy.ops.object.select_all(action=\"SELECT\")\n"
+        "if bpy.context.selected_objects:\n"
+        "    bpy.context.view_layer.objects.active = bpy.context.selected_objects[0]\n"
+        f"bpy.ops.export_scene.gltf(filepath={json.dumps(str(out_glb))}, export_format=\"GLB\", use_selection=True)\n"
     )
     with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as tf:
         tf.write(py_script)
@@ -46,7 +50,7 @@ def run_blender_glb_pipeline(prompt: str, out_glb: Path) -> dict:
     try:
         subprocess.run([blender_bin, "--background", "--python", script_path], check=True, timeout=90)
         size_bytes = out_glb.stat().st_size if out_glb.exists() else 0
-        return {"status": "exported", "shape": shape_kind, "bytes": size_bytes, "prompt": prompt}
+        return {"status": "exported" if size_bytes > 0 else "empty-glb", "shape": shape_kind, "bytes": size_bytes, "prompt": prompt}
     except Exception as exc:
         return {"status": "blender-unavailable", "error": str(exc)}
     finally:
@@ -75,6 +79,7 @@ if modal is not None:
     @modal.fastapi_endpoint(method="POST")
     def dispatch(request_body: dict):
         job_type = request_body.get("jobType", "asset-3d")
+        job_id = request_body.get("jobId") or str(uuid.uuid4())
         prompt = request_body.get("prompt", "")
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_path = Path(tmpdir)
@@ -82,4 +87,4 @@ if modal is not None:
                 result = run_godot_headless_build(request_body.get("files", []), request_body.get("target", "web"), tmp_path)
             else:
                 result = run_blender_glb_pipeline(prompt, tmp_path / "asset.glb")
-            return {"worker": "modal-free-serverless", "jobId": request_body.get("jobId"), "jobType": job_type, "result": result}
+            return {"worker": "modal-free-serverless", "jobId": job_id, "jobType": job_type, "result": result}
