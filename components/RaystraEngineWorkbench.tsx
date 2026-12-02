@@ -1138,8 +1138,11 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
                 <div className="av-quick-chips">
                   <button className="av-chip" onClick={() => void sendPrompt("Create a 3D horror game in an abandoned hospital with 3 friends, puzzles, inventory and a supernatural creature")}>Hospital Horror 3D</button>
                   <button className="av-chip" onClick={() => void sendPrompt("Add a monster that follows the player, hears footsteps, searches the area, attacks and returns to patrol")}>+ Sound Monster AI</button>
-                  <button className="av-chip" onClick={() => void sendPrompt("Make it darker with fog")}>Dark + Fog</button>
+                  <button className="av-chip" onClick={() => void sendPrompt("Dark + Fog")}>Dark + Fog</button>
                   <button className="av-chip" onClick={() => void sendPrompt("Add a supercar")}>+ Supercar</button>
+                  <button className="av-chip" onClick={() => void sendPrompt("Add weapons and shooting combat")}>+ Weapons &amp; Combat</button>
+                  <button className="av-chip" onClick={() => void sendPrompt("Expand the city map with a new district, roads, buildings, vehicles and guards")}>Expand City Map</button>
+                  <button className="av-chip" onClick={() => void sendPrompt("Add a new level")}>+ New Level</button>
                 </div>
 
                 <div className="av-chat-footer">

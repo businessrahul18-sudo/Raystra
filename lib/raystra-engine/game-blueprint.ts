@@ -161,27 +161,153 @@ export function applySurgicalProjectEdit(
     };
   }
 
-  // 3. Expand world / make city or map larger
-  if (/\b(larger|bigger|expand|huge|massive|extend)\b/.test(lower) && /\b(city|world|map|terrain|ground|level)\b/.test(lower)) {
-    const entities = project.entities.map((e) => {
+  // 3. Real World & City Expansion (expands terrain AND spawns new district roads, buildings, vehicles, patrols & intel)
+  if (/\b(larger|bigger|expand|huge|massive|extend|district|sector)\b/.test(lower) && /\b(city|world|map|terrain|ground|level|open world)\b/.test(lower)) {
+    const sectorNum = project.entities.filter((e) => e.name.includes("North District")).length + 1;
+    const zOffset = -260 * sectorNum;
+    const expandedTerrain = project.entities.map((e) => {
       if (e.kind === "terrain" || e.kind === "platform") {
         return {
           ...e,
-          x: e.x - 180,
+          x: e.x - 220,
           width: Math.round(e.width * 1.45),
           depth: Math.round(e.depth * 1.45)
         };
       }
       return e;
     });
+
+    const mkId = (tag: string) => `exp_${tag}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const newDistrictEntities: EngineEntity[] = [
+      {
+        id: mkId("road"),
+        name: `North District Highway ${sectorNum}`,
+        kind: "platform",
+        x: -180,
+        y: 391,
+        z: zOffset,
+        width: 1260,
+        height: 18,
+        depth: 240,
+        rotationX: 0, rotationY: 0, rotationZ: 0,
+        color: "#2b313c",
+        visible: true, locked: false, layer: 1, parentId: null,
+        tags: ["road", "district"],
+        material: { roughness: 0.85, metalness: 0.08, emissive: "#000000", emissiveIntensity: 0, opacity: 1 },
+        physics: { enabled: true, body: "static", mass: 0, friction: 0.9, restitution: 0, isTrigger: false },
+        behavior: { role: "none", speed: 0, patrolDistance: 0 },
+        script: "",
+        assetUrl: null
+      },
+      {
+        id: mkId("tower"),
+        name: `North District Apex Tower ${sectorNum}`,
+        kind: "building",
+        x: 520,
+        y: 172,
+        z: zOffset - 70,
+        width: 165,
+        height: 220,
+        depth: 130,
+        rotationX: 0, rotationY: 0, rotationZ: 0,
+        color: "#475569",
+        visible: true, locked: false, layer: 1, parentId: null,
+        tags: ["building", "landmark"],
+        material: { roughness: 0.65, metalness: 0.25, emissive: "#0ea5e9", emissiveIntensity: 0.12, opacity: 1 },
+        physics: { enabled: true, body: "static", mass: 0, friction: 0.8, restitution: 0, isTrigger: false },
+        behavior: { role: "none", speed: 0, patrolDistance: 0 },
+        script: "",
+        assetUrl: null
+      },
+      {
+        id: mkId("car"),
+        name: `North District Interceptor GT ${sectorNum}`,
+        kind: "vehicle",
+        x: 360,
+        y: 356,
+        z: zOffset + 25,
+        width: 84,
+        height: 36,
+        depth: 44,
+        rotationX: 0, rotationY: 0, rotationZ: 0,
+        color: "#06b6d4",
+        visible: true, locked: false, layer: 1, parentId: null,
+        tags: ["vehicle", "drivable"],
+        material: { roughness: 0.28, metalness: 0.72, emissive: "#000000", emissiveIntensity: 0, opacity: 1 },
+        physics: { enabled: true, body: "dynamic", mass: 12, friction: 0.75, restitution: 0.1, isTrigger: false },
+        behavior: { role: "none", speed: 345, patrolDistance: 0 },
+        script: "",
+        assetUrl: null
+      },
+      {
+        id: mkId("guard"),
+        name: `North District Enforcer ${sectorNum}`,
+        kind: "enemy",
+        x: 680,
+        y: 336,
+        z: zOffset + 35,
+        width: 34,
+        height: 58,
+        depth: 34,
+        rotationX: 0, rotationY: 0, rotationZ: 0,
+        color: "#ef4444",
+        visible: true, locked: false, layer: 1, parentId: null,
+        tags: ["enemy", "patrol"],
+        material: { roughness: 0.55, metalness: 0.18, emissive: "#000000", emissiveIntensity: 0, opacity: 1 },
+        physics: { enabled: true, body: "dynamic", mass: 1, friction: 0.8, restitution: 0, isTrigger: false },
+        behavior: {
+          role: "patrol",
+          speed: 112,
+          patrolDistance: 140,
+          detectionRadius: 195,
+          hearingRadius: 230,
+          attackRange: 44,
+          damage: 14,
+          health: 100,
+          maxHealth: 100,
+          aiState: "patrol"
+        },
+        script: "",
+        assetUrl: null
+      },
+      {
+        id: mkId("intel"),
+        name: `North District Classified Case ${sectorNum}`,
+        kind: "collectible",
+        x: 445,
+        y: 358,
+        z: zOffset - 15,
+        width: 28,
+        height: 28,
+        depth: 28,
+        rotationX: 0, rotationY: 0, rotationZ: 0,
+        color: "#facc15",
+        visible: true, locked: false, layer: 1, parentId: null,
+        tags: ["mission", "collectible"],
+        material: { roughness: 0.3, metalness: 0.8, emissive: "#facc15", emissiveIntensity: 0.35, opacity: 1 },
+        physics: { enabled: true, body: "static", mass: 0, friction: 0.5, restitution: 0, isTrigger: true },
+        behavior: { role: "collect", speed: 0, patrolDistance: 0 },
+        script: "",
+        assetUrl: null
+      }
+    ];
+
+    const allEntities = [...expandedTerrain, ...newDistrictEntities];
+    const updatedLevels = project.levels.map((lvl, idx) =>
+      idx === 0 || lvl.id === project.activeLevelId
+        ? { ...lvl, entityIds: Array.from(new Set([...lvl.entityIds, ...newDistrictEntities.map((x) => x.id)])) }
+        : lvl
+    );
+
     return {
       project: {
         ...project,
-        entities,
-        milestones: [...project.milestones.slice(-8), "Expanded playable world bounds by 45%"]
+        entities: allEntities,
+        levels: updatedLevels,
+        milestones: [...project.milestones.slice(-8), `Built North District Sector ${sectorNum} (+5 entities)`]
       },
       applied: true,
-      reply: "Expanded the playable terrain and city bounds by 45% while preserving all existing characters, vehicles, and missions."
+      reply: `Built North District Sector ${sectorNum}: expanded playable ground bounds by 45% and added a new highway strip, Apex Tower landmark, drivable Interceptor GT, patrol guard, and mission briefcase (${allEntities.length} total objects).`
     };
   }
 

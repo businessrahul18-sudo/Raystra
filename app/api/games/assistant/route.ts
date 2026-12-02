@@ -533,7 +533,7 @@ export async function POST(request: Request) {
 
           const prod = orchestrateGameProduction(cityProject, normalizedPrompt);
           return NextResponse.json({
-            reply: `Created your brand new Open World 3D game ("${prod.project.title}") with 4 drivable cars, 3 playable missions, patrol AI, dynamic physics props, and 1st/3rd person views! Press Play: WASD move, E drive/exit cars, T talk to NPCs, and V toggle 1st/3rd person view.`,
+            reply: `Created your brand new Open World 3D game ("${prod.project.title}") with 4 drivable cars, 3 playable missions, patrol AI, dynamic physics props, and 1st/3rd person views! Press Play: WASD move, E drive/exit cars, Q fire weapon, T talk to NPCs, and V toggle 1st/3rd person view.`,
             project: prod.project,
             blueprint: prod.blueprint,
             departmentTasks: prod.tasks,
@@ -565,7 +565,7 @@ export async function POST(request: Request) {
 
         const prod = orchestrateGameProduction(completedGame, normalizedPrompt);
         return NextResponse.json({
-          reply: `Created your new ${prod.project.genre} ${prod.project.dimension} game ("${prod.project.title}") with animated characters, solid 3D physics, lighting, AI, and sound. Press Play to test (V: 1st/3rd cam, E: cars, T: talk to NPCs).`,
+          reply: `Created your new ${prod.project.genre} ${prod.project.dimension} game ("${prod.project.title}") with animated characters, solid 3D physics, lighting, AI, and sound. Press Play to test (Q: shoot, V: 1st/3rd cam, E: cars, T: talk NPCs).`,
           project: prod.project,
           blueprint: prod.blueprint,
           departmentTasks: prod.tasks,
@@ -576,6 +576,54 @@ export async function POST(request: Request) {
           created: true
         });
       }
+    }
+
+    if (existingProject && /\b(weapon|weapons|gun|guns|shoot|shooting|combat|blaster|rifle|sword|attack)\b/i.test(message) && !createIntentPattern.test(message)) {
+      const weaponOps: Array<Record<string, unknown>> = [
+        { op: "set_system", system: "physics", enabled: true },
+        { op: "set_system", system: "ai", enabled: true },
+        {
+          op: "upsert_script",
+          name: "PlayerCombatSystem.js",
+          source: `// Active Ranged & Melee Combat System (Press Q in Play Mode to Fire)\nexport const combatConfig = { fireKey: "KeyQ", damage: 40, cooldownSec: 0.28, projectileSpeed: 28 };`
+        }
+      ];
+      const hasEnemy = existingProject.entities.some((e) => e.kind === "enemy");
+      if (!hasEnemy) {
+        weaponOps.push({
+          op: "add_entity",
+          kind: "enemy",
+          name: "Armed Rival Sentinel",
+          x: 620,
+          y: 336,
+          z: 48,
+          width: 34,
+          height: 58,
+          depth: 34,
+          color: "#ef4444",
+          role: "patrol",
+          speed: 110,
+          detectionRadius: 190,
+          hearingRadius: 220,
+          attackRange: 44,
+          damage: 14
+        });
+      }
+      const appliedCombat = applyAgentOperations(existingProject, weaponOps as any[], selectedId);
+      const prod = orchestrateGameProduction(appliedCombat.project, message);
+      return NextResponse.json({
+        reply: `Equipped active combat loadout! Press Play and press Q to fire energy bolts at enemies (+50 Score per takedown).`,
+        project: prod.project,
+        blueprint: prod.blueprint,
+        departmentTasks: prod.tasks,
+        steps: [
+          { label: "Weapon & Combat Loadout", detail: "Activated Q-key projectile combat, hit detection & enemy HP system", status: "done" }
+        ],
+        suggestions: buildFollowUpSuggestions(prod.project, false),
+        changed: true,
+        mode: "raystra-ai",
+        created: false
+      });
     }
 
     if (existingProject) {

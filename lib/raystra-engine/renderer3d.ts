@@ -40,6 +40,8 @@ type HumanoidRig = {
 };
 
 type EnemyRuntime = {
+  health: number;
+  maxHealth: number;
   entity: EngineEntity;
   object: THREE.Object3D;
   homePos: THREE.Vector3;
@@ -136,6 +138,9 @@ type PlayRuntime = {
   lastNoiseTime: number;
   enemies: EnemyRuntime[];
   npcs: Array<{ entity: EngineEntity; object: THREE.Object3D; pos: THREE.Vector3; talkedCount: number }>;
+  projectiles: Array<{ mesh: THREE.Mesh; pos: THREE.Vector3; vel: THREE.Vector3; life: number }>;
+  spawnGraceTimer: number;
+  attackCooldown: number;
   floors: SolidBox[];
   obstacles: SolidBox[];
   goals: Array<{ entity: EngineEntity; pos: THREE.Vector3; radius: number }>;
@@ -959,6 +964,26 @@ function buildCompoundEntityMesh(e: EngineEntity): { group: THREE.Group; light?:
   return { group };
 }
 
+let cachedSoftSpriteTex: THREE.CanvasTexture | null = null;
+function getSoftParticleTexture(): THREE.CanvasTexture | null {
+  if (cachedSoftSpriteTex) return cachedSoftSpriteTex;
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.45, "rgba(255,255,255,0.65)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  cachedSoftSpriteTex = tex;
+  return tex;
+}
+
 function buildSkyAndAtmosphere(contentRoot: THREE.Group, bgHex: string, ambientStrength: number): THREE.Points {
   const skyGeo = new THREE.SphereGeometry(150, 24, 16);
   const topColor = new THREE.Color(bgHex).multiplyScalar(0.55);
@@ -1012,9 +1037,10 @@ function buildSkyAndAtmosphere(contentRoot: THREE.Group, bgHex: string, ambientS
   pGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   const pMat = new THREE.PointsMaterial({
     color: isNight ? "#d8f3ff" : "#fff5cc",
-    size: 0.16,
+    map: getSoftParticleTexture(),
+    size: 0.18,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.58,
     depthWrite: false
   });
   const particles = new THREE.Points(pGeo, pMat);
@@ -1101,6 +1127,9 @@ function emptyPlayRuntime(): PlayRuntime {
     lastNoiseTime: -999,
     enemies: [],
     npcs: [],
+    projectiles: [],
+    spawnGraceTimer: 3.0,
+    attackCooldown: 0,
     floors: [],
     obstacles: [],
     goals: [],
@@ -1180,7 +1209,7 @@ function getOrCreateViewport(canvas: HTMLCanvasElement, project: EngineProject):
   }
 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = project.settings.exposure ?? 1.12;
+  renderer.toneMappingExposure = Math.min(1.08, project.settings.exposure ?? 1.04);
   renderer.shadowMap.enabled = project.settings.shadows !== false && project.settings.quality !== "performance";
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -1202,7 +1231,7 @@ function getOrCreateViewport(canvas: HTMLCanvasElement, project: EngineProject):
   try {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 450), 0.34, 0.65, 0.82);
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 450), 0.16, 0.55, 0.91);
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
   } catch {
@@ -1328,6 +1357,25 @@ function getOrCreateViewport(canvas: HTMLCanvasElement, project: EngineProject):
     if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
     const k = ev.key.toLowerCase();
     keys.add(k);
+    if (instance.play.active && k === "q" && !ev.repeat) {
+      const p = instance.play;
+      if (p.attackCooldown <= 0) {
+        p.attackCooldown = 0.28;
+        const forward = new THREE.Vector3(Math.sin(p.yaw), 0, Math.cos(p.yaw)).normalize();
+        const origin = p.pos.clone().add(new THREE.Vector3(0, 1.0, 0)).addScaledVector(forward, 0.9);
+        const boltGeo = new THREE.SphereGeometry(0.18, 10, 10);
+        const boltMat = new THREE.MeshBasicMaterial({ color: "#38bdf8" });
+        const boltMesh = new THREE.Mesh(boltGeo, boltMat);
+        boltMesh.position.copy(origin);
+        instance.contentRoot.add(boltMesh);
+        p.projectiles.push({ mesh: boltMesh, pos: origin, vel: forward.multiplyScalar(28), life: 1.4 });
+        p.lastNoisePos = p.pos.clone();
+        p.lastNoiseRadius = 14;
+        p.lastNoiseTime = performance.now();
+        engineAudio.playPickup();
+      }
+    }
+
     if (instance.play.active && k === "f") {
       instance.play.flashlightOn = !instance.play.flashlightOn;
       if (instance.play.flashlight) instance.play.flashlight.visible = instance.play.flashlightOn;
@@ -1467,9 +1515,10 @@ function rebuildScene(instance: ViewportInstance, project: EngineProject, playin
     wGeo.setAttribute("position", new THREE.BufferAttribute(wPos, 3));
     const wMat = new THREE.PointsMaterial({
       color: instance.weatherKind === "snow" ? "#f8fafc" : "#93c5fd",
-      size: instance.weatherKind === "snow" ? 0.22 : 0.12,
+      map: getSoftParticleTexture(),
+      size: instance.weatherKind === "snow" ? 0.24 : 0.15,
       transparent: true,
-      opacity: instance.weatherKind === "snow" ? 0.85 : 0.62,
+      opacity: instance.weatherKind === "snow" ? 0.82 : 0.58,
       depthWrite: false
     });
     const wPoints = new THREE.Points(wGeo, wMat);
@@ -1628,6 +1677,8 @@ function rebuildScene(instance: ViewportInstance, project: EngineProject, playin
         homePos: new THREE.Vector3(wx, wy, wz),
         pos: new THREE.Vector3(wx, wy, wz),
         halfW: Math.min(0.85, Math.max(0.45, Math.max(hw, hd) * 0.72)),
+        health: e.behavior.health ?? 100,
+        maxHealth: e.behavior.maxHealth ?? 100,
         state: "patrol",
         investigateTarget: null,
         searchTimer: 0,
@@ -2028,7 +2079,7 @@ export function renderScene3D(
     instance.composer.setSize(cssW, cssH);
   }
   if (instance.bloomPass) {
-    instance.bloomPass.strength = project.settings.quality === "performance" ? 0 : 0.34;
+    instance.bloomPass.strength = project.settings.quality === "performance" ? 0 : 0.16;
   }
   instance.camera.aspect = cssW / cssH;
   instance.camera.updateProjectionMatrix();
@@ -2111,6 +2162,44 @@ export function renderScene3D(
         if (arr[i] < -34) arr[i] = 34;
       }
       attr.needsUpdate = true;
+    }
+
+    if (instance.play.active) {
+      if (instance.play.spawnGraceTimer > 0) instance.play.spawnGraceTimer = Math.max(0, instance.play.spawnGraceTimer - dt);
+      if (instance.play.attackCooldown > 0) instance.play.attackCooldown = Math.max(0, instance.play.attackCooldown - dt);
+
+      for (let pi = instance.play.projectiles.length - 1; pi >= 0; pi--) {
+        const proj = instance.play.projectiles[pi];
+        proj.life -= dt;
+        proj.pos.addScaledVector(proj.vel, dt);
+        proj.mesh.position.copy(proj.pos);
+
+        let hit = false;
+        for (let ei = instance.play.enemies.length - 1; ei >= 0; ei--) {
+          const en = instance.play.enemies[ei];
+          if (en.pos.distanceTo(proj.pos) < 1.35) {
+            hit = true;
+            en.health -= 40;
+            en.state = "chase";
+            if (en.health <= 0) {
+              en.object.visible = false;
+              instance.play.enemies.splice(ei, 1);
+              instance.play.score += 50;
+              instance.options.onEvent?.(`Neutralized ${en.entity.name} (+50 Score)`);
+            } else {
+              instance.options.onEvent?.(`Hit ${en.entity.name} (${en.health} HP left)`);
+            }
+            break;
+          }
+        }
+
+        if (hit || proj.life <= 0) {
+          instance.contentRoot.remove(proj.mesh);
+          proj.mesh.geometry.dispose();
+          (proj.mesh.material as THREE.Material).dispose();
+          instance.play.projectiles.splice(pi, 1);
+        }
+      }
     }
 
     for (const npc of instance.play.npcs) {
