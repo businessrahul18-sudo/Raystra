@@ -95,6 +95,9 @@ export default function SellPage() {
 
     setLoading(true);
     try {
+      const effectivePrice = listingType === "rent" ? form.rentalPrice : listingType === "sale" ? form.price : form.businessValuation;
+      if (!effectivePrice || Number(effectivePrice) <= 0) throw new Error(listingType === "sale" ? "Enter an asking price greater than zero." : "Enter a valid price or valuation.");
+
       const supabase = getSupabaseClient();
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !session?.access_token) throw new Error("Please log in before submitting a listing.");
@@ -110,11 +113,8 @@ export default function SellPage() {
         const uploadResponse = await fetch("/api/listing-photos", { method: "POST", headers: { Authorization: `Bearer ${session.access_token}` }, body: photoFormData });
         const uploadResult = await uploadResponse.json();
         if (!uploadResponse.ok) throw new Error(uploadResult.error || "Photo upload failed.");
-        imageUrls = uploadResult.imageUrls;
+        imageUrls = Array.isArray(uploadResult.imageUrls) ? uploadResult.imageUrls : [];
       }
-
-      const effectivePrice = listingType === "rent" ? form.rentalPrice : listingType === "sale" ? form.price : form.businessValuation;
-      if (!effectivePrice || Number(effectivePrice) <= 0) throw new Error(listingType === "sale" ? "Enter an asking price greater than zero." : "Enter a valid price or valuation.");
       const response = await fetch("/api/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },

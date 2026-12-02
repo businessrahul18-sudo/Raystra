@@ -130,6 +130,7 @@ function CheckoutContent() {
       const { data, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !data.session) {
         setNeedsLogin(true);
+        setError("Please log in before checkout: /login?returnTo=%2Fcheckout");
         setError("Please log in with your buyer account before starting Razorpay checkout.");
         setLoading(false);
         return;
@@ -231,6 +232,7 @@ function CheckoutContent() {
       const { data, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !data.session) {
         setNeedsLogin(true);
+        setError("Please log in before checkout: /login?returnTo=%2Fcheckout");
         setError("Please log in with your buyer account before confirming a sandbox order.");
         return;
       }
