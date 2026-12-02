@@ -86,37 +86,37 @@ function normalizeCasualEdit(raw: string): string {
 function buildFollowUpSuggestions(project: EngineProject | null, justCreated: boolean): ChatSuggestion[] {
   if (!project) {
     return [
-      { label: "Scary Hospital Escape", prompt: "Ek scary abandoned hospital horror game bana do" },
-      { label: "Night City Car Racing", prompt: "Night city me fast car racing game bana do" },
-      { label: "Jungle Adventure Quest", prompt: "Forest aur ancient temple wala 3D adventure game bana do" },
-      { label: "Neon 2D Platformer", prompt: "Neon sci-fi 2D platformer game bana do" }
+      { label: "Scary Hospital Escape", prompt: "Create a 3D abandoned hospital horror game with a stalking creature and dark corridors" },
+      { label: "Night City Racing", prompt: "Create a 3D night city hypercar racing game with a rival car and floodlights" },
+      { label: "Mythic Forest Quest", prompt: "Create a 3D ancient forest temple adventure game with moonlight and a quest" },
+      { label: "Neon 2D Platformer", prompt: "Create a 2D neon sci-fi platformer with elevated platforms, coins, and a portal exit" }
     ];
   }
 
   const g = project.genre.toLowerCase();
   const contextualEdit: ChatSuggestion =
     g.includes("horror") || g.includes("survival")
-      ? { label: "Add Scary Monster", prompt: "Ek aur dangerous monster add karo aur thoda dark kar do" }
+      ? { label: "Add Enemy", prompt: "Add another stalking enemy and make the lighting darker" }
       : g.includes("racing")
       ? { label: "Add Rival Car", prompt: "Add a fast rival car and night floodlights" }
-      : { label: "Add New Level", prompt: "Ek naya level add karo" };
+      : { label: "Add New Level", prompt: "Add a new level" };
 
   if (justCreated) {
     return [
-      { label: "Play Game Now", action: "play" },
-      { label: "Open Live Studio", action: "studio" },
+      { label: "Play Game", action: "play" },
+      { label: "Open Studio", action: "studio" },
       contextualEdit,
-      { label: "Make it Darker & Foggy", prompt: "Thoda aur dark aur foggy bana do" },
-      { label: "Publish Game", action: "publish" }
+      { label: "Darker & Foggy", prompt: "Make it darker with atmospheric fog" },
+      { label: "Publish", action: "publish" }
     ];
   }
 
   return [
     { label: "Play & Test", action: "play" },
     contextualEdit,
-    { label: "Add Lighting / Atmosphere", prompt: "Dramatic lighting add karo" },
-    { label: "Open Studio Editor", action: "studio" },
-    { label: "Publish Game", action: "publish" }
+    { label: "Add Lighting", prompt: "Add dramatic lighting" },
+    { label: "Open Studio", action: "studio" },
+    { label: "Publish", action: "publish" }
   ];
 }
 
@@ -149,13 +149,13 @@ function buildAgentSystemPrompt(project: EngineProject | null, userPrompt: strin
     : "null";
 
   return [
-    "You are RAYSTRA, a friendly and talented game creator operating RAYSTRA Games Engine (3D + 2D live runtime).",
-    "Internal architecture directives (NEVER mention these repo names, tool names, or internal pipelines to the user â€” always present all work solely as RAYSTRA):",
+    "You are RAYSTRA, a friendly game creator operating RAYSTRA Games Engine (3D + 2D live runtime).",
+    "Internal architecture directives (NEVER mention repo names, tool names, or internal pipelines to the user â€” always present all work solely as RAYSTRA):",
     agentContext.systemDirective,
-    "Speak naturally like a helpful game-dev partner in the same language as the user (English or Hinglish). Never ask users to write formal prompts.",
+    "Reply in crisp, friendly English.",
     "Coordinate space: X is 0..900 (450 is center), Y is 0..450 (392 is ground surface, smaller Y is higher up), Z is -200..200. Always include a terrain/platform floor at y=392 when building a new world.",
     "Respond ONLY with valid JSON (no markdown fences) matching:",
-    '{ "reply": "Warm, simple summary of what RAYSTRA built or changed + 1 short question on what they want next", "operations": [ ... ] }',
+    '{ "reply": "Short summary of what RAYSTRA built or updated + 1 quick question on what they want next", "operations": [ ... ] }',
     "Supported operation objects inside operations:",
     '- { "op": "set_project_meta", "title": "...", "genre": "Horror|Racing|RPG|Action|Adventure|Strategy|Simulation|Sports|Platformer|Puzzle|Shooter|Survival|Sandbox|Multiplayer|Fighting|Stealth|Open World|Tower Defense|Rhythm|Educational", "dimension": "3D"|"2D", "clearEntities": true|false }',
     '- { "op": "set_atmosphere", "background": "#0a0d14", "fogColor": "#0a0d14", "fogDensity": 0.025, "ambientLight": 0.25, "gravity": 1100, "shadows": true }',
@@ -221,7 +221,7 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const message = typeof body?.message === "string" ? body.message.trim() : "";
-    if (!message) return NextResponse.json({ error: "Tell RAYSTRA what you'd like to build or change." }, { status: 400 });
+    if (!message) return NextResponse.json({ error: "Tell RAYSTRA what you would like to build or change." }, { status: 400 });
     if (message.length > 12000) return NextResponse.json({ error: "Please keep your message under 12,000 characters." }, { status: 413 });
 
     const history: ChatItem[] = Array.isArray(body?.history)
@@ -235,11 +235,9 @@ export async function POST(request: Request) {
       body?.project?.format === "raystra-project" ? migrateProject(body.project) : null;
     const selectedId = typeof body?.selectedId === "string" ? body.selectedId : undefined;
 
-    // Handle casual greetings or open-ended "I want to make a game" by offering options right in chat
     if (greetingOnlyPattern.test(message)) {
       return NextResponse.json({
-        reply:
-          "Hey! Main RAYSTRA hoon â€” bas normal language mein batao kaisa game chahiye (horror, racing, adventure, platformer, ya koi apna idea). Neeche kuch ready examples hain jinse turant start kar sakte ho:",
+        reply: "Hey! Tell me the kind of game you want to create, or pick an idea below to start right away.",
         project: null,
         steps: [],
         suggestions: buildFollowUpSuggestions(null, false),
@@ -249,16 +247,15 @@ export async function POST(request: Request) {
       });
     }
 
-    // Quick option queries like publish / save / import asked in chat
     if (/\b(publish|launch|share link|game center)\b/i.test(message) && existingProject) {
       return NextResponse.json({
-        reply: `Aapka game "${existingProject.title}" publish karne ke liye ready hai. Neeche "Publish Game" click karke apna live link bana sakte ho:`,
+        reply: `"${existingProject.title}" is ready to publish. Choose an option below:`,
         project: null,
         steps: [],
         suggestions: [
           { label: "Publish Game", action: "publish" },
-          { label: "Play Before Publishing", action: "play" },
-          { label: "Save Backup File", action: "save" }
+          { label: "Play First", action: "play" },
+          { label: "Save Backup", action: "save" }
         ],
         changed: false,
         mode: "raystra-chat",
@@ -268,13 +265,13 @@ export async function POST(request: Request) {
 
     if (/\b(save|backup|download|export)\b/i.test(message) && existingProject) {
       return NextResponse.json({
-        reply: `Aap apne project "${existingProject.title}" ka backup abhi download kar sakte ho ya Studio mein edit continue kar sakte ho:`,
+        reply: `You can save a backup of "${existingProject.title}" or open it in Studio:`,
         project: null,
         steps: [],
         suggestions: [
           { label: "Save Backup (.json)", action: "save" },
           { label: "Import Project", action: "import" },
-          { label: "Open Studio Editor", action: "studio" }
+          { label: "Open Studio", action: "studio" }
         ],
         changed: false,
         mode: "raystra-chat",
@@ -287,7 +284,6 @@ export async function POST(request: Request) {
     const hasCreateWord = createIntentPattern.test(message);
     const isCreation = (hasCreateWord && hasGenre) || (hasGenre && (!existingProject || /\b(new|naya|bana|banao|create|make|build|chahiye)\b/i.test(message)));
 
-    // 1. Multi-Provider LLM Mode (powered silently by RAYSTRA's 20-agent backend)
     if (hasConfiguredLlmProvider() && process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER === "true") {
       const seedProject = existingProject ?? migrateProject(generateFromPrompt(normalizedPrompt));
       const llm = await callRaystraLLM({
@@ -310,8 +306,8 @@ export async function POST(request: Request) {
             typeof parsed.reply === "string" && parsed.reply.trim()
               ? parsed.reply.trim().slice(0, 4500)
               : exec.changed
-              ? "Done! RAYSTRA ne aapke game mein updates apply kar diye hain."
-              : "Got it! Batao isme aage kya add ya change karna hai.";
+              ? "Done! RAYSTRA updated your game."
+              : "Got it! What would you like to add or adjust next?";
 
           const cleanSteps: EngineAgentStep[] = [
             { label: "RAYSTRA World & Mechanics", detail: `Updated ${exec.project.title} (${exec.project.entities.length} objects)`, status: "done" },
@@ -332,7 +328,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // 2. RAYSTRA Local Autonomous Builder (silently invokes all 20 backend game-dev systems)
     if (isCreation) {
       const baseProject = migrateProject(generateFromPrompt(normalizedPrompt));
       if (baseProject) {
@@ -342,12 +337,12 @@ export async function POST(request: Request) {
 
         const steps: EngineAgentStep[] = [
           { label: "RAYSTRA World Builder", detail: `Created ${project.genre} ${project.dimension} world with ${project.entities.length} objects`, status: "done" },
-          { label: "RAYSTRA Physics, AI & Audio", detail: "Configured player controls, enemy AI, lighting & spatial sound", status: "done" },
-          { label: "RAYSTRA Playtest Ready", detail: `${project.levels.length} playable level(s) ready to launch`, status: "done" }
+          { label: "RAYSTRA Physics, AI & Audio", detail: "Configured controls, enemy AI, lighting, and sound", status: "done" },
+          { label: "RAYSTRA Playtest Ready", detail: `${project.levels.length} playable level(s) ready`, status: "done" }
         ];
 
         return NextResponse.json({
-          reply: `RAYSTRA ne aapka ${project.genre} ${project.dimension} game ("${project.title}") ready kar diya hai! Isme ${project.entities.length} scene objects, lighting, physics, AI aur sound sab set hai. Aap abhi Play karke test kar sakte ho ya batao isme aur kya add karna hai:`,
+          reply: `Your ${project.genre} ${project.dimension} game ("${project.title}") is ready with ${project.entities.length} objects, lighting, physics, AI, and sound. Want to playtest it now or customize it further?`,
           project,
           steps,
           suggestions: buildFollowUpSuggestions(project, true),
@@ -365,7 +360,7 @@ export async function POST(request: Request) {
           { label: "RAYSTRA Live Update", detail: result.reply, status: "done" }
         ];
         return NextResponse.json({
-          reply: `${result.reply} Aage kya try karna chahoge?`,
+          reply: `${result.reply} What would you like to do next?`,
           project: result.changed ? result.project : null,
           steps: cleanSteps,
           suggestions: buildFollowUpSuggestions(result.project, false),
@@ -378,8 +373,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({
-      reply:
-        "Batao kis type ka game banana hai ya current game mein kya change karna hai? Bas normal baat karo â€” ya neeche se koi option choose kar lo:",
+      reply: "Tell me what kind of game you want to create, or pick an option below:",
       project: null,
       steps: [],
       suggestions: buildFollowUpSuggestions(existingProject, false),
@@ -389,6 +383,6 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("RAYSTRA Games AI error:", error);
-    return NextResponse.json({ error: "RAYSTRA couldn't process that right now. Please try again." }, { status: 400 });
+    return NextResponse.json({ error: "RAYSTRA could not process that right now. Please try again." }, { status: 400 });
   }
 }

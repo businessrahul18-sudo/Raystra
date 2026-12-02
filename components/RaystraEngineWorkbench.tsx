@@ -86,25 +86,24 @@ const STARTER_PROMPTS = [
   {
     title: "Scary Hospital Escape",
     tag: "3D Horror",
-    prompt: "Ek scary abandoned hospital horror game bana do jisme monster aur dark corridors hon"
+    prompt: "Create a 3D abandoned hospital horror game with a stalking creature and dark corridors."
   },
   {
     title: "Night City Car Racing",
     tag: "3D Racing",
-    prompt: "Night city me fast hypercar racing game bana do rival car aur lights ke saath"
+    prompt: "Create a 3D night highway racing game with a rival car and glowing floodlights."
   },
   {
     title: "Mythic Forest Quest",
     tag: "3D Adventure",
-    prompt: "Ancient forest aur temple wala 3D adventure rescue game bana do"
+    prompt: "Create a 3D ancient forest shrine adventure game under moonlight."
   },
   {
     title: "Neon 2D Platformer",
     tag: "2D Action",
-    prompt: "Neon sci-fi 2D platformer game bana do jumps, coins aur portal exit ke saath"
+    prompt: "Create a 2D neon sci-fi platformer with elevated jumps, coins, and a portal exit."
   }
 ];
-
 const freshProject = () => createStarterProject();
 
 function makeMessage(
@@ -464,13 +463,13 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
           ...old,
           makeMessage(
             "assistant",
-            `RAYSTRA ne aapka ${next.genre} ${next.dimension} game ("${next.title}") bana diya hai! Abhi Play karke test kar sakte ho:`,
+            `Your ${next.genre} ${next.dimension} game ("${next.title}") is ready. Want to playtest it now?`,
             "done",
             [{ label: "RAYSTRA World Builder", detail: `${next.entities.length} objects ready`, status: "done" }],
             [
-              { label: "Play Game Now", action: "play" },
-              { label: "Open Live Studio", action: "studio" },
-              { label: "Make it Darker", prompt: "Thoda aur dark bana do" }
+              { label: "Play Game", action: "play" },
+              { label: "Open Studio", action: "studio" },
+              { label: "Darker & Foggy", prompt: "Make it darker with atmospheric fog" }
             ]
           )
         ]);
@@ -488,7 +487,7 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
             res.steps,
             [
               { label: "Play & Test", action: "play" },
-              { label: "Open Studio Editor", action: "studio" }
+              { label: "Open Studio", action: "studio" }
             ]
           )
         ]);
@@ -862,11 +861,11 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
           }
         }}
         placeholder={placeholder}
-        rows={mode === "chat" ? 2 : 2}
+        rows={2}
       />
       <div className="av-composer-bar">
         <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-          RAYSTRA Â· {project.title}
+          RAYSTRA &middot; {project.title || "Untitled Game"}
         </span>
         <button className="av-btn primary" onClick={() => void sendPrompt()} disabled={!chatInput.trim() || busy}>
           <Send size={13} /> {busy ? "Building..." : "Send"}
@@ -877,7 +876,6 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
 
   return (
     <main className="av-studio">
-      {/* Clean Minimal Header â€” Excess Controls tucked into Options */}
       <header className="av-topbar">
         <div className="av-topbar-left">
           <Link href="/" className="av-brand-link rs-logo-wrap" aria-label="RAYSTRA home">
@@ -911,7 +909,10 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
               onClick={() => setOptionsOpen((v) => !v)}
               aria-expanded={optionsOpen}
             >
-              Options â–¾
+              Options
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </button>
             {optionsOpen && (
               <div className="av-options-menu" role="menu">
@@ -950,7 +951,6 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
         </div>
       </header>
 
-      {/* Main Workspace Area */}
       <div className="av-body">
         {mode === "chat" ? (
           <section className="av-focus-chat">
@@ -960,10 +960,8 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
                   <>
                     <div className="av-hero-greeting">
                       <span className="av-hero-kicker"><Sparkles size={12} /> RAYSTRA Game Creator</span>
-                      <h1>Just chat with RAYSTRA to make your game.</h1>
-                      <p>
-                        Koi special prompt nahi chahiye â€” bas normal Hindi, Hinglish, ya English mein batao kaisa game banana hai, ya neeche kisi example par click karo.
-                      </p>
+                      <h1>What will you build today?</h1>
+                      <p>&ldquo;Every great world starts with a single idea.&rdquo;</p>
                     </div>
                     <div className="av-prompt-grid">
                       {STARTER_PROMPTS.map((item) => (
@@ -983,7 +981,7 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
               </div>
             </div>
             <div className="av-focus-composer-wrap">
-              {renderComposer("RAYSTRA se normal baat karo... e.g. 'ek scary hospital game bana do' ya 'night car racing chahiye'")}
+              {renderComposer("Tell RAYSTRA what you want to build...")}
             </div>
           </section>
         ) : (
