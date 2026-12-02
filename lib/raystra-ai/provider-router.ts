@@ -1,3 +1,4 @@
+import { getColibriConfig, getConnectedRepos } from "./registry";
 export type LlmMessage = {
   role: "system" | "user" | "assistant";
   content: string;
@@ -135,6 +136,18 @@ export function getConfiguredProviders(): ProviderAdapter[] {
     });
   }
 
+  // Colibri Hierarchical MoE Inference Engine (OpenAI-compatible /v1 endpoint)
+  const colibri = getColibriConfig();
+  if (colibri.enabled) {
+    list.push({
+      name: "colibri",
+      baseUrl: colibri.baseUrl,
+      apiKey: colibri.apiKey,
+      model: colibri.model,
+      isLocal: isLoopbackUrl(colibri.baseUrl),
+      isAdvancedLocal: true,
+    });
+  }
   return list;
 }
 
