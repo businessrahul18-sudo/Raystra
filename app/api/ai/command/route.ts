@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { routeForAction, runRaystraCommand } from "@/lib/raystra-ai/intent-router";
 import { recordEpisodicEvent, searchSemanticMemory } from "@/lib/raystra-ai/memory/store";
 import { runDeliberativeReasoning, type ReasoningDomain } from "@/lib/raystra-ai/reasoner/deliberative";
+import { buildBlenderWorkflowPlan, type BlenderWorkflowType } from "@/lib/raystra-ai/blender-workflows";
 import {
   verifyDbGrounding,
   verifyMathExpression,
@@ -88,6 +89,49 @@ export async function POST(request: Request) {
 
     // 1. Recall relevant semantic memory (non-blocking if empty)
     const memoryLookup = await searchSemanticMemory(message.slice(0, 80), 4).catch(() => ({ backend: "ephemeral" as const, items: [] }));
+
+    // 1b. Raystra Media & Marketplace Visuals (360 view, real estate POV, ad video, character/motion graphics)
+    const lowerMsg = message.toLowerCase();
+    let mediaWorkflow: BlenderWorkflowType | null = null;
+    if (/\b(360|turntable|rotate view|all angles)\b/i.test(lowerMsg)) {
+      mediaWorkflow = "marketplace-360";
+    } else if (/\b(pov|walkthrough|home tour|house tour|property tour|real estate|ghar ka tour|room tour)\b/i.test(lowerMsg)) {
+      mediaWorkflow = "real-estate-pov";
+    } else if (/\b(ad video|promo video|advertisement|commercial|ad bana|ad banado)\b/i.test(lowerMsg)) {
+      mediaWorkflow = "listing-ad-video";
+    } else if (/\b(motion graphics|kinetic|logo animation|title animation)\b/i.test(lowerMsg)) {
+      mediaWorkflow = "motion-graphics";
+    } else if (/\b(character|avatar|3d model|rig|sculpt)\b/i.test(lowerMsg) && /\b(game|3d|render|animate|character)\b/i.test(lowerMsg)) {
+      mediaWorkflow = "game-character";
+    }
+
+    if (mediaWorkflow) {
+      const plan = buildBlenderWorkflowPlan({
+        workflow: mediaWorkflow,
+        prompt: message,
+        title: message.slice(0, 90),
+        imageUrls: attachments.map((a: { name: string }) => a.name),
+      });
+      const replyText = [
+        `Raystra Studio has prepared your **${mediaWorkflow}** production plan for **"${plan.title}"** (${plan.renderSpec.durationSeconds}s @ ${plan.renderSpec.fps} FPS, ${plan.renderSpec.frameCount} frames).`,
+        "",
+        "**Shot & Scene Flow:**",
+        ...plan.shots.map((s) => `- ${s}`),
+        "",
+        "You can preview and refine this in **Games Studio** or browse listings in **Marketplace**.",
+      ].join("\n");
+
+      return NextResponse.json({
+        reply: replyText,
+        listings: [],
+        destination: mediaWorkflow === "marketplace-360" || mediaWorkflow === "real-estate-pov" || mediaWorkflow === "listing-ad-video" ? "/marketplace" : "/games-studio",
+        actionLabel: mediaWorkflow === "marketplace-360" || mediaWorkflow === "real-estate-pov" || mediaWorkflow === "listing-ad-video" ? "Open Marketplace" : "Open Games Studio",
+        provider: "raystra-studio-engine",
+        model: plan.orchestration.colibriModel || "raystra-core",
+        subCategory: "RAYSTRA Media & 3D Studio",
+        mediaPlan: plan,
+      });
+    }
 
     // 2. Deliberative Multi-Path Route for formal math / Verilog module requests
     const deliberativeDomain = detectDeliberativeDomain(message);

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { callRaystraLLM, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
+import { callRaystraLLM, callRaystraLLMEnsemble, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
+import { getColibriConfig } from "@/lib/raystra-ai/registry";
 import { applyAgentOperations, extractJsonObject } from "@/lib/raystra-engine/agent-ops";
 import { applyNaturalCommand } from "@/lib/raystra-engine/commands";
 import { generateFromPrompt, migrateProject } from "@/lib/raystra-engine/project";
@@ -50,6 +51,8 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
+const _unusedEnsemble = callRaystraLLMEnsemble;
+const _unusedColibri = getColibriConfig;
 export async function GET() {
   return NextResponse.json({
     engine: "RAYSTRA Games Engine",

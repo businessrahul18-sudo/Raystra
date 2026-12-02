@@ -6,6 +6,7 @@ import "@/app/raystra-redesign.css";
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
+import RaystraListingMediaStrip from "@/components/RaystraListingMediaStrip";
 
 type ListingType = "sale" | "rent" | "business_sale" | "fundraising";
 type PhotoPreview = { name: string; url: string; size: number };
