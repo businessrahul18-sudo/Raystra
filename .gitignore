@@ -41,3 +41,8 @@ yarn-error.log*
 next-env.d.ts
 .env*.local
 *.zip
+
+__pycache__/
+*.py[cod]
+.next/
+
