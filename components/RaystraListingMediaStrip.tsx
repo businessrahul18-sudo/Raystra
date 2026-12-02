@@ -8,6 +8,7 @@ type MediaSlide = {
   label: string;
   subtitle: string;
   imageUrl?: string;
+  videoUrl?: string;
 };
 
 interface RaystraListingMediaStripProps {
@@ -16,6 +17,9 @@ interface RaystraListingMediaStripProps {
   location?: string;
   priceLabel?: string;
   images?: string[];
+  orbit360Url?: string;
+  povUrl?: string;
+  videoUrl?: string;
   viewerRole?: "buyer" | "seller";
   compact?: boolean;
 }
@@ -26,10 +30,16 @@ export default function RaystraListingMediaStrip({
   location = "",
   priceLabel = "",
   images = [],
+  orbit360Url = "",
+  povUrl = "",
+  videoUrl = "",
   viewerRole = "buyer",
   compact = false,
 }: RaystraListingMediaStripProps) {
-  const safeImages = Array.isArray(images) ? images.filter((u) => typeof u === "string" && u.trim().length > 0) : [];
+  const safeImages = useMemo(
+    () => (Array.isArray(images) ? images.filter((u) => typeof u === "string" && u.trim().length > 0) : []),
+    [images]
+  );
   const heroImg = safeImages[0] || "";
   const isRealEstate = /real estate|home|house|villa|apartment|penthouse|property/i.test(`${category} ${title}`);
 
@@ -48,6 +58,7 @@ export default function RaystraListingMediaStrip({
         label: "360° View",
         subtitle: "Interactive 360° angle orbit & detail inspection",
         imageUrl: heroImg,
+        videoUrl: orbit360Url || undefined,
       },
       {
         id: "view-pov",
@@ -57,6 +68,7 @@ export default function RaystraListingMediaStrip({
           ? "First-person walkthrough across entrance, living space & view"
           : "First-person close inspection & spatial angle sweep",
         imageUrl: safeImages[1] || heroImg,
+        videoUrl: povUrl || undefined,
       },
       {
         id: "view-ad",
@@ -64,9 +76,10 @@ export default function RaystraListingMediaStrip({
         label: viewerRole === "seller" ? "Your Listing Ad Preview" : "Listing Ad Showcase",
         subtitle: priceLabel ? `${title} · ${priceLabel}` : `${title} · Raystra Ad Reel`,
         imageUrl: heroImg,
+        videoUrl: videoUrl || undefined,
       },
     ],
-    [safeImages, location, category, heroImg, isRealEstate, viewerRole, priceLabel, title]
+    [safeImages, location, category, heroImg, orbit360Url, isRealEstate, povUrl, viewerRole, priceLabel, title, videoUrl]
   );
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -80,7 +93,7 @@ export default function RaystraListingMediaStrip({
   }, [title, safeImages.length]);
 
   useEffect(() => {
-    if (!autoSpin || slides[activeIndex]?.kind !== "360") return;
+    if (!autoSpin || slides[activeIndex]?.kind !== "360" || slides[activeIndex]?.videoUrl) return;
     const timer = window.setInterval(() => {
       setOrbitDeg((prev) => (prev + 6) % 360);
     }, 90);
@@ -88,7 +101,7 @@ export default function RaystraListingMediaStrip({
   }, [autoSpin, activeIndex, slides]);
 
   const current = slides[activeIndex] || slides[0];
-  const heightPx = compact ? 190 : 300;
+  const heightPx = compact ? 185 : 300;
   const tiltY = ((orbitDeg % 360) - 180) * 0.14;
   const povScale = 1.04 + Math.sin((orbitDeg * Math.PI) / 180) * 0.06;
 
@@ -104,7 +117,17 @@ export default function RaystraListingMediaStrip({
           border: "1px solid rgba(213, 181, 116, 0.24)",
         }}
       >
-        {current.imageUrl ? (
+        {current.videoUrl ? (
+          <video
+            src={current.videoUrl}
+            poster={current.imageUrl || undefined}
+            controls
+            playsInline
+            muted
+            loop
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        ) : current.imageUrl ? (
           <img
             src={current.imageUrl}
             alt={`${title} - ${current.label}`}
@@ -151,47 +174,49 @@ export default function RaystraListingMediaStrip({
           <span>{current.label}</span>
         </div>
 
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            padding: "10px 12px",
-            background: "linear-gradient(to top, rgba(8,9,13,0.92), rgba(8,9,13,0.1))",
-            color: "#f5f2eb",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            gap: 8,
-          }}
-        >
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#f6e2ab" }}>{current.label}</div>
-            <div style={{ fontSize: 11, color: "#c9c3b8" }}>{current.subtitle}</div>
+        {!current.videoUrl && (
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              bottom: 0,
+              padding: "10px 12px",
+              background: "linear-gradient(to top, rgba(8,9,13,0.92), rgba(8,9,13,0.1))",
+              color: "#f5f2eb",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              gap: 8,
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#f6e2ab" }}>{current.label}</div>
+              <div style={{ fontSize: 11, color: "#c9c3b8" }}>{current.subtitle}</div>
+            </div>
+            {current.kind === "360" && (
+              <button
+                type="button"
+                onClick={() => setAutoSpin((s) => !s)}
+                style={{
+                  background: "#d7b873",
+                  color: "#0b0c10",
+                  border: 0,
+                  borderRadius: 6,
+                  padding: "4px 9px",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {autoSpin ? "Pause 360°" : "Auto 360°"}
+              </button>
+            )}
           </div>
-          {current.kind === "360" && (
-            <button
-              type="button"
-              onClick={() => setAutoSpin((s) => !s)}
-              style={{
-                background: "#d7b873",
-                color: "#0b0c10",
-                border: 0,
-                borderRadius: 6,
-                padding: "4px 9px",
-                fontSize: 11,
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              {autoSpin ? "Pause 360°" : "Auto 360°"}
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
-      {current.kind === "360" && (
+      {current.kind === "360" && !current.videoUrl && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: "#c8c0b3" }}>
           <span>Angle: {orbitDeg}°</span>
           <input
@@ -228,7 +253,7 @@ export default function RaystraListingMediaStrip({
               type="button"
               onClick={() => {
                 setActiveIndex(idx);
-                if (slide.kind === "360" || slide.kind === "pov" || slide.kind === "ad") {
+                if (!slide.videoUrl && (slide.kind === "360" || slide.kind === "pov" || slide.kind === "ad")) {
                   setAutoSpin(slide.kind === "360");
                 } else {
                   setAutoSpin(false);

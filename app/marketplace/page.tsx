@@ -1,4 +1,5 @@
 "use client";
+import RaystraListingMediaStrip from "@/components/RaystraListingMediaStrip";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -302,15 +303,20 @@ export default function MarketplaceHomePage() {
                   key={item.id}
                   style={{ animationDelay: `${index * 55}ms` }}
                 >
-                  <div className="rs-mkt-media">
-                    <img
-                      src={
-                        item.image_urls?.[0] ||
-                        "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80"
+                  <div style={{ padding: "10px 10px 0" }}>
+                    <RaystraListingMediaStrip
+                      title={item.title}
+                      category={item.category}
+                      location={[item.city, item.country].filter(Boolean).join(", ")}
+                      priceLabel={formatPrice(item.price, item.currency)}
+                      images={
+                        item.image_urls?.length
+                          ? item.image_urls
+                          : ["https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80"]
                       }
-                      alt={item.title}
+                      viewerRole="buyer"
+                      compact
                     />
-                    <span className="rs-mkt-badge">{item.category}</span>
                   </div>
 
                   <div className="rs-mkt-body">

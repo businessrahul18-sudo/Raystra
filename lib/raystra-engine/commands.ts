@@ -1,3 +1,4 @@
+import { evaluateSpatialProximity } from "./rust-wasm-bridge";
 import { createEntity, createRuntimeId, entityKinds } from "./project";
 import type { EngineAgentStep, EngineEntity, EngineEntityKind, EngineProject } from "./types";
 
@@ -377,4 +378,8 @@ export function applyNaturalCommand(current: EngineProject, raw: string, selecte
     reply:
       "I understood your request, but this local action parser cannot execute that exact operation yet. Try: 'Create a 3D horror game in an abandoned hospital', 'Add a monster that follows the player, hears footsteps, searches and attacks', 'Make it darker', 'Add fog', 'Add a supercar', 'Rotate 45', or 'Switch to 3D'."
   };
+}
+
+export function checkEntityClusterDensity(project: EngineProject, x: number, z: number, radius = 90) {
+  return evaluateSpatialProximity(project.entities.map((e) => ({ x: e.x, z: e.z })), x, z, radius);
 }
