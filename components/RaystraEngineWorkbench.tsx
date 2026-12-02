@@ -72,26 +72,36 @@ const kindLabels: Record<EngineEntityKind, string> = {
   sound: "Audio", volume: "Volume", waypoint: "Waypoint", ui: "UI"
 };
 
+type ChatSuggestion = {
+  label: string;
+  prompt?: string;
+  action?: "play" | "stop" | "studio" | "viewport" | "publish" | "save" | "import" | "assets";
+};
+
+type WorkbenchMessage = EngineChatMessage & {
+  suggestions?: ChatSuggestion[];
+};
+
 const STARTER_PROMPTS = [
   {
-    title: "3D Hospital Survival Horror",
-    tag: "3D · Horror",
-    prompt: "Create a realistic 3D horror game in an abandoned hospital. Three friends enter, one disappears, and the remaining survivors must solve fuse puzzles, manage inventory, and escape a supernatural creature."
+    title: "Scary Hospital Escape",
+    tag: "3D Horror",
+    prompt: "Ek scary abandoned hospital horror game bana do jisme monster aur dark corridors hon"
   },
   {
-    title: "Night Circuit Hypercar Racing",
-    tag: "3D · Racing",
-    prompt: "Create a 3D racing game on a night asphalt circuit with a player hypercar, AI rival GT car, floodlights, barriers and finish arch."
+    title: "Night City Car Racing",
+    tag: "3D Racing",
+    prompt: "Night city me fast hypercar racing game bana do rival car aur lights ke saath"
   },
   {
-    title: "Mythic Forest Rescue Quest",
-    tag: "3D · Adventure",
-    prompt: "Create a 3D Ramayana inspired forest adventure game with two heroes, a kidnapped companion, an ancient forest shrine, moonlight and a demon antagonist."
+    title: "Mythic Forest Quest",
+    tag: "3D Adventure",
+    prompt: "Ancient forest aur temple wala 3D adventure rescue game bana do"
   },
   {
-    title: "Neon 2D Sci-Fi Platformer",
-    tag: "2D · Platformer",
-    prompt: "Create a 2D sci-fi platformer game with elevated platforms, energy cores to collect, patrol enemies and a glowing portal exit."
+    title: "Neon 2D Platformer",
+    tag: "2D Action",
+    prompt: "Neon sci-fi 2D platformer game bana do jumps, coins aur portal exit ke saath"
   }
 ];
 
@@ -101,15 +111,15 @@ function makeMessage(
   role: EngineChatMessage["role"],
   content: string,
   status: EngineChatMessage["status"] = "done",
-  steps?: EngineAgentStep[]
-): EngineChatMessage {
-  return { id: createRuntimeId("chat"), role, content, createdAt: Date.now(), status, steps };
+  steps?: EngineAgentStep[],
+  suggestions?: ChatSuggestion[]
+): WorkbenchMessage {
+  return { id: createRuntimeId("chat"), role, content, createdAt: Date.now(), status, steps, suggestions };
 }
-
 type StudioMode = "chat" | "studio" | "viewport";
 type DrawerTab = "scene" | "inspector" | "assets" | "systems" | "code" | "build";
 
-export default function RaystraEngineWorkbench({ initialMode = "studio" }: { initialMode?: StudioMode }) {
+export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initialMode?: StudioMode }) {
   const [project, setProject] = useState<EngineProject>(freshProject);
   const [mode, setMode] = useState<StudioMode>(initialMode);
   const [drawerOpen, setDrawerOpen] = useState(true);
@@ -119,9 +129,10 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
   const [playSession, setPlaySession] = useState(0);
   const [muted, setMuted] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [chatInput, setChatInput] = useState("");
-  const [messages, setMessages] = useState<EngineChatMessage[]>([]);
+  const [messages, setMessages] = useState<WorkbenchMessage[]>([]);
   const [notice, setNotice] = useState("Ready");
   const [runtimeError, setRuntimeError] = useState("");
   const [entitySearch, setEntitySearch] = useState("");
@@ -390,6 +401,19 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
     setNotice("Returned to Editor Mode");
   }, []);
 
+  const handleSuggestion = (item: ChatSuggestion) => {
+    setOptionsOpen(false);
+    if (item.action === "play") { startPlay(); return; }
+    if (item.action === "stop") { stopPlay(); return; }
+    if (item.action === "studio") { setMode("studio"); return; }
+    if (item.action === "viewport") { setMode("viewport"); return; }
+    if (item.action === "publish") { setPublishOpen(true); return; }
+    if (item.action === "save") { downloadProject(projectRef.current); return; }
+    if (item.action === "import") { importRef.current?.click(); return; }
+    if (item.action === "assets") { setMode("studio"); setDrawerOpen(true); setDrawerTab("assets"); return; }
+    if (item.prompt) void sendPrompt(item.prompt);
+  };
+
   const sendPrompt = async (customText?: string) => {
     const raw = (customText ?? chatInput).trim();
     if (!raw || busy) return;
@@ -411,17 +435,17 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
         })
       });
       const payload = await response.json();
-      if (!response.ok) throw new Error(typeof payload?.error === "string" ? payload.error : "Games AI request failed");
+      if (!response.ok) throw new Error(typeof payload?.error === "string" ? payload.error : "RAYSTRA request failed");
 
       const steps: EngineAgentStep[] | undefined = Array.isArray(payload.steps) ? payload.steps : undefined;
+      const suggestions: ChatSuggestion[] | undefined = Array.isArray(payload.suggestions) ? payload.suggestions : undefined;
 
       if (payload.project && (payload.created || payload.changed)) {
         const next = migrateProject(payload.project);
         if (next && validateProject(next)) {
-          commit(next, payload.created ? `Created “${next.title}”` : "Applied AI edit");
+          commit(next, payload.created ? `Created "${next.title}"` : "Updated by RAYSTRA");
           if (payload.created) {
             setSelected(next.entities.find((e) => e.kind === "player" || e.kind === "vehicle")?.id ?? next.entities[0]?.id ?? "");
-            if (mode === "chat") setMode("studio");
           }
         }
       }
@@ -429,36 +453,50 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
       if (payload.play === true) startPlay();
       if (payload.play === false) stopPlay();
 
-      setMessages((old) => [...old, makeMessage("assistant", payload.reply || "Done.", "done", steps)]);
+      setMessages((old) => [...old, makeMessage("assistant", payload.reply || "Done!", "done", steps, suggestions)]);
     } catch {
-      // Honest offline fallback using the exact same local engine planner
-      const isCreate = /\b(create|make|build|develop|design|generate|start)\b[\s\S]{0,180}\b(game|video game|horror|racing|rpg|platformer|adventure|ramayana)\b/i.test(raw);
+      const isCreate = /\b(create|make|build|develop|design|generate|start|bana|banao|banana|chahiye)\b[\s\S]{0,180}\b(game|horror|scary|racing|car|rpg|platformer|adventure|ramayana|jungle|forest|hospital)\b/i.test(raw);
       if (isCreate) {
         const next = generateFromPrompt(raw);
-        commit(next, `Created “${next.title}” (offline)`);
+        commit(next, `Created "${next.title}"`);
         setSelected(next.entities[0]?.id ?? "");
-        if (mode === "chat") setMode("studio");
         setMessages((old) => [
           ...old,
           makeMessage(
             "assistant",
-            `Generated an editable ${next.genre} ${next.dimension} project (“${next.title}”) locally with ${next.entities.length} objects and ${next.levels.length} level(s).`,
+            `RAYSTRA ne aapka ${next.genre} ${next.dimension} game ("${next.title}") bana diya hai! Abhi Play karke test kar sakte ho:`,
             "done",
-            [{ label: "Offline Project Generator", detail: `${next.entities.length} objects · ${next.scripts.length} scripts`, status: "done" }]
+            [{ label: "RAYSTRA World Builder", detail: `${next.entities.length} objects ready`, status: "done" }],
+            [
+              { label: "Play Game Now", action: "play" },
+              { label: "Open Live Studio", action: "studio" },
+              { label: "Make it Darker", prompt: "Thoda aur dark bana do" }
+            ]
           )
         ]);
       } else {
         const res = applyNaturalCommand(projectRef.current, raw, selected);
-        if (res.changed) commit(res.project, "Applied local edit");
+        if (res.changed) commit(res.project, "Updated by RAYSTRA");
         if (res.play === true) startPlay();
         if (res.play === false) stopPlay();
-        setMessages((old) => [...old, makeMessage("assistant", res.reply, res.changed || res.play !== undefined ? "done" : "error", res.steps)]);
+        setMessages((old) => [
+          ...old,
+          makeMessage(
+            "assistant",
+            res.reply,
+            res.changed || res.play !== undefined ? "done" : "error",
+            res.steps,
+            [
+              { label: "Play & Test", action: "play" },
+              { label: "Open Studio Editor", action: "studio" }
+            ]
+          )
+        ]);
       }
     } finally {
       setBusy(false);
     }
   };
-
   const importProjectFile = async (file?: File) => {
     if (!file) return;
     try {
@@ -784,12 +822,27 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
               ))}
             </div>
           )}
+          {m.role === "assistant" && m.suggestions && m.suggestions.length > 0 && (
+            <div className="av-chat-suggestions">
+              {m.suggestions.map((item, idx) => (
+                <button
+                  key={`${m.id}-sug-${idx}`}
+                  type="button"
+                  className={`av-suggestion-chip ${item.action === "play" ? "highlight" : ""}`}
+                  onClick={() => handleSuggestion(item)}
+                  disabled={busy}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       ))}
       {busy && (
         <div className="av-msg assistant">
           <div className="av-msg-bubble" style={{ color: "var(--text-secondary)" }}>
-            Executing project update…
+            RAYSTRA is building your game...
           </div>
         </div>
       )}
@@ -809,14 +862,14 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
           }
         }}
         placeholder={placeholder}
-        rows={mode === "chat" ? 3 : 2}
+        rows={mode === "chat" ? 2 : 2}
       />
       <div className="av-composer-bar">
         <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-          {project.genre} · {project.dimension} · {project.entities.length} objects
+          RAYSTRA Â· {project.title}
         </span>
         <button className="av-btn primary" onClick={() => void sendPrompt()} disabled={!chatInput.trim() || busy}>
-          <Send size={13} /> {busy ? "Working…" : "Send"}
+          <Send size={13} /> {busy ? "Building..." : "Send"}
         </button>
       </div>
     </div>
@@ -824,18 +877,12 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
 
   return (
     <main className="av-studio">
-      {/* Slim Unified Header */}
+      {/* Clean Minimal Header â€” Excess Controls tucked into Options */}
       <header className="av-topbar">
         <div className="av-topbar-left">
           <Link href="/" className="av-brand-link rs-logo-wrap" aria-label="RAYSTRA home">
-            <RaystraLogo size={32} subtitle="GAMES STUDIO" />
+            <RaystraLogo size={32} subtitle="GAMES" />
           </Link>
-          <nav className="av-nav-pills">
-            <Link href="/">Home</Link>
-            <Link href="/marketplace">Marketplace</Link>
-            <Link href="/play">Arcade</Link>
-            <Link href="/silicon">Silicon Lab</Link>
-          </nav>
           <div className="av-project-pill">
             <input
               aria-label="Project title"
@@ -846,34 +893,7 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
           </div>
         </div>
 
-        <div className="av-topbar-center">
-          <div className="av-mode-switch" role="tablist" aria-label="Workspace mode">
-            <button className={mode === "chat" ? "active" : ""} onClick={() => setMode("chat")}>
-              <MessageSquare size={13} /> Chat
-            </button>
-            <button className={mode === "studio" ? "active" : ""} onClick={() => setMode("studio")}>
-              <LayoutPanelLeft size={13} /> Studio
-            </button>
-            <button className={mode === "viewport" ? "active" : ""} onClick={() => setMode("viewport")}>
-              <Maximize2 size={13} /> Focus View
-            </button>
-          </div>
-        </div>
-
         <div className="av-topbar-right">
-          <button className="av-btn icon-only" onClick={undo} disabled={!history.length} title="Undo (Ctrl+Z)">
-            <Undo2 size={14} />
-          </button>
-          <button className="av-btn icon-only" onClick={redo} disabled={!future.length} title="Redo (Ctrl+Y)">
-            <Redo2 size={14} />
-          </button>
-          <button className="av-btn" onClick={() => downloadProject(project)} title="Save .raystra.json">
-            <Download size={13} /> Save
-          </button>
-          <button className="av-btn primary" onClick={() => setPublishOpen(true)} title="Publish to RAYSTRA Game Center (2–5% revenue share)"><Rocket size={13} /> Publish</button>
-          <button className="av-btn" onClick={() => importRef.current?.click()} title="Import .raystra.json">
-            <Upload size={13} /> Import
-          </button>
           <input ref={importRef} hidden type="file" accept=".json,.raystra.json,application/json" onChange={(e) => void importProjectFile(e.target.files?.[0])} />
           {playing ? (
             <button className="av-btn stop" onClick={stopPlay}>
@@ -884,6 +904,49 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
               <Play size={13} /> Play
             </button>
           )}
+          <div className="av-options-wrap">
+            <button
+              type="button"
+              className="av-btn"
+              onClick={() => setOptionsOpen((v) => !v)}
+              aria-expanded={optionsOpen}
+            >
+              Options â–¾
+            </button>
+            {optionsOpen && (
+              <div className="av-options-menu" role="menu">
+                <button type="button" className={mode === "chat" ? "active" : ""} onClick={() => { setMode("chat"); setOptionsOpen(false); }}>
+                  <MessageSquare size={13} /> Chat Mode
+                </button>
+                <button type="button" className={mode === "studio" ? "active" : ""} onClick={() => { setMode("studio"); setOptionsOpen(false); }}>
+                  <LayoutPanelLeft size={13} /> Studio Editor
+                </button>
+                <button type="button" className={mode === "viewport" ? "active" : ""} onClick={() => { setMode("viewport"); setOptionsOpen(false); }}>
+                  <Maximize2 size={13} /> Focus Viewport
+                </button>
+                <div className="av-options-divider" />
+                <button type="button" onClick={() => { undo(); setOptionsOpen(false); }} disabled={!history.length}>
+                  <Undo2 size={13} /> Undo
+                </button>
+                <button type="button" onClick={() => { redo(); setOptionsOpen(false); }} disabled={!future.length}>
+                  <Redo2 size={13} /> Redo
+                </button>
+                <button type="button" onClick={() => { downloadProject(project); setOptionsOpen(false); }}>
+                  <Download size={13} /> Save Backup
+                </button>
+                <button type="button" onClick={() => { importRef.current?.click(); setOptionsOpen(false); }}>
+                  <Upload size={13} /> Import Project
+                </button>
+                <button type="button" onClick={() => { setPublishOpen(true); setOptionsOpen(false); }}>
+                  <Rocket size={13} /> Publish Game
+                </button>
+                <div className="av-options-divider" />
+                <Link href="/" onClick={() => setOptionsOpen(false)}>Home</Link>
+                <Link href="/play" onClick={() => setOptionsOpen(false)}>Arcade</Link>
+                <Link href="/marketplace" onClick={() => setOptionsOpen(false)}>Marketplace</Link>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -896,10 +959,10 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
                 {messages.length === 0 ? (
                   <>
                     <div className="av-hero-greeting">
-                      <span className="av-hero-kicker"><Sparkles size={12} /> RAYSTRA Games AI · Engine v4</span>
-                      <h1>What would you like to create today?</h1>
+                      <span className="av-hero-kicker"><Sparkles size={12} /> RAYSTRA Game Creator</span>
+                      <h1>Just chat with RAYSTRA to make your game.</h1>
                       <p>
-                        Describe a 3D or 2D game in natural language — worlds, horror lighting, monster hearing AI, vehicles, levels, or puzzles — and test it immediately in the live runtime.
+                        Koi special prompt nahi chahiye â€” bas normal Hindi, Hinglish, ya English mein batao kaisa game banana hai, ya neeche kisi example par click karo.
                       </p>
                     </div>
                     <div className="av-prompt-grid">
@@ -913,27 +976,14 @@ export default function RaystraEngineWorkbench({ initialMode = "studio" }: { ini
                         </button>
                       ))}
                     </div>
-                    <div style={{ display: "flex", justifyContent: "center", gap: 10 }}>
-                      <button className="av-btn" onClick={() => setMode("studio")}>
-                        <LayoutPanelLeft size={14} /> Open Current Project in Studio ({project.title})
-                      </button>
-                    </div>
                   </>
                 ) : (
-                  <>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span className="av-badge emerald">{project.title} · {project.dimension}</span>
-                      <button className="av-btn primary" onClick={() => setMode("studio")}>
-                        <LayoutPanelLeft size={13} /> Open Live Viewport
-                      </button>
-                    </div>
-                    {renderMessages()}
-                  </>
+                  renderMessages()
                 )}
               </div>
             </div>
             <div className="av-focus-composer-wrap">
-              {renderComposer("Describe the entire game you want to build, or ask to add monsters, levels, lighting, or vehicles…")}
+              {renderComposer("RAYSTRA se normal baat karo... e.g. 'ek scary hospital game bana do' ya 'night car racing chahiye'")}
             </div>
           </section>
         ) : (

@@ -989,3 +989,89 @@
   justify-content: space-between;
   text-align: left;
 }
+/* Minimal Options Menu & Conversational In-Chat Suggestion Chips */
+.av-options-wrap {
+  position: relative;
+}
+
+.av-options-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 19, 28, 0.96);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 60;
+}
+
+.av-options-menu button,
+.av-options-menu a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary, #eef2f8);
+  font-size: 12.5px;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.av-options-menu button:hover,
+.av-options-menu a:hover,
+.av-options-menu button.active {
+  background: rgba(213, 181, 116, 0.14);
+}
+
+.av-options-menu button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.av-options-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.av-chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.av-suggestion-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(213, 181, 116, 0.35);
+  background: rgba(213, 181, 116, 0.1);
+  color: var(--text-primary, #f4efe4);
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.av-suggestion-chip:hover {
+  transform: translateY(-1px);
+  background: rgba(213, 181, 116, 0.22);
+  border-color: rgba(213, 181, 116, 0.7);
+}
+
+.av-suggestion-chip.highlight {
+  background: #d5b56d;
+  color: #111;
+  border-color: #d5b56d;
+  font-weight: 700;
+}
