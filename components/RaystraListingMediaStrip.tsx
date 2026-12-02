@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 type MediaSlide = {
   id: string;
@@ -33,38 +33,41 @@ export default function RaystraListingMediaStrip({
   const heroImg = safeImages[0] || "";
   const isRealEstate = /real estate|home|house|villa|apartment|penthouse|property/i.test(`${category} ${title}`);
 
-  const slides: MediaSlide[] = [
-    ...safeImages.map((url, idx) => ({
-      id: `photo-${idx}`,
-      kind: "photo" as const,
-      label: safeImages.length > 1 ? `Photo ${idx + 1}/${safeImages.length}` : "Listing Photo",
-      subtitle: location ? `${category} · ${location}` : category,
-      imageUrl: url,
-    })),
-    {
-      id: "view-360",
-      kind: "360" as const,
-      label: "360° View",
-      subtitle: "Interactive 360° angle orbit & detail inspection",
-      imageUrl: heroImg,
-    },
-    {
-      id: "view-pov",
-      kind: "pov" as const,
-      label: isRealEstate ? "Home POV Tour" : "POV Walkthrough",
-      subtitle: isRealEstate
-        ? "First-person walkthrough across entrance, living space & view"
-        : "First-person close inspection & spatial angle sweep",
-      imageUrl: safeImages[1] || heroImg,
-    },
-    {
-      id: "view-ad",
-      kind: "ad" as const,
-      label: viewerRole === "seller" ? "Your Listing Ad Preview" : "Listing Ad Showcase",
-      subtitle: priceLabel ? `${title} · ${priceLabel}` : `${title} · Raystra Ad Reel`,
-      imageUrl: heroImg,
-    },
-  ];
+  const slides: MediaSlide[] = useMemo(
+    () => [
+      ...safeImages.map((url, idx) => ({
+        id: `photo-${idx}`,
+        kind: "photo" as const,
+        label: safeImages.length > 1 ? `Photo ${idx + 1}/${safeImages.length}` : "Listing Photo",
+        subtitle: location ? `${category} · ${location}` : category,
+        imageUrl: url,
+      })),
+      {
+        id: "view-360",
+        kind: "360" as const,
+        label: "360° View",
+        subtitle: "Interactive 360° angle orbit & detail inspection",
+        imageUrl: heroImg,
+      },
+      {
+        id: "view-pov",
+        kind: "pov" as const,
+        label: isRealEstate ? "Home POV Tour" : "POV Walkthrough",
+        subtitle: isRealEstate
+          ? "First-person walkthrough across entrance, living space & view"
+          : "First-person close inspection & spatial angle sweep",
+        imageUrl: safeImages[1] || heroImg,
+      },
+      {
+        id: "view-ad",
+        kind: "ad" as const,
+        label: viewerRole === "seller" ? "Your Listing Ad Preview" : "Listing Ad Showcase",
+        subtitle: priceLabel ? `${title} · ${priceLabel}` : `${title} · Raystra Ad Reel`,
+        imageUrl: heroImg,
+      },
+    ],
+    [safeImages, location, category, heroImg, isRealEstate, viewerRole, priceLabel, title]
+  );
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [orbitDeg, setOrbitDeg] = useState(0);

@@ -22,6 +22,12 @@ const DEFAULT_REPOS: ConnectedRepo[] = [
     capabilities: ["blender-3d", "character-modeling", "motion-graphics", "360-view", "real-estate-pov", "ad-video"],
   },
   {
+    id: "rust-lang",
+    name: "rust-lang/rust",
+    url: "https://github.com/rust-lang/rust.git",
+    role: "Rust systems & WebAssembly reference toolchain for high-throughput simulation and tooling",
+    capabilities: ["wasm-acceleration", "systems-safety", "silicon-tooling"],
+  },  {
     id: "raystra",
     name: "businessrahul18-sudo/Raystra",
     url: "https://github.com/businessrahul18-sudo/Raystra.git",
