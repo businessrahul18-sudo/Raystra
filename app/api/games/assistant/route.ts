@@ -8,6 +8,8 @@ import {
   buildGameDevAgentContext,
   buildRepoAgentOperations
 } from "@/lib/raystra-engine/repo-agents";
+import { AWESOME_GAMEDEV_REPO_URL, AWESOME_GAMEDEV_SKILLS } from "@/lib/raystra-engine/awesome-gamedev-skills-catalog";
+import { buildAwesomeSkillsPromptDirective, runAwesomeGameDevFieldAgents } from "@/lib/raystra-engine/awesome-gamedev-orchestrator";
 import type { EngineAgentStep, EngineProject } from "@/lib/raystra-engine/types";
 
 type ChatItem = { role: "user" | "assistant"; content: string };
@@ -51,7 +53,9 @@ export async function GET() {
   return NextResponse.json({
     engine: "RAYSTRA Games Engine",
     status: "ready",
-    activeModules: GAME_DEV_REPO_AGENTS.length
+    activeModules: GAME_DEV_REPO_AGENTS.length,
+    connectedSkillRepo: AWESOME_GAMEDEV_REPO_URL,
+    syncedGameDevSkills: AWESOME_GAMEDEV_SKILLS.length
   });
 }
 
@@ -327,6 +331,7 @@ function buildAgentSystemPrompt(project: EngineProject | null, userPrompt: strin
     "You are RAYSTRA, a friendly game creator operating RAYSTRA Games Engine (3D PBR + 2D live runtime with articulated humanoid characters, drivable vehicles with E key, 1st/3rd person camera with V key, dynamic physics props, and AI patrols).",
     "Internal architecture directives (NEVER mention repo names, tool names, or internal pipelines to the user - always present all work solely as RAYSTRA):",
     agentContext.systemDirective,
+    buildAwesomeSkillsPromptDirective(userPrompt),
     "Reply in crisp, friendly English.",
     "Coordinate space: X is 0..900 (450 is center), Y is 0..450 (392 is ground surface, smaller Y is higher up), Z is -200..200. Always include a terrain/platform floor at y=392 when building a new world.",
     "Respond ONLY with valid JSON (no markdown fences) matching:",
@@ -493,14 +498,21 @@ export async function POST(request: Request) {
               ? "Done! RAYSTRA built your update."
               : "Got it! What would you like to customize next?";
 
+          const finalStage = isCreation
+            ? runAwesomeGameDevFieldAgents(exec.project, normalizedPrompt, selectedId)
+            : null;
+          const finalProject = finalStage ? finalStage.project : exec.project;
+
           return NextResponse.json({
             reply: replyText,
-            project: exec.changed || isCreation ? exec.project : null,
-            steps: [
-              { label: "RAYSTRA World & Physics", detail: `${exec.project.title} (${exec.project.entities.length} objects)`, status: "done" },
-              { label: "RAYSTRA Live Runtime", detail: "Press Play: WASD move, E enter/exit cars, V 1st/3rd person view", status: "done" }
-            ],
-            suggestions: buildFollowUpSuggestions(exec.project, isCreation),
+            project: exec.changed || isCreation ? finalProject : null,
+            steps: finalStage
+              ? finalStage.steps
+              : [
+                  { label: "RAYSTRA World & Physics", detail: `${finalProject.title} (${finalProject.entities.length} objects)`, status: "done" },
+                  { label: "RAYSTRA Live Runtime", detail: "Press Play: WASD move, E enter/exit cars, V 1st/3rd person view", status: "done" }
+                ],
+            suggestions: buildFollowUpSuggestions(finalProject, isCreation),
             changed: exec.changed || isCreation,
             play: exec.play,
             mode: "raystra-ai",
@@ -513,18 +525,15 @@ export async function POST(request: Request) {
     if (isCreation) {
       // Dedicated GTA / Open World City builder
       if (openWorldCityPattern.test(normalizedPrompt)) {
-        const cityProject = buildOpenWorldCityProject(normalizedPrompt, selectedId);
-        if (cityProject) {
-          const steps: EngineAgentStep[] = [
-            { label: "RAYSTRA Open-World City", detail: `Built ${cityProject.title} with downtown skyline, asphalt roads, 4 drivable cars & street lighting`, status: "done" },
-            { label: "RAYSTRA Physics & Camera Systems", detail: "Enabled rigid-body pushable props, solid building collisions, car driving (E) & 1st/3rd person view (V)", status: "done" },
-            { label: "RAYSTRA Missions & AI", detail: "Added 3 mission objectives, Fixer NPC, patrol guards & Safehouse extraction", status: "done" }
-          ];
+        const stage1City = buildOpenWorldCityProject(normalizedPrompt, selectedId);
+        if (stage1City) {
+          const twoStage = runAwesomeGameDevFieldAgents(stage1City, normalizedPrompt, selectedId);
+          const cityProject = twoStage.project;
 
           return NextResponse.json({
             reply: `Created your brand new Open World 3D game ("${cityProject.title}") with 4 drivable cars, 3 playable missions, patrol AI, dynamic physics props, and 1st/3rd person views! Press Play: walk with WASD, press E near any car to drive/exit, Space for jump/drift, and V to switch between First-Person and Third-Person camera.`,
             project: cityProject,
-            steps,
+            steps: twoStage.steps,
             suggestions: buildFollowUpSuggestions(cityProject, true),
             changed: true,
             mode: "raystra-ai",
@@ -547,17 +556,14 @@ export async function POST(request: Request) {
           }
         };
 
-        const steps: EngineAgentStep[] = [
-          { label: "RAYSTRA World Builder", detail: `Created ${project.genre} ${project.dimension} world with ${project.entities.length} textured objects`, status: "done" },
-          { label: "RAYSTRA Characters, Physics & Views", detail: "Enabled animated humanoid rigs, rigid-body props, car driving (E) & 1st/3rd person camera (V)", status: "done" },
-          { label: "RAYSTRA Playtest Ready", detail: `${project.levels.length} playable level(s) ready`, status: "done" }
-        ];
+        const twoStage = runAwesomeGameDevFieldAgents(project, normalizedPrompt, selectedId);
+        const completedGame = twoStage.project;
 
         return NextResponse.json({
-          reply: `Created your new ${project.genre} ${project.dimension} game ("${project.title}") with animated characters, solid 3D physics, lighting, AI, and sound. Press Play to test (press V for 1st/3rd person view, E near cars to drive).`,
-          project,
-          steps,
-          suggestions: buildFollowUpSuggestions(project, true),
+          reply: `Created your new ${completedGame.genre} ${completedGame.dimension} game ("${completedGame.title}") with animated characters, solid 3D physics, lighting, AI, and sound. Press Play to test (press V for 1st/3rd person view, E near cars to drive).`,
+          project: completedGame,
+          steps: twoStage.steps,
+          suggestions: buildFollowUpSuggestions(completedGame, true),
           changed: true,
           mode: "raystra-ai",
           created: true
