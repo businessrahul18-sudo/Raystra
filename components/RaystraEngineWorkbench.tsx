@@ -37,6 +37,7 @@ import {
   VolumeX
 } from "lucide-react";
 import { engineAudio } from "../lib/raystra-engine/audio";
+import { generateGameBlueprint, type DepartmentTask, type GameBlueprint } from "../lib/raystra-engine/game-blueprint";
 import { applyNaturalCommand } from "../lib/raystra-engine/commands";
 import { exportStandaloneWebBuild } from "../lib/raystra-engine/exporter";
 import {
@@ -134,6 +135,10 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
   const [muted, setMuted] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [pipelineOpen, setPipelineOpen] = useState(false);
+  const [blueprint, setBlueprint] = useState<GameBlueprint | null>(null);
+  const [deptTasks, setDeptTasks] = useState<DepartmentTask[]>([]);
+  const [workerHealth, setWorkerHealth] = useState<Record<string, any> | null>(null);
   const [busy, setBusy] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [messages, setMessages] = useState<WorkbenchMessage[]>([]);
@@ -455,6 +460,8 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
 
       const steps: EngineAgentStep[] | undefined = Array.isArray(payload.steps) ? payload.steps : undefined;
       const suggestions: ChatSuggestion[] | undefined = Array.isArray(payload.suggestions) ? payload.suggestions : undefined;
+      if (payload.blueprint) setBlueprint(payload.blueprint as GameBlueprint);
+      if (Array.isArray(payload.departmentTasks)) setDeptTasks(payload.departmentTasks as DepartmentTask[]);
 
       if (payload.project && (payload.created || payload.changed)) {
         const next = migrateProject(payload.project);
@@ -957,6 +964,17 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
                 </button>
                 <button type="button" onClick={() => { importRef.current?.click(); setOptionsOpen(false); }}>
                   <Upload size={13} /> Import Project
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!blueprint) setBlueprint(generateGameBlueprint(project, project.description));
+                    setPipelineOpen(true);
+                    setOptionsOpen(false);
+                    void fetch("/api/games/workers").then((r) => r.json()).then((d) => setWorkerHealth(d)).catch(() => {});
+                  }}
+                >
+                  <Sparkles size={13} /> Blueprint &amp; Pipeline
                 </button>
                 <button type="button" onClick={() => { setPublishOpen(true); setOptionsOpen(false); }}>
                   <Rocket size={13} /> Publish Game
@@ -1728,6 +1746,112 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
       </div>
 
       {publishOpen && <GamePublishModal project={project} onClose={() => setPublishOpen(false)} />}
+
+      {pipelineOpen && (() => {
+        const bp = blueprint ?? generateGameBlueprint(project, project.description);
+        return (
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 80,
+              background: "rgba(6, 9, 16, 0.78)",
+              backdropFilter: "blur(8px)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 16
+            }}
+            onClick={() => setPipelineOpen(false)}
+          >
+            <div
+              style={{
+                width: "min(860px, 100%)",
+                maxHeight: "84vh",
+                overflowY: "auto",
+                borderRadius: 16,
+                border: "1px solid rgba(213, 181, 116, 0.32)",
+                background: "#0e131f",
+                padding: 20,
+                display: "grid",
+                gap: 16,
+                color: "#eef2f8"
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <div>
+                  <span className="av-badge">20-Point Blueprint &amp; 12-Department Orchestrator</span>
+                  <h2 style={{ margin: "6px 0 0", fontSize: 19 }}>{bp.title} ({bp.genre})</h2>
+                </div>
+                <button type="button" className="av-btn" onClick={() => setPipelineOpen(false)}>Close</button>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
+                <div className="av-card">
+                  <strong>Story &amp; World</strong>
+                  <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--text-secondary)" }}>{bp.storyOutline}</p>
+                  <p style={{ margin: "6px 0 0", fontSize: 12, color: "#93c5fd" }}>
+                    Environment: {bp.environmentDesign.biome} &middot; {bp.environmentDesign.weather} &middot; {bp.environmentDesign.timeOfDay}
+                  </p>
+                </div>
+
+                <div className="av-card">
+                  <strong>Characters &amp; Missions</strong>
+                  <div style={{ marginTop: 6, display: "grid", gap: 4, fontSize: 12 }}>
+                    {bp.mainCharacters.map((c, idx) => (
+                      <div key={idx}><b>{c.name}</b> ({c.role})</div>
+                    ))}
+                    {bp.missionStructure.map((m) => (
+                      <div key={m.id} style={{ color: "#34d399" }}>&bull; {m.title}</div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="av-card">
+                  <strong>Hybrid Cloud &amp; Engine Stack</strong>
+                  <div style={{ marginTop: 6, display: "grid", gap: 4, fontSize: 12, color: "var(--text-secondary)" }}>
+                    <div>Runtime: {bp.technicalArchitecture.instantRuntime}</div>
+                    <div>Compiler: {bp.technicalArchitecture.externalCompiler}</div>
+                    {workerHealth?.storage && (
+                      <div>Storage: <b style={{ color: "#34d399" }}>{workerHealth.storage.primaryBackend}</b> ({workerHealth.storage.freeStorageQuota})</div>
+                    )}
+                    {Array.isArray(workerHealth?.llmFailoverChain) && workerHealth.llmFailoverChain.length > 0 && (
+                      <div>LLM Chain: {workerHealth.llmFailoverChain.map((p: any) => p.name).join(" -> ")}</div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {deptTasks.length > 0 && (
+                <div className="av-card">
+                  <strong>12 AI Production Departments (Dependency DAG)</strong>
+                  <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 8 }}>
+                    {deptTasks.map((t) => (
+                      <div
+                        key={t.id}
+                        style={{
+                          padding: "8px 10px",
+                          borderRadius: 10,
+                          border: "1px solid rgba(255,255,255,0.08)",
+                          background: "rgba(255,255,255,0.03)",
+                          fontSize: 12
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <b>{t.title}</b>
+                          <span style={{ color: "#34d399", fontSize: 11 }}>{t.status.toUpperCase()}</span>
+                        </div>
+                        <div style={{ marginTop: 4, color: "var(--text-secondary)" }}>{t.outputSummary}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Slim Bottom Status Bar */}
       <footer className="av-status-bar">

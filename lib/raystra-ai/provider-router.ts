@@ -34,47 +34,10 @@ function isLoopbackUrl(url: string): boolean {
   return /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|\/|$)/i.test(url);
 }
 
-function getConfiguredProviders(): ProviderAdapter[] {
+export function getConfiguredProviders(): ProviderAdapter[] {
   const list: ProviderAdapter[] = [];
-  const rawOllamaUrl = normalizeBaseUrl(process.env.OLLAMA_BASE_URL || "");
-  const skipLocalOnCloud = Boolean(process.env.VERCEL) && isLoopbackUrl(rawOllamaUrl);
-  const ollamaUrl = skipLocalOnCloud ? "" : rawOllamaUrl;
-  const ollamaApiKey = process.env.OLLAMA_API_KEY?.trim() || "ollama";
 
-  // 1a. Advanced Local Ollama Model
-  const advOllamaModel = process.env.OLLAMA_ADVANCED_MODEL?.trim();
-  if (ollamaUrl && advOllamaModel) {
-    list.push({
-      name: "ollama-advanced",
-      baseUrl: ollamaUrl,
-      apiKey: ollamaApiKey,
-      model: advOllamaModel,
-      isLocal: true,
-      isAdvancedLocal: true
-    });
-  }
-
-  // 1b. Standard / Fast Local Ollama Model
-  if (ollamaUrl) {
-    list.push({
-      name: "ollama-local",
-      baseUrl: ollamaUrl,
-      apiKey: ollamaApiKey,
-      model: process.env.OLLAMA_MODEL?.trim() || "qwen2.5:3b",
-      isLocal: true,
-      isAdvancedLocal: false
-    });
-  }
-
-  // 2. Optional custom OpenAI-compatible adapter
-  const customUrl = normalizeBaseUrl(process.env.RAYSTRA_AI_BASE_URL || "");
-  const customKey = process.env.RAYSTRA_AI_API_KEY?.trim();
-  const customModel = process.env.RAYSTRA_AI_MODEL?.trim();
-  if (customUrl && customKey && customModel) {
-    list.push({ name: "custom-adapter", baseUrl: customUrl, apiKey: customKey, model: customModel });
-  }
-
-  // 3. Groq (Fast Cloud API fallback)
+  // 1. Groq (Primary Ultra-Fast Cloud LPU Provider)
   const groqKey = process.env.GROQ_API_KEY?.trim();
   if (groqKey) {
     list.push({
@@ -85,7 +48,7 @@ function getConfiguredProviders(): ProviderAdapter[] {
     });
   }
 
-  // 4. Google Gemini (Cloud API fallback)
+  // 2. Google Gemini (High-Context Structured Blueprint & Reasoning Failover)
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   if (geminiKey) {
     list.push({
@@ -96,7 +59,15 @@ function getConfiguredProviders(): ProviderAdapter[] {
     });
   }
 
-  // 5. OpenRouter
+  // 3. Optional Custom OpenAI-Compatible Adapter
+  const customUrl = normalizeBaseUrl(process.env.RAYSTRA_AI_BASE_URL || "");
+  const customKey = process.env.RAYSTRA_AI_API_KEY?.trim();
+  const customModel = process.env.RAYSTRA_AI_MODEL?.trim();
+  if (customUrl && customKey && customModel) {
+    list.push({ name: "custom-adapter", baseUrl: customUrl, apiKey: customKey, model: customModel });
+  }
+
+  // 4. OpenRouter Free Tier
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
   if (openRouterKey) {
     list.push({
@@ -111,7 +82,7 @@ function getConfiguredProviders(): ProviderAdapter[] {
     });
   }
 
-  // 6. NVIDIA NIM
+  // 5. NVIDIA NIM
   const nimKey = process.env.NVIDIA_NIM_API_KEY?.trim();
   if (nimKey) {
     list.push({
@@ -122,7 +93,7 @@ function getConfiguredProviders(): ProviderAdapter[] {
     });
   }
 
-  // 7. FreeModel Adapter
+  // 6. FreeModel Adapter
   const freeModelUrl = normalizeBaseUrl(process.env.FREEMODEL_BASE_URL || "");
   const freeModelKey = process.env.FREEMODEL_API_KEY?.trim();
   const freeModelId = process.env.FREEMODEL_MODEL?.trim();
@@ -132,6 +103,35 @@ function getConfiguredProviders(): ProviderAdapter[] {
       baseUrl: freeModelUrl,
       apiKey: freeModelKey,
       model: freeModelId
+    });
+  }
+
+  // 7. Local Ollama (Offline / Self-Hosted Fallback)
+  const rawOllamaUrl = normalizeBaseUrl(process.env.OLLAMA_BASE_URL || "");
+  const skipLocalOnCloud = Boolean(process.env.VERCEL) && isLoopbackUrl(rawOllamaUrl);
+  const ollamaUrl = skipLocalOnCloud ? "" : rawOllamaUrl;
+  const ollamaApiKey = process.env.OLLAMA_API_KEY?.trim() || "ollama";
+
+  const advOllamaModel = process.env.OLLAMA_ADVANCED_MODEL?.trim();
+  if (ollamaUrl && advOllamaModel) {
+    list.push({
+      name: "ollama-advanced",
+      baseUrl: ollamaUrl,
+      apiKey: ollamaApiKey,
+      model: advOllamaModel,
+      isLocal: true,
+      isAdvancedLocal: true
+    });
+  }
+
+  if (ollamaUrl) {
+    list.push({
+      name: "ollama-local",
+      baseUrl: ollamaUrl,
+      apiKey: ollamaApiKey,
+      model: process.env.OLLAMA_MODEL?.trim() || "qwen2.5:3b",
+      isLocal: true,
+      isAdvancedLocal: false
     });
   }
 
@@ -146,7 +146,7 @@ function isHeavyTask(messages: LlmMessage[]): boolean {
   const totalChars = messages.reduce((sum, m) => sum + m.content.length, 0);
   const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content.toLowerCase() || "";
   const heavyKeywords =
-    /\b(architect|architecture|full code|entire project|verilog|rtl|systolic|multiplayer|3d engine|compare all|strategy|business plan|deep analysis)\b/i.test(
+    /\b(architect|architecture|blueprint|full code|entire project|verilog|rtl|systolic|multiplayer|3d engine|compare all|strategy|business plan|deep analysis)\b/i.test(
       lastUser
     );
   return totalChars > 4500 || heavyKeywords;
@@ -174,17 +174,21 @@ export async function callRaystraLLM(options: {
   const stdLocal = localHealthy ? providers.filter((p) => p.isLocal && !p.isAdvancedLocal) : [];
   const cloud = providers.filter((p) => !p.isLocal);
 
-  // Pick at most ONE local Ollama tier per request so a slow CPU cold-start never double-timeouts
+  // For heavy blueprint tasks, prefer Gemini first if configured, else Groq -> remaining cloud -> local Ollama
+  const orderedCloud = heavy
+    ? [...cloud.filter((p) => p.name === "gemini"), ...cloud.filter((p) => p.name !== "gemini")]
+    : cloud;
+
   const primaryLocal = heavy ? (advLocal[0] ? [advLocal[0]] : stdLocal.slice(0, 1)) : stdLocal.slice(0, 1);
-  const ordered = [...primaryLocal, ...cloud];
+  const ordered = [...orderedCloud, ...primaryLocal];
 
   const envLocalTimeout = Number(process.env.OLLAMA_TIMEOUT_MS);
-  const defaultLocalTimeout = Number.isFinite(envLocalTimeout) && envLocalTimeout >= 3000 ? envLocalTimeout : 15000;
+  const defaultLocalTimeout = Number.isFinite(envLocalTimeout) && envLocalTimeout >= 3000 ? envLocalTimeout : 8000;
 
   for (const adapter of ordered) {
     const effectiveTimeout = adapter.isLocal
       ? Math.min(options.timeoutMs ?? defaultLocalTimeout, defaultLocalTimeout)
-      : (options.timeoutMs ?? 20000);
+      : (options.timeoutMs ?? 18000);
 
     try {
       const response = await fetch(`${adapter.baseUrl}/chat/completions`, {
@@ -197,7 +201,7 @@ export async function callRaystraLLM(options: {
         body: JSON.stringify({
           model: adapter.model,
           temperature: options.temperature ?? 0.25,
-          max_tokens: options.maxTokens ?? 1200,
+          max_tokens: options.maxTokens ?? 1600,
           stream: false,
           messages: options.messages
         }),
@@ -221,7 +225,6 @@ export async function callRaystraLLM(options: {
         `RAYSTRA LLM failover: ${adapter.name} (${adapter.model}) failed (${error instanceof Error ? error.message : "unavailable"})`
       );
       if (adapter.isLocal) {
-        // Cool down local Ollama for 60s so subsequent requests route instantly to fast cloud fallback
         localOllamaCooldownUntil = Date.now() + 60_000;
       }
     }

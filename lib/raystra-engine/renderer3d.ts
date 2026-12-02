@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { engineAudio } from "./audio";
+import { detectWeatherTag } from "./game-blueprint";
 import { loadAssetObjectUrl } from "./storage";
 import type { EngineEntity, EngineProject } from "./types";
 
@@ -130,6 +135,7 @@ type PlayRuntime = {
   lastNoiseRadius: number;
   lastNoiseTime: number;
   enemies: EnemyRuntime[];
+  npcs: Array<{ entity: EngineEntity; object: THREE.Object3D; pos: THREE.Vector3; talkedCount: number }>;
   floors: SolidBox[];
   obstacles: SolidBox[];
   goals: Array<{ entity: EngineEntity; pos: THREE.Vector3; radius: number }>;
@@ -174,6 +180,8 @@ function speakGameLine(text: string, audioEnabled: boolean): void {
 
 type ViewportInstance = {
   renderer: THREE.WebGLRenderer;
+  composer: EffectComposer | null;
+  bloomPass: UnrealBloomPass | null;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   contentRoot: THREE.Group;
@@ -183,6 +191,8 @@ type ViewportInstance = {
   trees: Array<{ obj: THREE.Object3D; phase: number }>;
   waterMats: THREE.MeshStandardMaterial[];
   ambientParticles: THREE.Points | null;
+  weatherParticles: THREE.Points | null;
+  weatherKind: "clear" | "rain" | "storm" | "snow";
   entityMap: Map<string, THREE.Object3D>;
   play: PlayRuntime;
   keys: Set<string>;
@@ -1090,6 +1100,7 @@ function emptyPlayRuntime(): PlayRuntime {
     lastNoiseRadius: 0,
     lastNoiseTime: -999,
     enemies: [],
+    npcs: [],
     floors: [],
     obstacles: [],
     goals: [],
@@ -1185,6 +1196,19 @@ function getOrCreateViewport(canvas: HTMLCanvasElement, project: EngineProject):
   scene.add(selectionRing);
 
   const camera = new THREE.PerspectiveCamera(project.settings.fieldOfView || 58, 16 / 9, 0.1, 400);
+
+  let composer: EffectComposer | null = null;
+  let bloomPass: UnrealBloomPass | null = null;
+  try {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 450), 0.34, 0.65, 0.82);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+  } catch {
+    composer = null;
+    bloomPass = null;
+  }
   const orbit: OrbitState = {
     theta: 0.42,
     phi: 1.15,
@@ -1202,6 +1226,8 @@ function getOrCreateViewport(canvas: HTMLCanvasElement, project: EngineProject):
   const keys = new Set<string>();
   const instance: ViewportInstance = {
     renderer,
+    composer,
+    bloomPass,
     scene,
     camera,
     contentRoot,
@@ -1211,6 +1237,8 @@ function getOrCreateViewport(canvas: HTMLCanvasElement, project: EngineProject):
     trees: [],
     waterMats: [],
     ambientParticles: null,
+    weatherParticles: null,
+    weatherKind: "clear",
     entityMap: new Map(),
     play: emptyPlayRuntime(),
     keys,
@@ -1305,6 +1333,31 @@ function getOrCreateViewport(canvas: HTMLCanvasElement, project: EngineProject):
       if (instance.play.flashlight) instance.play.flashlight.visible = instance.play.flashlightOn;
       instance.options.onEvent?.(instance.play.flashlightOn ? "Flashlight ON" : "Flashlight OFF");
     }
+    if (instance.play.active && k === "t" && !ev.repeat) {
+      const p = instance.play;
+      let closestNpc: (typeof p.npcs)[number] | null = null;
+      let bestDist = 5.4;
+      for (const npc of p.npcs) {
+        const d = p.pos.distanceTo(npc.pos);
+        if (d < bestDist) {
+          bestDist = d;
+          closestNpc = npc;
+        }
+      }
+      if (closestNpc) {
+        closestNpc.talkedCount += 1;
+        const dir = p.pos.clone().sub(closestNpc.pos);
+        if (dir.lengthSq() > 0.001) closestNpc.object.rotation.y = Math.atan2(dir.x, dir.z);
+        const lines = [
+          `${closestNpc.entity.name}: Watch out for patrols ahead and secure every objective before heading to extraction.`,
+          `${closestNpc.entity.name}: Stay crouched with C if enemies get close, or grab a vehicle with E to cover ground fast.`
+        ];
+        const line = lines[(closestNpc.talkedCount - 1) % lines.length];
+        if (closestNpc.talkedCount === 1) p.score += 15;
+        instance.options.onEvent?.(line);
+        speakGameLine(line, true);
+      }
+    }
     if (instance.play.active && k === "v" && !ev.repeat) {
       instance.play.cameraMode = instance.play.cameraMode === "third" ? "first" : "third";
       if (instance.play.playerObj && !instance.play.activeVehicle) {
@@ -1398,6 +1451,31 @@ function rebuildScene(instance: ViewportInstance, project: EngineProject, playin
 
   const ambientStrength = activeLevel?.ambientIntensity ?? project.settings.ambientLight ?? 0.4;
   instance.ambientParticles = buildSkyAndAtmosphere(contentRoot, bgHex, ambientStrength);
+  instance.weatherKind = detectWeatherTag(project);
+  instance.weatherParticles = null;
+
+  if (instance.weatherKind !== "clear") {
+    const wCount = instance.weatherKind === "storm" ? 900 : 520;
+    const wPos = new Float32Array(wCount * 3);
+    const randW = seededRand(8811);
+    for (let i = 0; i < wCount; i++) {
+      wPos[i * 3] = (randW() - 0.5) * 68;
+      wPos[i * 3 + 1] = randW() * 24;
+      wPos[i * 3 + 2] = (randW() - 0.5) * 52;
+    }
+    const wGeo = new THREE.BufferGeometry();
+    wGeo.setAttribute("position", new THREE.BufferAttribute(wPos, 3));
+    const wMat = new THREE.PointsMaterial({
+      color: instance.weatherKind === "snow" ? "#f8fafc" : "#93c5fd",
+      size: instance.weatherKind === "snow" ? 0.22 : 0.12,
+      transparent: true,
+      opacity: instance.weatherKind === "snow" ? 0.85 : 0.62,
+      depthWrite: false
+    });
+    const wPoints = new THREE.Points(wGeo, wMat);
+    contentRoot.add(wPoints);
+    instance.weatherParticles = wPoints;
+  }
 
   const hemi = new THREE.HemisphereLight(new THREE.Color("#bfd8ff"), new THREE.Color("#253024"), Math.max(0.24, ambientStrength * 1.45));
   contentRoot.add(hemi);
@@ -1532,6 +1610,15 @@ function rebuildScene(instance: ViewportInstance, project: EngineProject, playin
       instance.play.flashlightTarget = target;
       contentRoot.add(spot);
       contentRoot.add(target);
+    }
+
+    if (e.kind === "npc") {
+      instance.play.npcs.push({
+        entity: e,
+        object: group,
+        pos: new THREE.Vector3(wx, wy, wz),
+        talkedCount: 0
+      });
     }
 
     if (e.kind === "enemy") {
@@ -1936,6 +2023,13 @@ export function renderScene3D(
   const cssH = Math.max(200, canvas.clientHeight || project.settings.height);
   instance.renderer.setPixelRatio(dpr);
   instance.renderer.setSize(cssW, cssH, false);
+  if (instance.composer) {
+    instance.composer.setPixelRatio(dpr);
+    instance.composer.setSize(cssW, cssH);
+  }
+  if (instance.bloomPass) {
+    instance.bloomPass.strength = project.settings.quality === "performance" ? 0 : 0.34;
+  }
   instance.camera.aspect = cssW / cssH;
   instance.camera.updateProjectionMatrix();
 
@@ -2004,7 +2098,30 @@ export function renderScene3D(
       }
     }
 
-    instance.renderer.render(instance.scene, instance.camera);
+    if (instance.weatherParticles) {
+      const attr = instance.weatherParticles.geometry.getAttribute("position") as THREE.BufferAttribute;
+      const arr = attr.array as Float32Array;
+      const fallSpeed = instance.weatherKind === "snow" ? 3.2 : instance.weatherKind === "storm" ? 24 : 16;
+      const driftX = instance.weatherKind === "snow" ? Math.sin(t * 1.4) * 0.9 : instance.weatherKind === "storm" ? 3.2 : 0.8;
+      for (let i = 0; i < arr.length; i += 3) {
+        arr[i] += driftX * dt;
+        arr[i + 1] -= fallSpeed * dt;
+        if (arr[i + 1] < 0) arr[i + 1] = 24;
+        if (arr[i] > 34) arr[i] = -34;
+        if (arr[i] < -34) arr[i] = 34;
+      }
+      attr.needsUpdate = true;
+    }
+
+    for (const npc of instance.play.npcs) {
+      animateHumanoidRig(npc.object, 0, t, false, 0);
+    }
+
+    if (instance.composer && project.settings.quality !== "performance") {
+      instance.composer.render();
+    } else {
+      instance.renderer.render(instance.scene, instance.camera);
+    }
 
     if (instance.options.onTelemetry && timeMs - instance.lastTelemetryMs > 180) {
       instance.lastTelemetryMs = timeMs;
@@ -2039,6 +2156,7 @@ export function renderScene3D(
         instance.contentRoot.clear();
         instance.selectionRing.geometry.dispose();
         (instance.selectionRing.material as THREE.Material).dispose();
+        instance.composer?.dispose();
         instance.renderer.dispose();
         viewportPool.delete(canvas);
       }

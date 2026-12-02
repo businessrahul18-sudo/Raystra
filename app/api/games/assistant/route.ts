@@ -10,6 +10,7 @@ import {
 } from "@/lib/raystra-engine/repo-agents";
 import { AWESOME_GAMEDEV_REPO_URL, AWESOME_GAMEDEV_SKILLS } from "@/lib/raystra-engine/awesome-gamedev-skills-catalog";
 import { buildAwesomeSkillsPromptDirective, runAwesomeGameDevFieldAgents } from "@/lib/raystra-engine/awesome-gamedev-orchestrator";
+import { applySurgicalProjectEdit, orchestrateGameProduction } from "@/lib/raystra-engine/game-blueprint";
 import type { EngineAgentStep, EngineProject } from "@/lib/raystra-engine/types";
 
 type ChatItem = { role: "user" | "assistant"; content: string };
@@ -530,11 +531,14 @@ export async function POST(request: Request) {
           const twoStage = runAwesomeGameDevFieldAgents(stage1City, normalizedPrompt, selectedId);
           const cityProject = twoStage.project;
 
+          const prod = orchestrateGameProduction(cityProject, normalizedPrompt);
           return NextResponse.json({
-            reply: `Created your brand new Open World 3D game ("${cityProject.title}") with 4 drivable cars, 3 playable missions, patrol AI, dynamic physics props, and 1st/3rd person views! Press Play: walk with WASD, press E near any car to drive/exit, Space for jump/drift, and V to switch between First-Person and Third-Person camera.`,
-            project: cityProject,
-            steps: twoStage.steps,
-            suggestions: buildFollowUpSuggestions(cityProject, true),
+            reply: `Created your brand new Open World 3D game ("${prod.project.title}") with 4 drivable cars, 3 playable missions, patrol AI, dynamic physics props, and 1st/3rd person views! Press Play: WASD move, E drive/exit cars, T talk to NPCs, and V toggle 1st/3rd person view.`,
+            project: prod.project,
+            blueprint: prod.blueprint,
+            departmentTasks: prod.tasks,
+            steps: prod.steps,
+            suggestions: buildFollowUpSuggestions(prod.project, true),
             changed: true,
             mode: "raystra-ai",
             created: true
@@ -559,11 +563,14 @@ export async function POST(request: Request) {
         const twoStage = runAwesomeGameDevFieldAgents(project, normalizedPrompt, selectedId);
         const completedGame = twoStage.project;
 
+        const prod = orchestrateGameProduction(completedGame, normalizedPrompt);
         return NextResponse.json({
-          reply: `Created your new ${completedGame.genre} ${completedGame.dimension} game ("${completedGame.title}") with animated characters, solid 3D physics, lighting, AI, and sound. Press Play to test (press V for 1st/3rd person view, E near cars to drive).`,
-          project: completedGame,
-          steps: twoStage.steps,
-          suggestions: buildFollowUpSuggestions(completedGame, true),
+          reply: `Created your new ${prod.project.genre} ${prod.project.dimension} game ("${prod.project.title}") with animated characters, solid 3D physics, lighting, AI, and sound. Press Play to test (V: 1st/3rd cam, E: cars, T: talk to NPCs).`,
+          project: prod.project,
+          blueprint: prod.blueprint,
+          departmentTasks: prod.tasks,
+          steps: prod.steps,
+          suggestions: buildFollowUpSuggestions(prod.project, true),
           changed: true,
           mode: "raystra-ai",
           created: true
@@ -571,13 +578,34 @@ export async function POST(request: Request) {
       }
     }
 
+    if (existingProject) {
+      const surgical = applySurgicalProjectEdit(existingProject, message);
+      if (surgical.applied) {
+        const prod = orchestrateGameProduction(surgical.project, message);
+        return NextResponse.json({
+          reply: `${surgical.reply} What would you like to refine next?`,
+          project: prod.project,
+          blueprint: prod.blueprint,
+          departmentTasks: prod.tasks,
+          steps: [{ label: "RAYSTRA Surgical Project Update", detail: surgical.reply, status: "done" }],
+          suggestions: buildFollowUpSuggestions(prod.project, false),
+          changed: true,
+          mode: "raystra-ai",
+          created: false
+        });
+      }
+    }
+
     if (existingProject && isEnhancement) {
       const upgraded = applyRealismAndEngineUpgrade(existingProject, message, selectedId);
+      const prod = orchestrateGameProduction(upgraded.project, message);
       return NextResponse.json({
         reply: upgraded.reply,
-        project: upgraded.project,
+        project: prod.project,
+        blueprint: prod.blueprint,
+        departmentTasks: prod.tasks,
         steps: upgraded.steps,
-        suggestions: buildFollowUpSuggestions(upgraded.project, false),
+        suggestions: buildFollowUpSuggestions(prod.project, false),
         changed: true,
         mode: "raystra-ai",
         created: false
