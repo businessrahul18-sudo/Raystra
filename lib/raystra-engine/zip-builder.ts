@@ -32,13 +32,12 @@ export function createZipArchive(files: Array<{ path: string; content: string | 
     const dataBytes = typeof file.content === "string" ? encoder.encode(file.content) : file.content;
     const checksum = crc32(dataBytes);
 
-    // Local File Header (30 bytes + name)
     const localHeader = new Uint8Array(30 + nameBytes.length);
     const lv = new DataView(localHeader.buffer);
     lv.setUint32(0, 0x04034b50, true);
     lv.setUint16(4, 20, true);
-    lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
-    lv.setUint16(8, 0, true); // Store (no compression)
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
     lv.setUint16(10, 0, true);
     lv.setUint16(12, 0x0021, true);
     lv.setUint32(14, checksum, true);
@@ -48,7 +47,6 @@ export function createZipArchive(files: Array<{ path: string; content: string | 
     lv.setUint16(28, 0, true);
     localHeader.set(nameBytes, 30);
 
-    // Central Directory Header (46 bytes + name)
     const centralHeader = new Uint8Array(46 + nameBytes.length);
     const cv = new DataView(centralHeader.buffer);
     cv.setUint32(0, 0x02014b50, true);
@@ -87,8 +85,7 @@ export function createZipArchive(files: Array<{ path: string; content: string | 
   ev.setUint32(16, offset, true);
   ev.setUint16(20, 0, true);
 
-  const totalSize = offset + centralSize + eocd.length;
-  const out = new Uint8Array(totalSize);
+  const out = new Uint8Array(offset + centralSize + eocd.length);
   let cursor = 0;
   for (const part of localParts) {
     out.set(part, cursor);

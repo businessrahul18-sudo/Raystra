@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { RAYSTRA_SOFTWARE_BILL_OF_MATERIALS } from "@/lib/raystra-engine/license-sbom";
+import { runAutomatedQaValidation, type QaValidationReport } from "@/lib/raystra-engine/qa-validator";
 import RaystraLogo from "@/components/RaystraLogo";
 import "@/app/raystra-redesign.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -360,6 +362,8 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
     }, 500);
     return () => window.clearTimeout(timer);
   }, [project]);
+
+  const [qaReport, setQaReport] = useState<QaValidationReport | null>(null);
 
   const commit = useCallback((next: EngineProject, msg?: string) => {
     setHistory((old) => [...old.slice(-39), projectRef.current]);
@@ -1832,6 +1836,7 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
 
       {pipelineOpen && (() => {
         const bp = blueprint ?? generateGameBlueprint(project, project.description);
+        const qa = qaReport ?? runAutomatedQaValidation(project);
         return (
           <div
             style={{
@@ -1849,8 +1854,8 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
           >
             <div
               style={{
-                width: "min(860px, 100%)",
-                maxHeight: "84vh",
+                width: "min(920px, 100%)",
+                maxHeight: "86vh",
                 overflowY: "auto",
                 borderRadius: 16,
                 border: "1px solid rgba(213, 181, 116, 0.32)",
@@ -1864,10 +1869,131 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                 <div>
-                  <span className="av-badge">20-Point Blueprint &amp; 12-Department Orchestrator</span>
+                  <span className="av-badge">Blueprint &middot; 12-Department DAG &middot; QA Gate &middot; SBOM</span>
                   <h2 style={{ margin: "6px 0 0", fontSize: 19 }}>{bp.title} ({bp.genre})</h2>
                 </div>
                 <button type="button" className="av-btn" onClick={() => setPipelineOpen(false)}>Close</button>
+              </div>
+
+              <div className="av-card" style={{ borderColor: qa.passed ? "rgba(52,211,153,0.35)" : "rgba(251,113,133,0.45)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <strong>
+                    Automated QA Gate: <span style={{ color: qa.passed ? "#34d399" : "#fb7185" }}>{qa.passed ? `PASSED (${qa.score}%)` : `ACTION NEEDED (${qa.score}%)`}</span>
+                  </strong>
+                  <button type="button" className="av-btn" onClick={() => setQaReport(runAutomatedQaValidation(project))}>
+                    Re-Run QA Checks
+                  </button>
+                </div>
+                <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 6, fontSize: 12 }}>
+                  {qa.checks.map((c) => (
+                    <div key={c.id} style={{ padding: "6px 8px", borderRadius: 8, background: "rgba(255,255,255,0.03)" }}>
+                      <span style={{ color: c.passed ? "#34d399" : "#fb7185", fontWeight: 700 }}>
+                        {c.passed ? "[PASS]" : "[FAIL]"}
+                      </span>{" "}
+                      <b>{c.label}</b>
+                      <div style={{ color: "var(--text-secondary)", marginTop: 2 }}>{c.detail}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="av-card">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <strong>Cloud Save, Version Rollback &amp; Godot 4.3 Export</strong>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="av-btn primary"
+                      disabled={cloudSyncing}
+                      onClick={() => void syncProjectToCloud(project, bp, `Snapshot (${project.entities.length} objects)`)}
+                    >
+                      {cloudSyncing ? "Saving..." : cloudProjectId ? "Save New Version" : "Save Project to Cloud"}
+                    </button>
+                    <button
+                      type="button"
+                      className="av-btn"
+                      onClick={() => {
+                        exportGodot4ZipArchive(project);
+                        setNotice("Exported Godot 4.3 project (.zip)");
+                      }}
+                    >
+                      Export Godot 4 (.zip)
+                    </button>
+                  </div>
+                </div>
+
+                {cloudVersions.length > 0 && (
+                  <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
+                    <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Saved Versions (Click to Rollback):</span>
+                    {cloudVersions.map((ver: any) => (
+                      <div
+                        key={ver.id}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: "6px 10px",
+                          borderRadius: 8,
+                          background: "rgba(255,255,255,0.04)",
+                          fontSize: 12
+                        }}
+                      >
+                        <span><b>v{ver.version_number}</b> &middot; {ver.memory_summary || "Snapshot"}</span>
+                        <button
+                          type="button"
+                          className="av-btn"
+                          onClick={() => {
+                            const restored = migrateProject(ver.project_json);
+                            if (restored && validateProject(restored)) {
+                              commit(restored, `Restored v${ver.version_number}`);
+                              if (ver.blueprint_json) setBlueprint(ver.blueprint_json);
+                              setPipelineOpen(false);
+                            }
+                          }}
+                        >
+                          Restore v{ver.version_number}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {cloudProjects.length > 0 && (
+                  <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
+                    <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Saved Cloud Games (Click to Resume):</span>
+                    {cloudProjects.map((cp: any) => (
+                      <div
+                        key={cp.id}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: "6px 10px",
+                          borderRadius: 8,
+                          background: cp.id === cloudProjectId ? "rgba(213,181,116,0.14)" : "rgba(255,255,255,0.03)",
+                          fontSize: 12
+                        }}
+                      >
+                        <span><b>{cp.title}</b> ({cp.genre} &middot; v{cp.active_version})</span>
+                        <button
+                          type="button"
+                          className="av-btn"
+                          onClick={() => {
+                            const loaded = migrateProject(cp.project_json);
+                            if (loaded && validateProject(loaded)) {
+                              setCloudProjectId(cp.id);
+                              commit(loaded, `Loaded "${cp.title}" (v${cp.active_version})`);
+                              if (cp.blueprint_json) setBlueprint(cp.blueprint_json);
+                              void refreshCloudProjects(cp.id);
+                            }
+                          }}
+                        >
+                          Resume
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
@@ -1906,109 +2032,6 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
                 </div>
               </div>
 
-              <div className="av-card">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <strong>Cloud Save, Resume &amp; Version History (Supabase)</strong>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button
-                      type="button"
-                      className="av-btn primary"
-                      disabled={cloudSyncing}
-                      onClick={() => void syncProjectToCloud(project, bp, `Snapshot (${project.entities.length} objects)`)}
-                    >
-                      {cloudSyncing ? "Saving..." : cloudProjectId ? "Save New Version" : "Save Project to Cloud"}
-                    </button>
-                    <button
-                      type="button"
-                      className="av-btn"
-                      onClick={() => {
-                        exportGodot4ZipArchive(project);
-                        setNotice("Exported Godot 4.3 project (.zip)");
-                      }}
-                    >
-                      Export Godot 4 (.zip)
-                    </button>
-                  </div>
-                </div>
-
-                {cloudVersions.length > 0 && (
-                  <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
-                    <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Saved Versions for Current Project (Click to Rollback):</span>
-                    {cloudVersions.map((ver: any) => (
-                      <div
-                        key={ver.id}
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          padding: "6px 10px",
-                          borderRadius: 8,
-                          background: "rgba(255,255,255,0.04)",
-                          fontSize: 12
-                        }}
-                      >
-                        <span>
-                          <b>v{ver.version_number}</b> &middot; {ver.memory_summary || "Snapshot"}
-                        </span>
-                        <button
-                          type="button"
-                          className="av-btn"
-                          onClick={() => {
-                            const restored = migrateProject(ver.project_json);
-                            if (restored && validateProject(restored)) {
-                              commit(restored, `Restored v${ver.version_number}`);
-                              if (ver.blueprint_json) setBlueprint(ver.blueprint_json);
-                              setPipelineOpen(false);
-                            }
-                          }}
-                        >
-                          Restore v{ver.version_number}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {cloudProjects.length > 0 && (
-                  <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
-                    <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Your Saved Cloud Games (Click to Resume):</span>
-                    {cloudProjects.map((cp: any) => (
-                      <div
-                        key={cp.id}
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          padding: "6px 10px",
-                          borderRadius: 8,
-                          background: cp.id === cloudProjectId ? "rgba(213,181,116,0.14)" : "rgba(255,255,255,0.03)",
-                          fontSize: 12
-                        }}
-                      >
-                        <span>
-                          <b>{cp.title}</b> ({cp.genre} &middot; v{cp.active_version})
-                        </span>
-                        <button
-                          type="button"
-                          className="av-btn"
-                          onClick={() => {
-                            const loaded = migrateProject(cp.project_json);
-                            if (loaded && validateProject(loaded)) {
-                              setCloudProjectId(cp.id);
-                              commit(loaded, `Loaded "${cp.title}" (v${cp.active_version})`);
-                              if (cp.blueprint_json) setBlueprint(cp.blueprint_json);
-                              void refreshCloudProjects(cp.id);
-                            }
-                          }}
-                        >
-                          Resume
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
               {deptTasks.length > 0 && (
                 <div className="av-card">
                   <strong>12 AI Production Departments (Dependency DAG)</strong>
@@ -2034,6 +2057,34 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
                   </div>
                 </div>
               )}
+
+              <div className="av-card">
+                <strong>Software Bill of Materials (SBOM) &amp; License Compliance</strong>
+                <div style={{ marginTop: 8, display: "grid", gap: 6, fontSize: 12 }}>
+                  {RAYSTRA_SOFTWARE_BILL_OF_MATERIALS.map((item) => (
+                    <div
+                      key={item.component}
+                      style={{
+                        padding: "6px 10px",
+                        borderRadius: 8,
+                        background: "rgba(255,255,255,0.03)",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        gap: 10,
+                        flexWrap: "wrap"
+                      }}
+                    >
+                      <div>
+                        <b>{item.component}</b> ({item.repositoryOrPackage})
+                        <div style={{ color: "var(--text-secondary)" }}>{item.integrationBoundary}</div>
+                      </div>
+                      <span style={{ color: item.commercialUse === "Rejected" ? "#94a3b8" : "#34d399", fontWeight: 600 }}>
+                        {item.license} &middot; {item.commercialUse}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         );

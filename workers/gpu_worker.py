@@ -2,6 +2,7 @@
 RAYSTRA External GPU & Headless Godot 4 Build Worker
 Deployable on Modal ($30/mo free credits, scale-to-zero L4/A10G GPU):
     pip install modal fastapi boto3
+    modal token new
     modal deploy workers/gpu_worker.py
 """
 

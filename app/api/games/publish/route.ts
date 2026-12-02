@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { runAutomatedQaValidation } from "@/lib/raystra-engine/qa-validator";
 import type { EngineProject } from "@/lib/raystra-engine/types";
 
 function getClients() {
@@ -47,7 +48,6 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: "Game not found." }, { status: 404 });
       }
 
-      // Best-effort play counter increment
       await adminClient
         .from("raystra_published_games")
         .update({ plays_count: Number(game.plays_count || 0) + 1 })
@@ -109,6 +109,17 @@ export async function POST(request: Request) {
       );
     }
 
+    const qaReport = runAutomatedQaValidation(project);
+    if (!qaReport.passed) {
+      return NextResponse.json(
+        {
+          error: `Automated QA Gate blocked publish: ${qaReport.blockers.join(" ")}`,
+          qaReport
+        },
+        { status: 422 }
+      );
+    }
+
     const royaltyPercent = tier === "studio_pro" ? 2 : 5;
     const title = (typeof body?.title === "string" && body.title.trim() ? body.title.trim() : project.title || "Untitled Game").slice(0, 90);
     const creatorName =
@@ -117,7 +128,6 @@ export async function POST(request: Request) {
       authData.user.email?.split("@")[0] ||
       "RAYSTRA Creator";
 
-    // Sanitize local-only IndexedDB binary pointers before storing cloud snapshot
     const cleanProject: EngineProject = {
       ...project,
       title,
@@ -138,7 +148,7 @@ export async function POST(request: Request) {
         creator_id: authData.user.id,
         creator_name: creatorName,
         title,
-        description: description || `${cleanProject.genre} ${cleanProject.dimension} game built on RAYSTRA Engine v4.`,
+        description: description || `${cleanProject.genre} ${cleanProject.dimension} game built on RAYSTRA Engine.`,
         genre: cleanProject.genre || "Action",
         dimension: cleanProject.dimension || "3D",
         publishing_tier: tier,
@@ -166,6 +176,7 @@ export async function POST(request: Request) {
       {
         success: true,
         game: inserted,
+        qaReport,
         playUrl: `/play?game=${encodeURIComponent(inserted.slug)}`,
       },
       { status: 201 }

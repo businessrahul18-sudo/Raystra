@@ -50,16 +50,16 @@ export function synthesizeGodot4ProjectFiles(project: EngineProject): Array<{ pa
     "",
     "@export var speed: float = 8.5",
     "@export var jump_velocity: float = 6.8",
-    "var gravity: float = ProjectSettings.get_setting(\"physics/3d/default_gravity\")",
+    'var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")',
     "",
     "func _physics_process(delta: float) -> void:",
     "\tif not is_on_floor():",
     "\t\tvelocity.y -= gravity * delta",
     "",
-    "\tif Input.is_action_just_pressed(\"jump\") and is_on_floor():",
+    '\tif Input.is_action_just_pressed("jump") and is_on_floor():',
     "\t\tvelocity.y = jump_velocity",
     "",
-    "\tvar input_dir := Input.get_vector(\"move_left\", \"move_right\", \"move_forward\", \"move_back\")",
+    '\tvar input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")',
     "\tvar direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()",
     "\tif direction:",
     "\t\tvelocity.x = direction.x * speed",
@@ -92,42 +92,40 @@ export function synthesizeGodot4ProjectFiles(project: EngineProject): Array<{ pa
     ""
   ].join("\n");
 
-  // Build Godot 4.3 .tscn scene tree
   const subResources: string[] = [];
   const nodes: string[] = [];
   let subId = 1;
 
-  // Environment & Sky SubResources
   const bgColor = hexToGodotColor(project.settings.background || "#101828");
   subResources.push(
-    `[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]`,
+    '[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]',
     `sky_top_color = ${bgColor}`,
-    `sky_horizon_color = Color(0.28, 0.36, 0.48, 1)`,
-    ``,
-    `[sub_resource type="Sky" id="Sky_1"]`,
-    `sky_material = SubResource("SkyMat_1")`,
-    ``,
-    `[sub_resource type="Environment" id="Env_1"]`,
-    `background_mode = 2`,
-    `sky = SubResource("Sky_1")`,
-    `ambient_light_source = 3`,
+    "sky_horizon_color = Color(0.28, 0.36, 0.48, 1)",
+    "",
+    '[sub_resource type="Sky" id="Sky_1"]',
+    'sky_material = SubResource("SkyMat_1")',
+    "",
+    '[sub_resource type="Environment" id="Env_1"]',
+    "background_mode = 2",
+    'sky = SubResource("Sky_1")',
+    "ambient_light_source = 3",
     `ambient_light_energy = ${(project.settings.ambientLight ?? 0.45).toFixed(2)}`,
-    `tonemap_mode = 3`,
-    `fog_enabled = true`,
+    "tonemap_mode = 3",
+    "fog_enabled = true",
     `fog_density = ${(project.settings.fogDensity ?? 0.014).toFixed(4)}`,
-    ``
+    ""
   );
 
   nodes.push(
-    `[node name="Main" type="Node3D"]`,
-    ``,
-    `[node name="WorldEnvironment" type="WorldEnvironment" parent="."]`,
-    `environment = SubResource("Env_1")`,
-    ``,
-    `[node name="SunLight" type="DirectionalLight3D" parent="."]`,
-    `transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 18, 28, 18)`,
-    `shadow_enabled = true`,
-    ``
+    '[node name="Main" type="Node3D"]',
+    "",
+    '[node name="WorldEnvironment" type="WorldEnvironment" parent="."]',
+    'environment = SubResource("Env_1")',
+    "",
+    '[node name="SunLight" type="DirectionalLight3D" parent="."]',
+    "transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 18, 28, 18)",
+    "shadow_enabled = true",
+    ""
   );
 
   const visibleEntities = project.entities.filter(
@@ -157,49 +155,49 @@ export function synthesizeGodot4ProjectFiles(project: EngineProject): Array<{ pa
       `albedo_color = ${hexToGodotColor(e.color)}`,
       `roughness = ${(e.material?.roughness ?? 0.72).toFixed(2)}`,
       `metallic = ${(e.material?.metalness ?? 0.12).toFixed(2)}`,
-      ``
+      ""
     );
 
     if (e.kind === "player" || e.kind === "enemy" || e.kind === "npc") {
-      const r = (Math.max(0.25, Math.min(Number(sx), Number(sz)) * 0.4)).toFixed(3);
+      const r = Math.max(0.25, Math.min(Number(sx), Number(sz)) * 0.4).toFixed(3);
       subResources.push(
         `[sub_resource type="CapsuleMesh" id="${meshId}"]`,
         `radius = ${r}`,
         `height = ${sy}`,
         `material = SubResource("${matId}")`,
-        ``,
+        "",
         `[sub_resource type="CapsuleShape3D" id="${shapeId}"]`,
         `radius = ${r}`,
         `height = ${sy}`,
-        ``
+        ""
       );
 
       const scriptAttr =
         e.kind === "player"
-          ? `script = ExtResource("1_player")`
+          ? 'script = ExtResource("1_player")'
           : e.kind === "enemy"
-          ? `script = ExtResource("2_enemy")`
+          ? 'script = ExtResource("2_enemy")'
           : "";
 
       nodes.push(
         `[node name="${baseName}" type="CharacterBody3D" parent="."]`,
         `transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, ${wx}, ${wy}, ${wz})`,
         ...(scriptAttr ? [scriptAttr] : []),
-        ``,
+        "",
         `[node name="Mesh" type="MeshInstance3D" parent="${baseName}"]`,
         `mesh = SubResource("${meshId}")`,
-        ``,
+        "",
         `[node name="Collider" type="CollisionShape3D" parent="${baseName}"]`,
         `shape = SubResource("${shapeId}")`,
-        ``
+        ""
       );
 
       if (e.kind === "player") {
         nodes.push(
           `[node name="Camera3D" type="Camera3D" parent="${baseName}"]`,
-          `transform = Transform3D(1, 0, 0, 0, 0.906, 0.423, 0, -0.423, 0.906, 0, 3.6, 8.2)`,
-          `current = true`,
-          ``
+          "transform = Transform3D(1, 0, 0, 0, 0.906, 0.423, 0, -0.423, 0.906, 0, 3.6, 8.2)",
+          "current = true",
+          ""
         );
       }
     } else if (e.kind === "light") {
@@ -207,36 +205,36 @@ export function synthesizeGodot4ProjectFiles(project: EngineProject): Array<{ pa
         `[node name="${baseName}" type="OmniLight3D" parent="."]`,
         `transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, ${wx}, ${wy}, ${wz})`,
         `light_color = ${hexToGodotColor(e.color)}`,
-        `light_energy = 2.8`,
-        `omni_range = 24.0`,
-        ``
+        "light_energy = 2.8",
+        "omni_range = 24.0",
+        ""
       );
     } else {
       subResources.push(
         `[sub_resource type="BoxMesh" id="${meshId}"]`,
         `size = Vector3(${sx}, ${sy}, ${sz})`,
         `material = SubResource("${matId}")`,
-        ``,
+        "",
         `[sub_resource type="BoxShape3D" id="${shapeId}"]`,
         `size = Vector3(${sx}, ${sy}, ${sz})`,
-        ``
+        ""
       );
 
       const isSolid = e.kind === "terrain" || e.kind === "platform" || e.kind === "building" || e.kind === "prop";
       nodes.push(
         `[node name="${baseName}" type="${isSolid ? "StaticBody3D" : "Node3D"}" parent="."]`,
         `transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, ${wx}, ${wy}, ${wz})`,
-        ``,
+        "",
         `[node name="Mesh" type="MeshInstance3D" parent="${baseName}"]`,
         `mesh = SubResource("${meshId}")`,
-        ``
+        ""
       );
 
       if (isSolid) {
         nodes.push(
           `[node name="Collider" type="CollisionShape3D" parent="${baseName}"]`,
           `shape = SubResource("${shapeId}")`,
-          ``
+          ""
         );
       }
     }
@@ -244,24 +242,24 @@ export function synthesizeGodot4ProjectFiles(project: EngineProject): Array<{ pa
 
   const mainTscn = [
     `[gd_scene load_steps=${subId + 2} format=3]`,
-    ``,
-    `[ext_resource type="Script" path="res://scripts/PlayerController.gd" id="1_player"]`,
-    `[ext_resource type="Script" path="res://scripts/EnemyAI.gd" id="2_enemy"]`,
-    ``,
+    "",
+    '[ext_resource type="Script" path="res://scripts/PlayerController.gd" id="1_player"]',
+    '[ext_resource type="Script" path="res://scripts/EnemyAI.gd" id="2_enemy"]',
+    "",
     ...subResources,
     ...nodes
   ].join("\n");
 
   const readme = [
-    `# ${project.title} â€” Godot 4.3+ Project`,
-    ``,
-    `Generated by **RAYSTRA AAA Game Generation Platform**.`,
-    ``,
-    `## How to Open & Build`,
-    `1. Extract this ZIP archive to a folder on your PC.`,
-    `2. Open **Godot Engine 4.3+** (MIT Open Source) and click **Import** -> select \`project.godot\`.`,
-    `3. Press **F5** to playtest in Godot, or go to **Project -> Export** to build native Windows (.exe), Linux, macOS, Android (.apk), or WebGL packages.`,
-    ``
+    `# ${project.title} - Godot 4.3+ Project`,
+    "",
+    "Generated by **RAYSTRA AAA Game Generation Platform**.",
+    "",
+    "## How to Open & Export Native Builds",
+    "1. Extract this ZIP archive to a folder on your computer.",
+    "2. Open **Godot Engine 4.3+** (MIT Open Source) and click **Import** -> select project.godot.",
+    "3. Press **F5** to run immediately, or use **Project -> Export** to build native Windows (.exe), Linux, macOS, Android (.apk), or WebGL packages.",
+    ""
   ].join("\n");
 
   return [
