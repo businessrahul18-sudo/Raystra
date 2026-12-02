@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { getColibriConfig, getConnectedRepos } from "@/lib/raystra-ai/registry";
 
 // Safe, zero-secret health & integration diagnostics for RAYSTRA's 4 divisions.
 export async function GET(request: Request) {
-  // Reading host ensures runtime evaluation in Next.js 16 without incompatible dynamic exports.
   const host = request.headers.get("host") || "localhost";
+  const colibri = getColibriConfig();
+  const connectedRepos = getConnectedRepos();
 
   const activeLlmProviders: string[] = [];
   if (process.env.RAYSTRA_AI_BASE_URL?.trim() && process.env.RAYSTRA_AI_API_KEY?.trim() && process.env.RAYSTRA_AI_MODEL?.trim()) {
@@ -17,15 +19,23 @@ export async function GET(request: Request) {
     activeLlmProviders.push("freemodel");
   }
   if (process.env.OLLAMA_BASE_URL?.trim()) activeLlmProviders.push("ollama");
+  if (colibri.enabled) activeLlmProviders.push("colibri");
 
   return NextResponse.json(
     {
       ecosystem: "RAYSTRA",
       host,
+      connectedRepos,
+      colibri: {
+        enabled: colibri.enabled,
+        model: colibri.model,
+        ensembleEnabled: colibri.ensembleEnabled,
+      },
       divisions: {
         aiCore: {
           mode: activeLlmProviders.length > 0 ? "multi-provider-llm" : "local-deterministic",
           configuredProviders: activeLlmProviders,
+          ensembleEnabled: colibri.ensembleEnabled,
           gamesLlmEnabled: process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER === "true" && activeLlmProviders.length > 0,
         },
         marketplace: {

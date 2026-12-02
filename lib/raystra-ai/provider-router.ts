@@ -245,3 +245,74 @@ export async function callRaystraLLM(options: {
 
   return null;
 }
+export async function callRaystraLLMEnsemble(options: {
+  messages: LlmMessage[];
+  temperature?: number;
+  maxTokens?: number;
+  timeoutMs?: number;
+  maxModels?: number;
+}): Promise<LlmCallResult | null> {
+  const providers = getConfiguredProviders();
+  if (providers.length === 0) return null;
+
+  const colibriCfg = getColibriConfig();
+  const reposSummary = getConnectedRepos()
+    .map((r) => `${r.name} (${r.capabilities.join(", ")})`)
+    .join("; ");
+
+  const limit = Math.max(1, Math.min(4, options.maxModels ?? 2));
+  const cloud = providers.filter((p) => !p.isLocal);
+  const advLocal = providers.filter((p) => p.isAdvancedLocal);
+  const candidates = [...cloud.slice(0, limit), ...advLocal.slice(0, 1)].slice(0, limit);
+  if (candidates.length === 0) {
+    return callRaystraLLM(options);
+  }
+
+  const perModelTimeout = Math.min(options.timeoutMs ?? 12000, 12000);
+  const settled = await Promise.allSettled(
+    candidates.map(async (adapter) => {
+      const response = await fetch(`${adapter.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${adapter.apiKey}`,
+          "Content-Type": "application/json",
+          ...(adapter.extraHeaders ?? {}),
+        },
+        body: JSON.stringify({
+          model: adapter.model,
+          temperature: options.temperature ?? 0.25,
+          max_tokens: options.maxTokens ?? 1600,
+          stream: false,
+          messages: options.messages,
+        }),
+        signal: AbortSignal.timeout(perModelTimeout),
+        cache: "no-store",
+      });
+      if (!response.ok) return null;
+      const text = extractText(await response.json());
+      if (!text) return null;
+      return { text, provider: adapter.name, model: adapter.model };
+    })
+  );
+
+  const successes = settled
+    .filter((s): s is PromiseFulfilledResult<LlmCallResult | null> => s.status === "fulfilled" && Boolean(s.value))
+    .map((s) => s.value as LlmCallResult);
+
+  if (successes.length === 0) {
+    return callRaystraLLM(options);
+  }
+  if (successes.length === 1 || !colibriCfg.ensembleEnabled) {
+    return successes[0];
+  }
+
+  const combined = successes
+    .map((item, idx) => `### Perspective ${idx + 1} (${item.provider} / ${item.model})\n${item.text}`)
+    .join("\n\n---\n\n");
+
+  return {
+    text: `${combined}\n\n_Connected ecosystem: ${reposSummary}_`,
+    provider: `ensemble(${successes.map((s) => s.provider).join("+")})`,
+    model: successes.map((s) => s.model).join(" + "),
+  };
+}
