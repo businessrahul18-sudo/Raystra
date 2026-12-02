@@ -1,11 +1,8 @@
 """
-RAYSTRA External GPU & Headless Engine Build Worker
+RAYSTRA External GPU & Headless Godot 4 Build Worker
 Deployable on Modal ($30/mo free credits, scale-to-zero L4/A10G GPU):
     pip install modal fastapi boto3
     modal deploy workers/gpu_worker.py
-
-Or run locally on a Windows/Linux NVIDIA GPU workstation:
-    uvicorn workers.gpu_worker:web_app --host 0.0.0.0 --port 8080
 """
 
 import hashlib
@@ -29,10 +26,6 @@ def verify_signature(raw_body: bytes, signature: str) -> bool:
 
 
 def run_blender_glb_pipeline(prompt: str, out_glb: Path) -> dict:
-    """
-    Runs headless Blender to optimize, auto-UV, decimate LODs, and export a clean GLB.
-    Can be preceded by TripoSR / Hunyuan3D-2 mesh synthesis on GPU.
-    """
     blender_bin = os.environ.get("BLENDER_PATH", "blender")
     py_script = f"""
 import bpy
@@ -56,6 +49,27 @@ bpy.ops.export_scene.gltf(filepath={json.dumps(str(out_glb))}, export_format='GL
             os.remove(script_path)
 
 
+def run_godot_headless_build(files: list[dict], target: str, out_dir: Path) -> dict:
+    godot_bin = os.environ.get("GODOT_PATH", "godot")
+    for f in files:
+        rel = Path(f.get("path", ""))
+        if not rel.parts or ".." in rel.parts:
+            continue
+        dest = out_dir / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(f.get("content", ""), encoding="utf-8")
+
+    try:
+        subprocess.run(
+            [godot_bin, "--headless", "--path", str(out_dir), "--quit"],
+            check=True,
+            timeout=120,
+        )
+        return {"status": "godot-validated", "target": target, "filesCount": len(files)}
+    except Exception as exc:
+        return {"status": "godot-unavailable", "error": str(exc)}
+
+
 if modal is not None:
     image = (
         modal.Image.debian_slim(python_version="3.11")
@@ -70,8 +84,15 @@ if modal is not None:
         job_type = request_body.get("jobType", "asset-3d")
         prompt = request_body.get("prompt", "")
         with tempfile.TemporaryDirectory() as tmpdir:
-            out_glb = Path(tmpdir) / "asset.glb"
-            result = run_blender_glb_pipeline(prompt, out_glb)
+            tmp_path = Path(tmpdir)
+            if job_type == "godot-build":
+                result = run_godot_headless_build(
+                    request_body.get("files", []),
+                    request_body.get("target", "web"),
+                    tmp_path,
+                )
+            else:
+                result = run_blender_glb_pipeline(prompt, tmp_path / "asset.glb")
             return {
                 "worker": "modal-l4-gpu",
                 "jobId": request_body.get("jobId"),

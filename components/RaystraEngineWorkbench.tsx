@@ -38,6 +38,8 @@ import {
 } from "lucide-react";
 import { engineAudio } from "../lib/raystra-engine/audio";
 import { generateGameBlueprint, type DepartmentTask, type GameBlueprint } from "../lib/raystra-engine/game-blueprint";
+import { exportGodot4ZipArchive } from "../lib/raystra-engine/godot-exporter";
+import { getSupabaseClient } from "../lib/supabase";
 import { applyNaturalCommand } from "../lib/raystra-engine/commands";
 import { exportStandaloneWebBuild } from "../lib/raystra-engine/exporter";
 import {
@@ -139,6 +141,78 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
   const [blueprint, setBlueprint] = useState<GameBlueprint | null>(null);
   const [deptTasks, setDeptTasks] = useState<DepartmentTask[]>([]);
   const [workerHealth, setWorkerHealth] = useState<Record<string, any> | null>(null);
+  const [cloudProjectId, setCloudProjectId] = useState<string | null>(null);
+  const [cloudProjects, setCloudProjects] = useState<Array<any>>([]);
+  const [cloudVersions, setCloudVersions] = useState<Array<any>>([]);
+  const [cloudSyncing, setCloudSyncing] = useState(false);
+
+  const getAuthToken = async (): Promise<string | null> => {
+    try {
+      const { data } = await getSupabaseClient().auth.getSession();
+      return data.session?.access_token ?? null;
+    } catch {
+      return null;
+    }
+  };
+
+  const refreshCloudProjects = async (activeId?: string | null) => {
+    const token = await getAuthToken();
+    if (!token) return;
+    try {
+      const res = await fetch("/api/games/projects", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (Array.isArray(data.projects)) setCloudProjects(data.projects);
+
+      const targetId = activeId ?? cloudProjectId;
+      if (targetId) {
+        const vRes = await fetch(`/api/games/projects?projectId=${encodeURIComponent(targetId)}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const vData = await vRes.json();
+        if (Array.isArray(vData.versions)) setCloudVersions(vData.versions);
+      }
+    } catch {
+      // ignore offline
+    }
+  };
+
+  const syncProjectToCloud = async (proj: EngineProject, bp: GameBlueprint | null, note = "Manual save") => {
+    const token = await getAuthToken();
+    if (!token) {
+      setNotice("Sign in to save & version projects in Supabase Cloud");
+      return;
+    }
+    setCloudSyncing(true);
+    try {
+      const res = await fetch("/api/games/projects", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          projectId: cloudProjectId,
+          project: proj,
+          blueprint: bp ?? generateGameBlueprint(proj, proj.description),
+          note
+        })
+      });
+      const data = await res.json();
+      if (data?.saved && data?.project?.id) {
+        setCloudProjectId(data.project.id);
+        setNotice(`Saved "${data.project.title}" (v${data.project.active_version}) to Cloud`);
+        await refreshCloudProjects(data.project.id);
+      } else if (data?.error) {
+        setNotice(data.error);
+      }
+    } catch {
+      setNotice("Could not sync project to cloud");
+    } finally {
+      setCloudSyncing(false);
+    }
+  };
   const [busy, setBusy] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [messages, setMessages] = useState<WorkbenchMessage[]>([]);
@@ -413,6 +487,8 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
   const startNewGameSession = () => {
     setPlaying(false);
     setOptionsOpen(false);
+    setCloudProjectId(null);
+    setCloudVersions([]);
     const blank = freshProject();
     setProject(blank);
     projectRef.current = blank;
@@ -972,9 +1048,16 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
                     setPipelineOpen(true);
                     setOptionsOpen(false);
                     void fetch("/api/games/workers").then((r) => r.json()).then((d) => setWorkerHealth(d)).catch(() => {});
+                    void refreshCloudProjects();
                   }}
                 >
-                  <Sparkles size={13} /> Blueprint &amp; Pipeline
+                  <Sparkles size={13} /> Blueprint &amp; Versions
+                </button>
+                <button type="button" onClick={() => { setOptionsOpen(false); void syncProjectToCloud(project, blueprint, "Saved from Options"); }}>
+                  <Upload size={13} /> Save to Cloud
+                </button>
+                <button type="button" onClick={() => { exportGodot4ZipArchive(project); setOptionsOpen(false); setNotice("Exported Godot 4.3 project (.zip)"); }}>
+                  <Download size={13} /> Export Godot 4 (.zip)
                 </button>
                 <button type="button" onClick={() => { setPublishOpen(true); setOptionsOpen(false); }}>
                   <Rocket size={13} /> Publish Game
@@ -1821,6 +1904,109 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
                     )}
                   </div>
                 </div>
+              </div>
+
+              <div className="av-card">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <strong>Cloud Save, Resume &amp; Version History (Supabase)</strong>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button
+                      type="button"
+                      className="av-btn primary"
+                      disabled={cloudSyncing}
+                      onClick={() => void syncProjectToCloud(project, bp, `Snapshot (${project.entities.length} objects)`)}
+                    >
+                      {cloudSyncing ? "Saving..." : cloudProjectId ? "Save New Version" : "Save Project to Cloud"}
+                    </button>
+                    <button
+                      type="button"
+                      className="av-btn"
+                      onClick={() => {
+                        exportGodot4ZipArchive(project);
+                        setNotice("Exported Godot 4.3 project (.zip)");
+                      }}
+                    >
+                      Export Godot 4 (.zip)
+                    </button>
+                  </div>
+                </div>
+
+                {cloudVersions.length > 0 && (
+                  <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
+                    <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Saved Versions for Current Project (Click to Rollback):</span>
+                    {cloudVersions.map((ver: any) => (
+                      <div
+                        key={ver.id}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: "6px 10px",
+                          borderRadius: 8,
+                          background: "rgba(255,255,255,0.04)",
+                          fontSize: 12
+                        }}
+                      >
+                        <span>
+                          <b>v{ver.version_number}</b> &middot; {ver.memory_summary || "Snapshot"}
+                        </span>
+                        <button
+                          type="button"
+                          className="av-btn"
+                          onClick={() => {
+                            const restored = migrateProject(ver.project_json);
+                            if (restored && validateProject(restored)) {
+                              commit(restored, `Restored v${ver.version_number}`);
+                              if (ver.blueprint_json) setBlueprint(ver.blueprint_json);
+                              setPipelineOpen(false);
+                            }
+                          }}
+                        >
+                          Restore v{ver.version_number}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {cloudProjects.length > 0 && (
+                  <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
+                    <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Your Saved Cloud Games (Click to Resume):</span>
+                    {cloudProjects.map((cp: any) => (
+                      <div
+                        key={cp.id}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: "6px 10px",
+                          borderRadius: 8,
+                          background: cp.id === cloudProjectId ? "rgba(213,181,116,0.14)" : "rgba(255,255,255,0.03)",
+                          fontSize: 12
+                        }}
+                      >
+                        <span>
+                          <b>{cp.title}</b> ({cp.genre} &middot; v{cp.active_version})
+                        </span>
+                        <button
+                          type="button"
+                          className="av-btn"
+                          onClick={() => {
+                            const loaded = migrateProject(cp.project_json);
+                            if (loaded && validateProject(loaded)) {
+                              setCloudProjectId(cp.id);
+                              commit(loaded, `Loaded "${cp.title}" (v${cp.active_version})`);
+                              if (cp.blueprint_json) setBlueprint(cp.blueprint_json);
+                              void refreshCloudProjects(cp.id);
+                            }
+                          }}
+                        >
+                          Resume
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {deptTasks.length > 0 && (

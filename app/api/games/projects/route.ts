@@ -26,12 +26,40 @@ export async function GET(request: Request) {
       return NextResponse.json({ projects: [], authenticated: false });
     }
 
+    const { searchParams } = new URL(request.url);
+    const projectId = searchParams.get("projectId")?.trim();
+
+    if (projectId) {
+      const { data: ownerCheck } = await adminClient
+        .from("raystra_game_projects")
+        .select("id")
+        .eq("id", projectId)
+        .eq("user_id", authData.user.id)
+        .maybeSingle();
+
+      if (!ownerCheck) {
+        return NextResponse.json({ error: "Project not found." }, { status: 404 });
+      }
+
+      const { data: versions, error: vErr } = await adminClient
+        .from("raystra_game_versions")
+        .select("id, version_number, memory_summary, blueprint_json, project_json, created_at")
+        .eq("project_id", projectId)
+        .order("version_number", { ascending: false })
+        .limit(25);
+
+      if (vErr) {
+        return NextResponse.json({ error: "Could not load version history." }, { status: 500 });
+      }
+      return NextResponse.json({ versions: versions ?? [], authenticated: true });
+    }
+
     const { data: projects, error } = await adminClient
       .from("raystra_game_projects")
       .select("id, title, genre, dimension, status, active_version, updated_at, blueprint_json, project_json")
       .eq("user_id", authData.user.id)
       .order("updated_at", { ascending: false })
-      .limit(20);
+      .limit(25);
 
     if (error) {
       if (error.code === "42P01" || error.message?.includes("raystra_game_projects")) {
@@ -53,7 +81,7 @@ export async function POST(request: Request) {
   try {
     const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
     if (!token) {
-      return NextResponse.json({ error: "Sign in to sync projects to cloud." }, { status: 401 });
+      return NextResponse.json({ error: "Sign in to save projects to cloud." }, { status: 401 });
     }
 
     const { authClient, adminClient } = getClients();
@@ -66,6 +94,7 @@ export async function POST(request: Request) {
     const project = body?.project as EngineProject | undefined;
     const blueprint = body?.blueprint ?? null;
     const projectId = typeof body?.projectId === "string" ? body.projectId : null;
+    const note = typeof body?.note === "string" ? body.note.trim().slice(0, 200) : "";
 
     if (!project || project.format !== "raystra-project") {
       return NextResponse.json({ error: "Valid RAYSTRA project required." }, { status: 400 });
@@ -97,7 +126,7 @@ export async function POST(request: Request) {
           version_number: nextVersion,
           blueprint_json: blueprint,
           project_json: cleanProject,
-          memory_summary: cleanProject.milestones.slice(-5).join(" | ")
+          memory_summary: note || cleanProject.milestones.slice(-3).join(" | ") || `Version ${nextVersion}`
         });
 
         const { data: updated, error: updErr } = await adminClient
@@ -148,7 +177,7 @@ export async function POST(request: Request) {
       version_number: 1,
       blueprint_json: blueprint,
       project_json: cleanProject,
-      memory_summary: "Initial v1 build"
+      memory_summary: note || "Initial v1 build"
     });
 
     return NextResponse.json({ saved: true, project: created }, { status: 201 });
