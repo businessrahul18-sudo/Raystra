@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { getColibriConfig, getConnectedRepos } from "@/lib/raystra-ai/registry";
+import { getBlenderMcpConfig, getColibriConfig, getConnectedRepos } from "@/lib/raystra-ai/registry";
 
 // Safe, zero-secret health & integration diagnostics for RAYSTRA's 4 divisions.
 export async function GET(request: Request) {
   const host = request.headers.get("host") || "localhost";
   const colibri = getColibriConfig();
   const connectedRepos = getConnectedRepos();
+  const blenderMcp = getBlenderMcpConfig();
 
   const activeLlmProviders: string[] = [];
   if (process.env.RAYSTRA_AI_BASE_URL?.trim() && process.env.RAYSTRA_AI_API_KEY?.trim() && process.env.RAYSTRA_AI_MODEL?.trim()) {
@@ -26,6 +27,12 @@ export async function GET(request: Request) {
       ecosystem: "RAYSTRA",
       host,
       connectedRepos,
+      blenderMcp: {
+        enabled: blenderMcp.enabled,
+        host: blenderMcp.host,
+        port: blenderMcp.port,
+        workflows: blenderMcp.workflows,
+      },
       colibri: {
         enabled: colibri.enabled,
         model: colibri.model,

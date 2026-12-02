@@ -15,6 +15,13 @@ const DEFAULT_REPOS: ConnectedRepo[] = [
     capabilities: ["moe-inference", "reasoning", "coding", "game-blueprint", "silicon-rtl"],
   },
   {
+    id: "blender-mcp",
+    name: "ahujasid/mcp-for-blender",
+    url: "https://github.com/ahujasid/mcp-for-blender.git",
+    role: "Blender MCP addon & server for 3D modeling, character/motion graphics, 360 views, real estate POV & ad video scenes",
+    capabilities: ["blender-3d", "character-modeling", "motion-graphics", "360-view", "real-estate-pov", "ad-video"],
+  },
+  {
     id: "raystra",
     name: "businessrahul18-sudo/Raystra",
     url: "https://github.com/businessrahul18-sudo/Raystra.git",
@@ -56,5 +63,16 @@ export function getColibriConfig() {
     apiKey: process.env.COLIBRI_API_KEY?.trim() || "local",
     model: process.env.COLIBRI_MODEL?.trim() || "glm-5.2-colibri",
     ensembleEnabled: process.env.RAYSTRA_LLM_ENSEMBLE === "true",
+  };
+}
+
+export function getBlenderMcpConfig() {
+  const bridgeUrl = process.env.BLENDER_MCP_BRIDGE_URL?.trim() || "";
+  return {
+    enabled: Boolean(bridgeUrl),
+    bridgeUrl,
+    host: process.env.BLENDER_MCP_HOST?.trim() || "127.0.0.1",
+    port: Number(process.env.BLENDER_MCP_PORT || 9876) || 9876,
+    workflows: ["game-characters", "motion-graphics", "marketplace-360", "real-estate-pov", "listing-ad-video"],
   };
 }
