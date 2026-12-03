@@ -1,127 +1,339 @@
 "use client";
 
-import React, { useState } from "react";
-import { Cpu, Crown, Gamepad2, Gem, Layers, Sparkles } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Cpu, Crown, Gamepad2, Gem, Sparkles } from "lucide-react";
 
-type PipelineNode = {
+type ShowcaseItem = {
   id: string;
-  stage: string;
-  label: string;
-  metric: string;
-  summary: string;
-  modules: string[];
+  tab: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  shape: "city" | "arena" | "arcade" | "vault" | "chip" | "pay";
+  href: string;
+  cta: string;
+  samples: { name: string; genre: string; highlight: string }[];
   Icon: React.ComponentType<{ size?: number; color?: string }>;
 };
 
-const NODES: PipelineNode[] = [
-  {
-    id: "input",
-    stage: "01 · INGEST",
-    label: "Prompts, Media & Assets",
-    metric: "Auto 360° / POV / Ad",
-    summary: "Uploads, chat prompts, and listing specs enter one unified pipeline.",
-    modules: ["raystraMedia", "Supabase Storage", "Live FX"],
-    Icon: Layers,
-  },
-  {
-    id: "ai-core",
-    stage: "02 · INTELLIGENCE",
-    label: "RAYSTRA AI & Memory",
-    metric: "Semantic + Episodic",
-    summary: "Routes tasks across ensemble models while retaining long-term context.",
-    modules: ["/api/ai/command", "/api/ai/memory", "Thread History"],
-    Icon: Sparkles,
-  },
-  {
-    id: "vault",
-    stage: "03A · EXCHANGE",
-    label: "Luxury & Compute Vault",
-    metric: "360° · POV · Ad Reel",
-    summary: "Interactive previews, verified enquiries, and 10%+ booking holds.",
-    modules: ["/marketplace", "/marketplace/discover", "/sell"],
-    Icon: Gem,
-  },
+const ITEMS: ShowcaseItem[] = [
   {
     id: "games",
-    stage: "03B · ENGINE V4",
-    label: "3D/2D Games & Spatial Guard",
-    metric: "Collision & Spawn Check",
-    summary: "Builds scenes with Poly Haven CC0 & spatial proximity helpers.",
-    modules: ["/games-studio", "/games-studio/engine", "/play"],
+    tab: "3D & 2D Games",
+    title: "Create Playable 3D & 2D Games",
+    subtitle: "Describe your world, preview live, and export playable builds",
+    description:
+      "Turn prompts into interactive 3D worlds, arenas, and platformers with automatic spacing so characters and props do not awkwardly pile up.",
+    shape: "city",
+    href: "/games-studio",
+    cta: "Open Games Studio",
+    samples: [
+      { name: "Horizon Vice Open-World", genre: "3D City & Driving", highlight: "Traffic, landmarks & free-roam" },
+      { name: "Pulse Strike Arena", genre: "3D Action Shooter", highlight: "Cover zones, bots & live play" },
+      { name: "Folklore Sprint 2D", genre: "Side-Scroller Arcade", highlight: "Fast jumps, hazards & score" },
+    ],
     Icon: Gamepad2,
   },
   {
+    id: "vault",
+    tab: "Luxury & Compute",
+    title: "Explore Verified Assets in 360° & POV",
+    subtitle: "Supercars, aircraft, estates, and AI compute in one exchange",
+    description:
+      "Inspect listings with interactive 360° spin views, first-person walkthroughs, and short showcase reels before booking or placing enquiries.",
+    shape: "vault",
+    href: "/marketplace",
+    cta: "Browse Marketplace",
+    samples: [
+      { name: "360° Exterior & Cabin", genre: "Interactive View", highlight: "Smooth angle inspection" },
+      { name: "POV Walkthrough", genre: "First-Person Tour", highlight: "Real-world perspective" },
+      { name: "Instant Booking Hold", genre: "Verified Flow", highlight: "Track status in My Orders" },
+    ],
+    Icon: Gem,
+  },
+  {
+    id: "ai",
+    tab: "Raystra AI",
+    title: "One Assistant That Remembers You",
+    subtitle: "Saved chat threads + long-term memory across sessions",
+    description:
+      "Jump back into any past conversation anytime. Raystra AI keeps track of your goals, projects, and preferences so you do not start from zero every time.",
+    shape: "arena",
+    href: "#raystra-ai",
+    cta: "Chat with Raystra AI",
+    samples: [
+      { name: "Chat History Drawer", genre: "Search · Pin · Rename", highlight: "Reopen any old thread" },
+      { name: "Long-Term Memory", genre: "Cross-Session Recall", highlight: "Remembers key preferences" },
+      { name: "Smart Hub Routing", genre: "Unified Help", highlight: "Guides you across the site" },
+    ],
+    Icon: Sparkles,
+  },
+  {
     id: "silicon",
-    stage: "03C · SILICON LAB",
-    label: "Systolic Array & RTL",
-    metric: "Verilog-2001 Ready",
-    summary: "Simulates weight-stationary arrays and exports hardware RTL.",
-    modules: ["/silicon", "/api/silicon/architect", "RTL Export"],
+    tab: "Silicon Lab",
+    title: "Design & Simulate AI Chip Layouts",
+    subtitle: "Visual hardware blocks and clean chip code export",
+    description:
+      "Test how data flows through compute grids and export ready-to-use hardware descriptions without complex setup.",
+    shape: "chip",
+    href: "/silicon",
+    cta: "Open Silicon Lab",
+    samples: [
+      { name: "Compute Grid Flow", genre: "Visual Simulation", highlight: "Watch data move step by step" },
+      { name: "Hardware Code Export", genre: "RTL Output", highlight: "Downloadable module code" },
+      { name: "Architecture Check", genre: "Instant Feedback", highlight: "Spot bottlenecks early" },
+    ],
     Icon: Cpu,
   },
   {
-    id: "monetize",
-    stage: "04 · SCALE & PAY",
-    label: "Freemium + Razorpay",
-    metric: "Free ₹0 · Pro ₹199",
-    summary: "Core features free; Pro, Obsidian & Founders unlock extra power.",
-    modules: ["Razorpay INR", "Buyer/Seller Desk", "Orders"],
+    id: "plans",
+    tab: "Plans & Checkout",
+    title: "Start Free, Upgrade Only When Ready",
+    subtitle: "Pro ₹199/mo · Obsidian ₹999/mo · Founders ₹4,999/mo",
+    description:
+      "Core tools stay free to explore. Click Upgrade anytime to open the plan window and pay smoothly via UPI, cards, or net banking.",
+    shape: "pay",
+    href: "/checkout",
+    cta: "Go to Checkout",
+    samples: [
+      { name: "Free Core", genre: "₹0", highlight: "Everyday AI, games & vault" },
+      { name: "Raystra Pro & Obsidian", genre: "₹199 / ₹999 mo", highlight: "Higher limits & creator tools" },
+      { name: "Founders Circle", genre: "₹4,999 mo", highlight: "Early access & priority perks" },
+    ],
     Icon: Crown,
   },
 ];
 
-export default function RaystraArchitectureFlow() {
-  const [selectedId, setSelectedId] = useState<string>("ai-core");
-  const active = NODES.find((n) => n.id === selectedId) || NODES[1];
+function Live3DStage({ shape }: { shape: ShowcaseItem["shape"] }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let rafId = 0;
+    let angle = 0;
+
+    const project = (x: number, y: number, z: number, cx: number, cy: number, scale: number) => {
+      const cosY = Math.cos(angle);
+      const sinY = Math.sin(angle);
+      const cosX = Math.cos(0.45);
+      const sinX = Math.sin(0.45);
+
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const fov = 240 / (240 + z2 + 90);
+      return {
+        px: cx + x1 * scale * fov,
+        py: cy + y2 * scale * fov,
+      };
+    };
+
+    const draw = () => {
+      rafId = window.requestAnimationFrame(draw);
+      angle += 0.012;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle perspective grid floor
+      ctx.strokeStyle = "rgba(223, 194, 123, 0.12)";
+      ctx.lineWidth = 1;
+      for (let g = -3; g <= 3; g++) {
+        const pA = project(g * 16, 26, -45, cx, cy, 1.35);
+        const pB = project(g * 16, 26, 45, cx, cy, 1.35);
+        ctx.beginPath();
+        ctx.moveTo(pA.px, pA.py);
+        ctx.lineTo(pB.px, pB.py);
+        ctx.stroke();
+
+        const pC = project(-45, 26, g * 16, cx, cy, 1.35);
+        const pD = project(45, 26, g * 16, cx, cy, 1.35);
+        ctx.beginPath();
+        ctx.moveTo(pC.px, pC.py);
+        ctx.lineTo(pD.px, pD.py);
+        ctx.stroke();
+      }
+
+      // 3D wireframe structure depending on selected tab
+      const verts: [number, number, number][] =
+        shape === "city"
+          ? [
+              [-28, 22, -22], [28, 22, -22], [28, 22, 22], [-28, 22, 22],
+              [-14, -18, -10], [14, -18, -10], [14, -18, 10], [-14, -18, 10],
+              [0, -34, 0],
+            ]
+          : shape === "chip"
+          ? [
+              [-24, 14, -24], [24, 14, -24], [24, 14, 24], [-24, 14, 24],
+              [-24, -14, -24], [24, -14, -24], [24, -14, 24], [-24, -14, 24],
+            ]
+          : [
+              [0, -28, 0], [24, 0, 24], [-24, 0, 24], [-24, 0, -24], [24, 0, -24], [0, 28, 0],
+            ];
+
+      const edges: [number, number][] =
+        shape === "city"
+          ? [
+              [0, 1], [1, 2], [2, 3], [3, 0],
+              [4, 5], [5, 6], [6, 7], [7, 4],
+              [0, 4], [1, 5], [2, 6], [3, 7],
+              [4, 8], [5, 8], [6, 8], [7, 8],
+            ]
+          : shape === "chip"
+          ? [
+              [0, 1], [1, 2], [2, 3], [3, 0],
+              [4, 5], [5, 6], [6, 7], [7, 4],
+              [0, 4], [1, 5], [2, 6], [3, 7],
+            ]
+          : [
+              [0, 1], [0, 2], [0, 3], [0, 4],
+              [5, 1], [5, 2], [5, 3], [5, 4],
+              [1, 2], [2, 3], [3, 4], [4, 1],
+            ];
+
+      const pts = verts.map(([x, y, z]) => project(x, y, z, cx, cy, 1.4));
+
+      ctx.strokeStyle = "rgba(223, 194, 123, 0.78)";
+      ctx.lineWidth = 1.5;
+      for (const [a, b] of edges) {
+        const pa = pts[a];
+        const pb = pts[b];
+        if (!pa || !pb) continue;
+        ctx.beginPath();
+        ctx.moveTo(pa.px, pa.py);
+        ctx.lineTo(pb.px, pb.py);
+        ctx.stroke();
+      }
+
+      for (const pt of pts) {
+        ctx.beginPath();
+        ctx.arc(pt.px, pt.py, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fill();
+      }
+    };
+
+    rafId = window.requestAnimationFrame(draw);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [shape]);
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <div
-        aria-hidden="true"
-        style={{
-          position: "relative",
-          height: 36,
-          borderRadius: 12,
-          background: "rgba(255,255,255,0.02)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          overflow: "hidden",
-          display: "flex",
-          alignItems: "center",
-          padding: "0 14px",
-        }}
-      >
-        <svg viewBox="0 0 800 32" style={{ width: "100%", height: 28, overflow: "visible" }}>
-          <line
-            x1="12"
-            y1="16"
-            x2="788"
-            y2="16"
-            stroke="rgba(223, 194, 123, 0.22)"
-            strokeWidth="1.5"
-            strokeDasharray="5 5"
-          />
-          <circle r="4.5" fill="#dfc27b">
-            <animateMotion dur="4.2s" repeatCount="indefinite" path="M 12 16 L 788 16" />
-          </circle>
-          <circle r="3.5" fill="#7dd3fc">
-            <animateMotion
-              dur="4.2s"
-              begin="1.4s"
-              repeatCount="indefinite"
-              path="M 12 16 L 788 16"
-            />
-          </circle>
-          <circle r="4" fill="#f0d99a">
-            <animateMotion
-              dur="4.2s"
-              begin="2.8s"
-              repeatCount="indefinite"
-              path="M 12 16 L 788 16"
-            />
-          </circle>
-        </svg>
+    <canvas
+      ref={canvasRef}
+      width={320}
+      height={190}
+      aria-label="Interactive 3D preview"
+      style={{
+        width: "100%",
+        maxWidth: 320,
+        height: 190,
+        borderRadius: 12,
+        background: "radial-gradient(circle at center, rgba(223,194,123,0.12), rgba(10,12,18,0.85))",
+        border: "1px solid rgba(223, 194, 123, 0.25)",
+      }}
+    />
+  );
+}
+
+export default function RaystraArchitectureFlow() {
+  const [activeId, setActiveId] = useState<string>("games");
+  const current = ITEMS.find((item) => item.id === activeId) || ITEMS[0];
+  const ActiveIcon = current.Icon;
+
+  return (
+    <div style={{ display: "grid", gap: 14 }}>
+      {/* Simple category tabs */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {ITEMS.map((item) => {
+          const isActive = item.id === current.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveId(item.id)}
+              style={{
+                padding: "7px 14px",
+                borderRadius: 999,
+                border: isActive
+                  ? "1px solid rgba(223, 194, 123, 0.55)"
+                  : "1px solid rgba(255, 255, 255, 0.1)",
+                background: isActive ? "rgba(223, 194, 123, 0.15)" : "rgba(255, 255, 255, 0.025)",
+                color: isActive ? "#f0d99a" : "#d4cfc5",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              {item.tab}
+            </button>
+          );
+        })}
       </div>
 
+      {/* Visual 3D stage + clear explanation */}
+      <div
+        style={{
+          padding: 18,
+          borderRadius: 16,
+          background: "rgba(255,255,255,0.025)",
+          border: "1px solid rgba(223, 194, 123, 0.25)",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))",
+          gap: 18,
+          alignItems: "center",
+        }}
+      >
+        <div style={{ display: "grid", gap: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <ActiveIcon size={17} color="#dfc27b" />
+            <span style={{ fontSize: 11, letterSpacing: 1.4, color: "#dfc27b", fontWeight: 700 }}>
+              {current.tab.toUpperCase()}
+            </span>
+          </div>
+          <h3 style={{ margin: 0, fontSize: 19, color: "#f6f1e3" }}>{current.title}</h3>
+          <div style={{ fontSize: 12.5, color: "#9fb3c8", fontWeight: 600 }}>{current.subtitle}</div>
+          <p style={{ margin: 0, fontSize: 13, color: "#d4cfc5", lineHeight: 1.55 }}>
+            {current.description}
+          </p>
+          <div style={{ marginTop: 4 }}>
+            <Link
+              href={current.href}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "8px 14px",
+                borderRadius: 9,
+                background: "#dfc27b",
+                color: "#0b0c10",
+                fontWeight: 700,
+                fontSize: 12,
+                textDecoration: "none",
+              }}
+            >
+              <span>{current.cta}</span>
+              <ArrowUpRight size={14} />
+            </Link>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <Live3DStage shape={current.shape} />
+        </div>
+      </div>
+
+      {/* Concrete examples / games you can build or explore */}
       <div
         style={{
           display: "grid",
@@ -129,83 +341,24 @@ export default function RaystraArchitectureFlow() {
           gap: 10,
         }}
       >
-        {NODES.map((node) => {
-          const isSelected = node.id === active.id;
-          const IconComp = node.Icon;
-          return (
-            <button
-              key={node.id}
-              type="button"
-              onClick={() => setSelectedId(node.id)}
-              onMouseEnter={() => setSelectedId(node.id)}
-              style={{
-                textAlign: "left",
-                padding: "14px 15px",
-                borderRadius: 13,
-                cursor: "pointer",
-                transition: "transform 180ms ease, border-color 180ms ease, background 180ms ease",
-                transform: isSelected ? "translateY(-2px)" : "none",
-                background: isSelected ? "rgba(223, 194, 123, 0.09)" : "rgba(255, 255, 255, 0.025)",
-                border: isSelected
-                  ? "1px solid rgba(223, 194, 123, 0.48)"
-                  : "1px solid rgba(255, 255, 255, 0.08)",
-                color: "#f6f1e3",
-                display: "grid",
-                gap: 6,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ fontSize: 10, letterSpacing: 1.5, color: "#dfc27b", fontWeight: 700 }}>
-                  {node.stage}
-                </span>
-                <IconComp size={15} color={isSelected ? "#f0d99a" : "#b6ae9c"} />
-              </div>
-              <div style={{ fontSize: 14, fontWeight: 700 }}>{node.label}</div>
-              <div style={{ fontSize: 11.5, color: "#9fb3c8", fontWeight: 600 }}>{node.metric}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          padding: "16px 18px",
-          borderRadius: 14,
-          background: "rgba(255,255,255,0.03)",
-          border: "1px solid rgba(223, 194, 123, 0.24)",
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 14,
-        }}
-      >
-        <div style={{ display: "grid", gap: 4, maxWidth: 520 }}>
-          <span style={{ fontSize: 10.5, letterSpacing: 1.5, color: "#dfc27b", fontWeight: 700 }}>
-            ACTIVE NODE · {active.stage}
-          </span>
-          <strong style={{ fontSize: 16, color: "#f6f1e3" }}>{active.label}</strong>
-          <p style={{ margin: 0, fontSize: 12.5, color: "#c9c2b2", lineHeight: 1.5 }}>{active.summary}</p>
-        </div>
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-          {active.modules.map((m) => (
-            <span
-              key={m}
-              style={{
-                fontSize: 11,
-                fontWeight: 600,
-                padding: "5px 10px",
-                borderRadius: 999,
-                background: "rgba(223, 194, 123, 0.1)",
-                border: "1px solid rgba(223, 194, 123, 0.28)",
-                color: "#f0d99a",
-              }}
-            >
-              {m}
-            </span>
-          ))}
-        </div>
+        {current.samples.map((s) => (
+          <div
+            key={s.name}
+            className="rs-anim-card"
+            style={{
+              padding: "13px 15px",
+              borderRadius: 12,
+              background: "rgba(255,255,255,0.022)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              display: "grid",
+              gap: 4,
+            }}
+          >
+            <span style={{ fontSize: 10.5, color: "#dfc27b", fontWeight: 700 }}>{s.genre}</span>
+            <strong style={{ fontSize: 13.5, color: "#f6f1e3" }}>{s.name}</strong>
+            <small style={{ fontSize: 11.5, color: "#b6ae9c" }}>{s.highlight}</small>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ const STATS: StatItem[] = [
   { label: "Core Tools Free", target: 90, suffix: "%+", sub: "AI · 360°/POV · Games · Silicon" },
   { label: "Spatial Check Rate", target: 60, suffix: " FPS", sub: "Cluster & spawn guard" },
   { label: "Memory Tiers", target: 2, suffix: "x", sub: "Episodic + Semantic recall" },
-  { label: "Pro Entry Tier", target: 199, suffix: " ₹/mo", sub: "Instant Razorpay modal" },
+  { label: "Pro Entry Tier", target: 199, suffix: " ₹/mo", sub: "UPI · Cards · NetBanking" },
 ];
 
 const COMPARISON = [
@@ -250,7 +250,7 @@ export default function RaystraWhyBento() {
             <Layers size={13} color="#dfc27b" /> Zero feature removals
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-            <ShieldCheck size={13} color="#dfc27b" /> Verified exchange &amp; Razorpay flow
+            <ShieldCheck size={13} color="#dfc27b" /> Verified exchange &amp; instant checkout
           </span>
         </div>
       </div>
