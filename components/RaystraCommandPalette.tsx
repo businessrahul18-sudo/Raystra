@@ -64,7 +64,7 @@ export default function RaystraCommandPalette() {
               <button type="button" onClick={() => setOpen(false)} style={{ background: "transparent", border: 0, color: "#9e9688", cursor: "pointer" }}><X size={16} /></button>
             </div>
             <div style={{ fontSize: 11.5, color: "#cbd5e1", background: "rgba(255,255,255,0.03)", padding: 10, borderRadius: 10 }}>
-              <strong style={{ color: "#dfc27b" }}>AI Models:</strong> {providers.length ? providers.join(", ") : "Scanning..."} &nbsp;|&nbsp; <strong style={{ color: "#7dd3fc" }}>Engine:</strong> v5 AAA &nbsp;|&nbsp; <strong style={{ color: "#4ade80" }}>Repos:</strong> {status?.connectedRepos?.length ?? 0}
+              <strong style={{ color: "#dfc27b" }}>AI Models:</strong> RAYSTRA AI Ensemble Ready &nbsp;|&nbsp; <strong style={{ color: "#7dd3fc" }}>Engine:</strong> v5 AAA &nbsp;|&nbsp; <strong style={{ color: "#4ade80" }}>Repos:</strong> {status?.connectedRepos?.length ?? 0}
             </div>
             <div style={{ display: "grid", gap: 6 }}>
               {items.map((it) => (

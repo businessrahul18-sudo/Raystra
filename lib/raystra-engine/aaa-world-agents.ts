@@ -2,6 +2,7 @@ import { applyAgentOperations } from "./agent-ops";
 import { runAwesomeGameDevFieldAgents } from "./awesome-gamedev-orchestrator";
 import { orchestrateGameProduction } from "./game-blueprint";
 import { runAutomatedQaValidation } from "./qa-validator";
+import { runWanGpMediaTask } from "@/lib/raystra-ai/wangp-engine";
 import { generateFromPrompt, migrateProject } from "./project";
 import { buildRepoAgentOperations } from "./repo-agents";
 import { enrichProjectWithCC0Assets } from "./aaa-asset-agent";
@@ -252,9 +253,54 @@ export async function runUnifiedRaystraGameAgents(
   };
 
   const assetResult = await enrichProjectWithCC0Assets(physicsReady);
-  const qaReport = runAutomatedQaValidation(assetResult.project);
+  const heroEntity = assetResult.project.entities.find((e) => e.kind === "player") ?? assetResult.project.entities[0];
+  const [charMedia, storyMedia] = await Promise.all([
+    runWanGpMediaTask({
+      mode: "game_character",
+      preset: "character_turnaround",
+      prompt: `${assetResult.project.title} lead character ${heroEntity?.name || "Protagonist"} in ${assetResult.project.genre} ${assetResult.project.dimension} world: ${prompt}`,
+      gameTitle: assetResult.project.title,
+      characterName: heroEntity?.name || "Protagonist",
+      aspectRatio: "1:1",
+    }),
+    runWanGpMediaTask({
+      mode: "game_story_video",
+      preset: "story_cutscene",
+      prompt: `Opening story cutscene for ${assetResult.project.title} (${assetResult.project.genre}): ${prompt}`,
+      gameTitle: assetResult.project.title,
+      aspectRatio: "16:9",
+      durationSec: 8,
+    }),
+  ]);
+  const compiledAssets = [...assetResult.project.assets];
+  const existingAssetIds = new Set(compiledAssets.map((a) => a.id));
+  if (!existingAssetIds.has("wangp_char_concept")) {
+    compiledAssets.push({
+      id: "wangp_char_concept",
+      name: `RAYSTRA AI Character: ${heroEntity?.name || "Protagonist"}`,
+      mimeType: "image/png",
+      size: 1024 * 512,
+      dataUrl: charMedia.mediaUrl || undefined,
+      category: "image",
+    });
+  }
+  if (!existingAssetIds.has("wangp_story_cutscene")) {
+    compiledAssets.push({
+      id: "wangp_story_cutscene",
+      name: `RAYSTRA AI Story Cutscene: ${assetResult.project.title}`,
+      mimeType: "video/mp4",
+      size: 1024 * 2048,
+      dataUrl: storyMedia.mediaUrl || undefined,
+      category: "video",
+    });
+  }
+  const mediaCompiledProject: EngineProject = {
+    ...assetResult.project,
+    assets: compiledAssets,
+  };
+  const qaReport = runAutomatedQaValidation(mediaCompiledProject);
   const qaMeta = qaReport as { score?: number; passed?: boolean; issues?: unknown[] };
-  const prod = orchestrateGameProduction(assetResult.project, prompt);
+  const prod = orchestrateGameProduction(mediaCompiledProject, prompt);
 
   const unifiedSteps: EngineAgentStep[] = [
     {
@@ -269,7 +315,7 @@ export async function runUnifiedRaystraGameAgents(
     },
     {
       label: "CC0 3D Asset Library Agent",
-      detail: `Loaded ${prod.project.assets.length} Poly Haven CC0 3D assets (${assetResult.attachedCount} live glTF meshes bound)`,
+      detail: `Loaded ${prod.project.assets.length} assets (${assetResult.attachedCount} 3D meshes + RAYSTRA AI character art & story cutscene compiled)`,
       status: "done",
     },
     {

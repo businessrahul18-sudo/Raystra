@@ -8,6 +8,21 @@ export type ConnectedRepo = {
 
 const DEFAULT_REPOS: ConnectedRepo[] = [
   {
+    id: "wangp",
+    name: "deepbeepmeep/WanGP",
+    url: "https://github.com/deepbeepmeep/WanGP.git",
+    role: "Wan2GP primary backend engine for free user image & video generation, listing 360 views, 4K POV ad videos, game characters & story cutscenes",
+    capabilities: [
+      "image-generation",
+      "video-generation",
+      "360-view",
+      "4k-pov-ad",
+      "game-characters",
+      "story-cutscenes",
+      "higgsfield-motion",
+    ],
+  },
+  {
     id: "colibri",
     name: "JustVugg/colibri",
     url: "https://github.com/JustVugg/colibri.git",
@@ -27,7 +42,8 @@ const DEFAULT_REPOS: ConnectedRepo[] = [
     url: "https://github.com/rust-lang/rust.git",
     role: "Rust systems & WebAssembly reference toolchain for high-throughput simulation and tooling",
     capabilities: ["wasm-acceleration", "systems-safety", "silicon-tooling"],
-  },  {
+  },
+  {
     id: "raystra",
     name: "businessrahul18-sudo/Raystra",
     url: "https://github.com/businessrahul18-sudo/Raystra.git",
@@ -38,10 +54,11 @@ const DEFAULT_REPOS: ConnectedRepo[] = [
 
 export function getConnectedRepos(): ConnectedRepo[] {
   const raw = process.env.RAYSTRA_CONNECTED_REPOS?.trim();
-  if (!raw) return DEFAULT_REPOS;
+  const baseWithWanGp = DEFAULT_REPOS;
+  if (!raw) return baseWithWanGp;
   try {
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return DEFAULT_REPOS;
+    if (!Array.isArray(parsed)) return baseWithWanGp;
     const extra: ConnectedRepo[] = parsed
       .filter((item) => item && typeof item.url === "string" && item.url.trim())
       .map((item, idx) => ({
@@ -50,11 +67,34 @@ export function getConnectedRepos(): ConnectedRepo[] {
         url: String(item.url).trim(),
         role: String(item.role || "Connected repository integration"),
         capabilities: Array.isArray(item.capabilities) ? item.capabilities.map(String) : ["general"],
-      }));
-    return [...DEFAULT_REPOS, ...extra];
+      }))
+      .filter((r) => r.id !== "wangp" && !/wangp/i.test(r.url));
+    return [...baseWithWanGp, ...extra];
   } catch {
-    return DEFAULT_REPOS;
+    return baseWithWanGp;
   }
+}
+
+export function getWanGpConfig() {
+  const directUrl = process.env.WANGP_BASE_URL?.trim() || "";
+  const fallbackWorker = process.env.MODAL_WORKER_URL?.trim() || "";
+  const baseUrl = (directUrl || fallbackWorker).replace(/\/$/, "");
+  const apiKey =
+    process.env.WANGP_API_KEY?.trim() ||
+    process.env.RAYSTRA_WORKER_SECRET?.trim() ||
+    process.env.RAYSTRA_AI_API_KEY?.trim() ||
+    "free-tier";
+  return {
+    repo: "https://github.com/deepbeepmeep/WanGP.git",
+    enabled: true,
+    workerConfigured: Boolean(baseUrl),
+    baseUrl,
+    apiKey,
+    model: process.env.WANGP_MODEL?.trim() || "wan2gp-14b-gguf",
+    defaultResolution: process.env.WANGP_RESOLUTION?.trim() || "3840x2160",
+    defaultFps: Number(process.env.WANGP_FPS || 30) || 30,
+    freeForAllUsers: true,
+  };
 }
 
 export function getColibriConfig() {

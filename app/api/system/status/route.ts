@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getBlenderMcpConfig, getColibriConfig, getConnectedRepos } from "@/lib/raystra-ai/registry";
+import { getBlenderMcpConfig, getColibriConfig, getConnectedRepos, getWanGpConfig } from "@/lib/raystra-ai/registry";
 
 // Safe, zero-secret health & integration diagnostics for RAYSTRA's 4 divisions.
 export async function GET(request: Request) {
@@ -7,6 +7,7 @@ export async function GET(request: Request) {
   const colibri = getColibriConfig();
   const connectedRepos = getConnectedRepos();
   const blenderMcp = getBlenderMcpConfig();
+  const wangp = getWanGpConfig();
 
   const activeLlmProviders: string[] = [];
   if (process.env.RAYSTRA_AI_BASE_URL?.trim() && process.env.RAYSTRA_AI_API_KEY?.trim() && process.env.RAYSTRA_AI_MODEL?.trim()) {
@@ -27,6 +28,14 @@ export async function GET(request: Request) {
       ecosystem: "RAYSTRA",
       host,
       connectedRepos,
+      wangp: {
+        enabled: wangp.enabled,
+        repo: wangp.repo,
+        freeForAllUsers: wangp.freeForAllUsers,
+        workerConfigured: wangp.workerConfigured,
+        model: wangp.model,
+        defaultResolution: wangp.defaultResolution,
+      },
       blenderMcp: {
         enabled: blenderMcp.enabled,
         host: blenderMcp.host,
