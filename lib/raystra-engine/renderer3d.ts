@@ -1747,6 +1747,35 @@ function stepPlaySimulation(instance: ViewportInstance, project: EngineProject, 
   const crouching = k.has("c") || k.has("control");
   const gravityWorld = (project.settings.gravity || 1100) * SCALE * 0.45;
 
+  // Living Pedestrian Crowd AI & People Physics (sidewalk stroll, obstacle avoidance & flee from fast vehicles)
+  for (let i = 0; i < play.npcs.length; i++) {
+    const npc = play.npcs[i];
+    const threatPos = play.activeVehicle ? play.activeVehicle.pos : play.pos;
+    const threatSpeed = play.activeVehicle ? Math.abs(play.activeVehicle.speed) : Math.hypot(play.vel.x, play.vel.z);
+    const dxT = npc.pos.x - threatPos.x;
+    const dzT = npc.pos.z - threatPos.z;
+    const distT = Math.hypot(dxT, dzT);
+
+    let dirX = Math.cos(nowSec * 0.42 + i * 1.9);
+    let dirZ = Math.sin(nowSec * 0.36 + i * 2.3);
+    let walkSpeed = 1.65 + (i % 3) * 0.35;
+
+    if (distT < 7.8 && distT > 0.05 && threatSpeed > 2.0) {
+      dirX = dxT / distT;
+      dirZ = dzT / distT;
+      walkSpeed = 5.4;
+    } else if (distT < 2.2) {
+      walkSpeed = 0;
+    }
+
+    if (walkSpeed > 0.1) {
+      resolveHorizontalMove(npc.pos, dirX * walkSpeed * dt, dirZ * walkSpeed * dt, 0.42, 0.85, play.obstacles);
+      npc.object.position.set(npc.pos.x, npc.pos.y, npc.pos.z);
+      npc.object.rotation.y = Math.atan2(dirX, dirZ);
+    }
+    animateHumanoidRig(npc.object, walkSpeed, nowSec + i * 0.7, false, 0);
+  }
+
   if (play.activeVehicle) {
     const v = play.activeVehicle;
     const throttle = (k.has("w") || k.has("arrowup") ? 1 : 0) - (k.has("s") || k.has("arrowdown") ? 1 : 0);
@@ -1781,6 +1810,45 @@ function stepPlaySimulation(instance: ViewportInstance, project: EngineProject, 
 
     v.object.position.copy(v.pos);
     v.object.rotation.y = v.yaw - Math.PI / 2;
+    // Realistic suspension pitch (accel/brake squat) & body roll (cornering G-force)
+    v.object.rotation.z = THREE.MathUtils.lerp(v.object.rotation.z, -throttle * 0.048, Math.min(1, dt * 8));
+    v.object.rotation.x = THREE.MathUtils.lerp(
+      v.object.rotation.x,
+      steer * Math.min(1, Math.abs(v.speed) / 14) * 0.08,
+      Math.min(1, dt * 8)
+    );
+
+    // Rigid-body vehicle-to-prop collision & launch physics
+    if (Math.abs(v.speed) > 1.2) {
+      for (const prop of play.dynamicProps) {
+        const pdx = prop.pos.x - v.pos.x;
+        const pdz = prop.pos.z - v.pos.z;
+        const pdist = Math.hypot(pdx, pdz);
+        if (pdist < v.halfW + prop.halfSize + 0.55) {
+          prop.vel.x += v.vel.x * 1.45;
+          prop.vel.z += v.vel.z * 1.45;
+          prop.vel.y = Math.max(prop.vel.y, Math.min(9.5, Math.abs(v.speed) * 0.42));
+          prop.rotVel.set((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+        }
+      }
+      // High-speed vehicle impact physics against rival enemies
+      for (const enemy of play.enemies) {
+        if (enemy.health <= 0) continue;
+        const edx = enemy.pos.x - v.pos.x;
+        const edz = enemy.pos.z - v.pos.z;
+        const edist = Math.hypot(edx, edz);
+        if (edist < v.halfW + enemy.halfW + 0.45 && Math.abs(v.speed) > 4.0) {
+          resolveHorizontalMove(enemy.pos, v.vel.x * dt * 2.4, v.vel.z * dt * 2.4, enemy.halfW, 0.9, play.obstacles);
+          enemy.object.position.copy(enemy.pos);
+          enemy.health = Math.max(0, enemy.health - Math.abs(v.speed) * 3.2 * dt);
+          if (enemy.health <= 0) {
+            enemy.object.visible = false;
+            play.score += 50;
+          }
+        }
+      }
+    }
+
     play.pos.copy(v.pos);
     play.vel.copy(v.vel);
     play.yaw = v.yaw;

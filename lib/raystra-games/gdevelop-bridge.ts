@@ -30,7 +30,7 @@ export function getGDevelopRepoStatus(): { repoPath: string; repoDetected: boole
   const repoDetected = fs.existsSync(repoPath);
   const candidates = ["GDJS", "GDevelop.js", "Core", "Extensions", "newIDE"];
   const modulesFound = repoDetected
-    ? candidates.filter((dir) => fs.existsSync(path.join(repoPath, dir)))
+    ? candidates.filter((dir) => fs.existsSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ repoPath, dir)))
     : [];
   return { repoPath, repoDetected, modulesFound };
 }

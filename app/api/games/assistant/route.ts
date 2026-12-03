@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { callRaystraLLM, callRaystraLLMEnsemble, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
-import { getColibriConfig } from "@/lib/raystra-ai/registry";
+import { callRaystraLLM, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
+import { buildAAAOpenWorldProject, runUnifiedRaystraGameAgents } from "@/lib/raystra-engine/aaa-world-agents";
 import { applyAgentOperations, extractJsonObject } from "@/lib/raystra-engine/agent-ops";
 import { applyNaturalCommand } from "@/lib/raystra-engine/commands";
 import { generateFromPrompt, migrateProject } from "@/lib/raystra-engine/project";
@@ -335,7 +335,7 @@ function buildAgentSystemPrompt(project: EngineProject | null, userPrompt: strin
     agentContext.systemDirective,
     buildAwesomeSkillsPromptDirective(userPrompt),
     "Reply in crisp, friendly English.",
-    "Coordinate space: X is 0..900 (450 is center), Y is 0..450 (392 is ground surface, smaller Y is higher up), Z is -200..200. Always include a terrain/platform floor at y=392 when building a new world.",
+    "Coordinate space (BIG OPEN WORLD): X is -900..1600 (420 is downtown center), Y is 0..450 (392 is ground surface, smaller Y is higher up), Z is -800..800. Build dense multi-district worlds with roads, buildings, vehicles, pedestrians, enemies, streetlights, trees, and physics props. Always include a terrain/platform floor at y=392 when building a new world.",
     "Respond ONLY with valid JSON (no markdown fences) matching:",
     '{ "reply": "Short summary of what RAYSTRA built or updated + 1 quick question on what they want next", "operations": [ ... ] }',
     "Supported operation objects inside operations:",
@@ -470,16 +470,16 @@ export async function POST(request: Request) {
     const isCreation = explicitNewGame || (hasCreateWord && hasGenre) || (hasGenre && !existingProject);
     const isEnhancement = !isCreation && Boolean(existingProject) && enhancementPattern.test(message);
 
-    if (hasConfiguredLlmProvider() && process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER === "true") {
+    if (hasConfiguredLlmProvider() && process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER !== "false") {
       const seedProject = isCreation
         ? (openWorldCityPattern.test(normalizedPrompt)
-            ? buildOpenWorldCityProject(normalizedPrompt, selectedId)
+            ? buildAAAOpenWorldProject(normalizedPrompt, selectedId)
             : migrateProject(generateFromPrompt(normalizedPrompt)))
         : (existingProject ?? migrateProject(generateFromPrompt(normalizedPrompt)));
 
       const llm = await callRaystraLLM({
         temperature: 0.25,
-        maxTokens: 1800,
+        maxTokens: 2800,
         timeoutMs: 24000,
         messages: [
           { role: "system", content: buildAgentSystemPrompt(seedProject, normalizedPrompt) },
@@ -501,7 +501,7 @@ export async function POST(request: Request) {
               : "Got it! What would you like to customize next?";
 
           const finalStage = isCreation
-            ? runAwesomeGameDevFieldAgents(exec.project, normalizedPrompt, selectedId)
+            ? await runUnifiedRaystraGameAgents(exec.project, normalizedPrompt, selectedId)
             : null;
           const finalProject = finalStage ? finalStage.project : exec.project;
 
@@ -527,19 +527,17 @@ export async function POST(request: Request) {
     if (isCreation) {
       // Dedicated GTA / Open World City builder
       if (openWorldCityPattern.test(normalizedPrompt)) {
-        const stage1City = buildOpenWorldCityProject(normalizedPrompt, selectedId);
+        const stage1City = buildAAAOpenWorldProject(normalizedPrompt, selectedId);
         if (stage1City) {
-          const twoStage = runAwesomeGameDevFieldAgents(stage1City, normalizedPrompt, selectedId);
-          const cityProject = twoStage.project;
-
-          const prod = orchestrateGameProduction(cityProject, normalizedPrompt);
+          const unified = await runUnifiedRaystraGameAgents(stage1City, normalizedPrompt, selectedId);
           return NextResponse.json({
-            reply: `Created your brand new Open World 3D game ("${prod.project.title}") with 4 drivable cars, 3 playable missions, patrol AI, dynamic physics props, and 1st/3rd person views! Press Play: WASD move, E drive/exit cars, Q fire weapon, T talk to NPCs, and V toggle 1st/3rd person view.`,
-            project: prod.project,
-            blueprint: prod.blueprint,
-            departmentTasks: prod.tasks,
-            steps: prod.steps,
-            suggestions: buildFollowUpSuggestions(prod.project, true),
+            reply: `Created your massive AAA Open World 3D game ("${unified.project.title}") with ${unified.project.entities.length} live 3D objects, ${unified.project.assets.length} CC0 assets, 8 drivable vehicles, living pedestrian crowds, dynamic physics props, and 4 district missions! Press Play: WASD move, E drive cars, Q shoot, T talk, V 1st/3rd camera.`,
+            project: unified.project,
+            blueprint: unified.blueprint,
+            departmentTasks: unified.departmentTasks,
+            gdevelopBlueprint: unified.gdevelopBlueprint,
+            steps: unified.steps,
+            suggestions: buildFollowUpSuggestions(unified.project, true),
             changed: true,
             mode: "raystra-ai",
             created: true
@@ -561,17 +559,15 @@ export async function POST(request: Request) {
           }
         };
 
-        const twoStage = runAwesomeGameDevFieldAgents(project, normalizedPrompt, selectedId);
-        const completedGame = twoStage.project;
-
-        const prod = orchestrateGameProduction(completedGame, normalizedPrompt);
+        const unified = await runUnifiedRaystraGameAgents(project, normalizedPrompt, selectedId);
         return NextResponse.json({
-          reply: `Created your new ${prod.project.genre} ${prod.project.dimension} game ("${prod.project.title}") with animated characters, solid 3D physics, lighting, AI, and sound. Press Play to test (Q: shoot, V: 1st/3rd cam, E: cars, T: talk NPCs).`,
-          project: prod.project,
-          blueprint: prod.blueprint,
-          departmentTasks: prod.tasks,
-          steps: prod.steps,
-          suggestions: buildFollowUpSuggestions(prod.project, true),
+          reply: `Created your new ${unified.project.genre} ${unified.project.dimension} game ("${unified.project.title}") with ${unified.project.entities.length} live entities, ${unified.project.assets.length} CC0 3D assets, living crowd & vehicle physics, lighting, AI, and sound. Press Play to test (Q: shoot, V: 1st/3rd cam, E: cars, T: talk).`,
+          project: unified.project,
+          blueprint: unified.blueprint,
+          departmentTasks: unified.departmentTasks,
+          gdevelopBlueprint: unified.gdevelopBlueprint,
+          steps: unified.steps,
+          suggestions: buildFollowUpSuggestions(unified.project, true),
           changed: true,
           mode: "raystra-ai",
           created: true
