@@ -109,7 +109,7 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({ listings: publicListings });
+    return NextResponse.json({ listings: Array.isArray(publicListings ) ? publicListings .map((row: any) => attachAutoListingMedia(row)) : []});
   } catch (error) {
     console.error("Public listings API error:", error);
     return NextResponse.json(
