@@ -1,282 +1,451 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Compass, Film, Play, RotateCcw, Sparkles, Video } from "lucide-react";
 
-type MediaSlide = {
-  id: string;
-  kind: "photo" | "360" | "pov" | "ad";
-  label: string;
-  subtitle: string;
-  imageUrl?: string;
-  videoUrl?: string;
-};
-
-interface RaystraListingMediaStripProps {
+type RaystraListingMediaStripProps = {
   title: string;
   category?: string;
+  city?: string;
+  country?: string;
   location?: string;
+  price?: number | string | null;
   priceLabel?: string;
+  currency?: string | null;
+  imageUrls?: string[];
   images?: string[];
-  orbit360Url?: string;
-  povUrl?: string;
-  videoUrl?: string;
-  viewerRole?: "buyer" | "seller";
+  viewerRole?: string;
   compact?: boolean;
-}
+};
+
+type ActiveMediaTab = "photos" | "video_360" | "pov_4k";
 
 export default function RaystraListingMediaStrip({
   title,
   category = "Asset",
-  location = "",
+  city = "",
+  country = "",
+  price = null,
   priceLabel = "",
-  images = [],
-  orbit360Url = "",
-  povUrl = "",
-  videoUrl = "",
-  viewerRole = "buyer",
+  currency = "INR",
+  imageUrls,
   compact = false,
 }: RaystraListingMediaStripProps) {
-  const safeImages = useMemo(
-    () => (Array.isArray(images) ? images.filter((u) => typeof u === "string" && u.trim().length > 0) : []),
-    [images]
-  );
-  const heroImg = safeImages[0] || "";
-  const isRealEstate = /real estate|home|house|villa|apartment|penthouse|property/i.test(`${category} ${title}`);
-
-  const slides: MediaSlide[] = useMemo(
-    () => [
-      ...safeImages.map((url, idx) => ({
-        id: `photo-${idx}`,
-        kind: "photo" as const,
-        label: safeImages.length > 1 ? `Photo ${idx + 1}/${safeImages.length}` : "Listing Photo",
-        subtitle: location ? `${category} · ${location}` : category,
-        imageUrl: url,
-      })),
-      {
-        id: "view-360",
-        kind: "360" as const,
-        label: "360° View",
-        subtitle: "Interactive 360° angle orbit & detail inspection",
-        imageUrl: heroImg,
-        videoUrl: orbit360Url || undefined,
-      },
-      {
-        id: "view-pov",
-        kind: "pov" as const,
-        label: isRealEstate ? "Home POV Tour" : "POV Walkthrough",
-        subtitle: isRealEstate
-          ? "First-person walkthrough across entrance, living space & view"
-          : "First-person close inspection & spatial angle sweep",
-        imageUrl: safeImages[1] || heroImg,
-        videoUrl: povUrl || undefined,
-      },
-      {
-        id: "view-ad",
-        kind: "ad" as const,
-        label: viewerRole === "seller" ? "Your Listing Ad Preview" : "Listing Ad Showcase",
-        subtitle: priceLabel ? `${title} · ${priceLabel}` : `${title} · Raystra Ad Reel`,
-        imageUrl: heroImg,
-        videoUrl: videoUrl || undefined,
-      },
-    ],
-    [safeImages, location, category, heroImg, orbit360Url, isRealEstate, povUrl, viewerRole, priceLabel, title, videoUrl]
-  );
+  const cleanImages = Array.isArray(imageUrls)
+    ? imageUrls.map((u) => String(u || "").trim()).filter(Boolean)
+    : [];
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [orbitDeg, setOrbitDeg] = useState(0);
-  const [autoSpin, setAutoSpin] = useState(false);
+  const [activeTab, setActiveTab] = useState<ActiveMediaTab>("photos");
+  const [yawDeg, setYawDeg] = useState(0);
+  const [dragging360, setDragging360] = useState(false);
+  const dragStartXRef = useRef<number | null>(null);
+
+  const [video360Url, setVideo360Url] = useState<string | null>(null);
+  const [pov4kUrl, setPov4kUrl] = useState<string | null>(null);
+  const [genStatus, setGenStatus] = useState<string | null>(null);
+  const [generatingKind, setGeneratingKind] = useState<"listing_360" | "listing_pov_4k" | null>(null);
 
   useEffect(() => {
     setActiveIndex(0);
-    setOrbitDeg(0);
-    setAutoSpin(false);
-  }, [title, safeImages.length]);
+    setYawDeg(0);
+  }, [cleanImages.length, title]);
 
-  useEffect(() => {
-    if (!autoSpin || slides[activeIndex]?.kind !== "360" || slides[activeIndex]?.videoUrl) return;
-    const timer = window.setInterval(() => {
-      setOrbitDeg((prev) => (prev + 6) % 360);
-    }, 90);
-    return () => window.clearInterval(timer);
-  }, [autoSpin, activeIndex, slides]);
+  const activeImage = cleanImages[activeIndex] || null;
+  const locationLabel = [city, country, location].map((s) => String(s || "").trim()).filter(Boolean).join(", ");
+  const priceSummary = typeof priceLabel === "string" && priceLabel ? priceLabel : (price ? `${currency || "INR"} ${price}` : "");
 
-  const current = slides[activeIndex] || slides[0];
-  const heightPx = compact ? 185 : 300;
-  const tiltY = ((orbitDeg % 360) - 180) * 0.14;
-  const povScale = 1.04 + Math.sin((orbitDeg * Math.PI) / 180) * 0.06;
+  const onTurntablePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (cleanImages.length === 0) return;
+    setDragging360(true);
+    dragStartXRef.current = e.clientX;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onTurntablePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging360 || dragStartXRef.current === null) return;
+    const dx = e.clientX - dragStartXRef.current;
+    dragStartXRef.current = e.clientX;
+    setYawDeg((prev) => {
+      const next = (prev + dx * 0.65) % 360;
+      return next < 0 ? next + 360 : next;
+    });
+    if (cleanImages.length > 1) {
+      const step = Math.floor((((yawDeg + dx * 0.65) % 360 + 360) % 360) / (360 / cleanImages.length));
+      setActiveIndex(step % cleanImages.length);
+    }
+  };
+
+  const onTurntablePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging360) return;
+    setDragging360(false);
+    dragStartXRef.current = null;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore release errors
+    }
+  };
+
+  const triggerRaystraMedia = async (mode: "listing_360" | "listing_pov_4k") => {
+    setGeneratingKind(mode);
+    setGenStatus(null);
+    if (mode === "listing_360") setActiveTab("video_360");
+    if (mode === "listing_pov_4k") setActiveTab("pov_4k");
+
+    try {
+      const res = await fetch("/api/media/wangp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode,
+          preset: mode === "listing_360" ? "360_orbit" : "pov_4k_walkthrough",
+          aspectRatio: "16:9",
+          durationSec: mode === "listing_360" ? 6 : 10,
+          sourceImages: cleanImages,
+          listingTitle: title,
+          prompt:
+            mode === "listing_360"
+              ? `360 degree full angle view of ${title} (${category}${locationLabel ? `, ${locationLabel}` : ""})`
+              : `4K Ultra HD POV walkthrough ad video of ${title} (${category}${locationLabel ? `, ${locationLabel}` : ""}${priceSummary ? `, ${priceSummary}` : ""})`,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.ok) {
+        const url = typeof data.mediaUrl === "string" && data.mediaUrl.trim() ? data.mediaUrl.trim() : null;
+        if (mode === "listing_360") {
+          setVideo360Url(url);
+          setGenStatus(
+            url
+              ? "RAYSTRA AI 360° video ready — drag with mouse to inspect angles or play video below."
+              : "RAYSTRA AI 360° view job queued on media worker. Drag images with mouse below to inspect angles now."
+          );
+        } else {
+          setPov4kUrl(url);
+          setGenStatus(
+            url
+              ? "RAYSTRA AI 4K Ultra HD POV ad video ready."
+              : "RAYSTRA AI 4K Ultra HD POV ad video job queued on media worker."
+          );
+        }
+      } else {
+        setGenStatus(data?.error || "Could not start RAYSTRA AI video generation.");
+      }
+    } catch {
+      setGenStatus("Network error while connecting to RAYSTRA AI media engine.");
+    } finally {
+      setGeneratingKind(null);
+    }
+  };
+
+  const stageHeight = compact ? 190 : 250;
 
   return (
-    <div style={{ display: "grid", gap: 8 }}>
-      <div
-        style={{
-          position: "relative",
-          height: heightPx,
-          borderRadius: 10,
-          overflow: "hidden",
-          background: "#12100d",
-          border: "1px solid rgba(213, 181, 116, 0.24)",
-        }}
-      >
-        {current.videoUrl ? (
-          <video
-            src={current.videoUrl}
-            poster={current.imageUrl || undefined}
-            controls
-            playsInline
-            muted
-            loop
-            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-          />
-        ) : current.imageUrl ? (
-          <img
-            src={current.imageUrl}
-            alt={`${title} - ${current.label}`}
-            draggable={false}
+    <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
+      {/* Clean Mode Switcher: Photos / 360° Mouse & Video / 4K POV Ad Video */}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+        <div style={{ display: "inline-flex", flexWrap: "wrap", gap: 6 }}>
+          <button
+            type="button"
+            onClick={() => setActiveTab("photos")}
             style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block",
-              transform:
-                current.kind === "360"
-                  ? `perspective(900px) rotateY(${tiltY.toFixed(1)}deg) scale(1.04)`
-                  : current.kind === "pov"
-                    ? `scale(${povScale.toFixed(3)}) translateX(${Math.cos((orbitDeg * Math.PI) / 180) * 10}px)`
-                    : current.kind === "ad"
-                      ? `scale(${(1.03 + Math.sin((orbitDeg * Math.PI) / 180) * 0.04).toFixed(3)})`
-                      : "none",
-              transition: autoSpin ? "none" : "transform 180ms ease-out",
-            }}
-          />
-        ) : (
-          <div style={{ height: "100%", display: "grid", placeItems: "center", color: "#d7b873", fontSize: 12, letterSpacing: 1.5 }}>
-            RAYSTRA MEDIA READY
-          </div>
-        )}
-
-        <div
-          style={{
-            position: "absolute",
-            top: 10,
-            left: 10,
-            display: "flex",
-            gap: 6,
-            alignItems: "center",
-            background: "rgba(9, 10, 14, 0.78)",
-            color: "#f0d99a",
-            border: "1px solid rgba(215, 184, 115, 0.35)",
-            borderRadius: 999,
-            padding: "4px 10px",
-            fontSize: 11,
-            fontWeight: 600,
-          }}
-        >
-          <span>{current.label}</span>
-        </div>
-
-        {!current.videoUrl && (
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: 0,
-              padding: "10px 12px",
-              background: "linear-gradient(to top, rgba(8,9,13,0.92), rgba(8,9,13,0.1))",
-              color: "#f5f2eb",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-              gap: 8,
+              padding: "5px 10px",
+              borderRadius: 999,
+              border: activeTab === "photos" ? "1px solid rgba(223,194,123,0.65)" : "1px solid rgba(255,255,255,0.14)",
+              background: activeTab === "photos" ? "rgba(223,194,123,0.18)" : "rgba(255,255,255,0.04)",
+              color: activeTab === "photos" ? "#fef3c7" : "#cbd5e1",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
             }}
           >
-            <div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: "#f6e2ab" }}>{current.label}</div>
-              <div style={{ fontSize: 11, color: "#c9c3b8" }}>{current.subtitle}</div>
-            </div>
-            {current.kind === "360" && (
-              <button
-                type="button"
-                onClick={() => setAutoSpin((s) => !s)}
-                style={{
-                  background: "#d7b873",
-                  color: "#0b0c10",
-                  border: 0,
-                  borderRadius: 6,
-                  padding: "4px 9px",
-                  fontSize: 11,
-                  fontWeight: 700,
-                  cursor: "pointer",
-                }}
-              >
-                {autoSpin ? "Pause 360°" : "Auto 360°"}
-              </button>
-            )}
-          </div>
-        )}
+            <Play size={11} /> Photos ({cleanImages.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("video_360")}
+            style={{
+              padding: "5px 10px",
+              borderRadius: 999,
+              border: activeTab === "video_360" ? "1px solid rgba(56,189,248,0.65)" : "1px solid rgba(255,255,255,0.14)",
+              background: activeTab === "video_360" ? "rgba(56,189,248,0.18)" : "rgba(255,255,255,0.04)",
+              color: activeTab === "video_360" ? "#e0f2fe" : "#cbd5e1",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+            }}
+          >
+            <Compass size={11} /> 360° View
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("pov_4k")}
+            style={{
+              padding: "5px 10px",
+              borderRadius: 999,
+              border: activeTab === "pov_4k" ? "1px solid rgba(52,211,153,0.65)" : "1px solid rgba(255,255,255,0.14)",
+              background: activeTab === "pov_4k" ? "rgba(52,211,153,0.18)" : "rgba(255,255,255,0.04)",
+              color: activeTab === "pov_4k" ? "#d1fae5" : "#cbd5e1",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+            }}
+          >
+            <Video size={11} /> 4K POV Ad Video
+          </button>
+        </div>
+
+        <div style={{ display: "inline-flex", flexWrap: "wrap", gap: 6 }}>
+          <button
+            type="button"
+            disabled={generatingKind !== null}
+            onClick={() => void triggerRaystraMedia("listing_360")}
+            style={{
+              padding: "5px 9px",
+              borderRadius: 8,
+              border: "1px solid rgba(56,189,248,0.4)",
+              background: "rgba(56,189,248,0.12)",
+              color: "#bae6fd",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <Sparkles size={11} /> {generatingKind === "listing_360" ? "Making 360°..." : "Make 360° View"}
+          </button>
+
+          <button
+            type="button"
+            disabled={generatingKind !== null}
+            onClick={() => void triggerRaystraMedia("listing_pov_4k")}
+            style={{
+              padding: "5px 9px",
+              borderRadius: 8,
+              border: "1px solid rgba(52,211,153,0.4)",
+              background: "rgba(52,211,153,0.12)",
+              color: "#a7f3d0",
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <Film size={11} /> {generatingKind === "listing_pov_4k" ? "Making 4K POV..." : "Make 4K POV Ad"}
+          </button>
+        </div>
       </div>
 
-      {current.kind === "360" && !current.videoUrl && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: "#c8c0b3" }}>
-          <span>Angle: {orbitDeg}°</span>
-          <input
-            type="range"
-            min={0}
-            max={360}
-            value={orbitDeg}
-            aria-label="360 degree angle control"
-            onChange={(e) => {
-              setAutoSpin(false);
-              setOrbitDeg(Number(e.target.value));
-            }}
-            style={{ flex: 1 }}
-          />
+      {/* Tab 1: Clean Photos */}
+      {activeTab === "photos" && (
+        <div style={{ display: "grid", gap: 6 }}>
+          {activeImage ? (
+            <img
+              src={activeImage}
+              alt={`${title} view ${activeIndex + 1}`}
+              style={{
+                width: "100%",
+                height: stageHeight,
+                objectFit: "cover",
+                borderRadius: 12,
+                border: "1px solid rgba(255,255,255,0.1)",
+              }}
+            />
+          ) : (
+            <div style={{ height: stageHeight, borderRadius: 12, border: "1px dashed rgba(255,255,255,0.15)", display: "grid", placeItems: "center", color: "#94a3b8", fontSize: 12 }}>
+              No uploaded photos yet — use RAYSTRA AI above to generate 360° or 4K POV media.
+            </div>
+          )}
+
+          {cleanImages.length > 1 && (
+            <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }}>
+              {cleanImages.map((src, idx) => (
+                <button
+                  key={`${src}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  style={{
+                    padding: 0,
+                    borderRadius: 8,
+                    overflow: "hidden",
+                    border: idx === activeIndex ? "2px solid #dfc27b" : "1px solid rgba(255,255,255,0.15)",
+                    background: "transparent",
+                    cursor: "pointer",
+                    flexShrink: 0,
+                  }}
+                >
+                  <img src={src} alt={`Thumb ${idx + 1}`} style={{ width: 54, height: 38, objectFit: "cover", display: "block" }} />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      <div
-        role="tablist"
-        aria-label="Listing media side scroll"
-        style={{
-          display: "flex",
-          gap: 6,
-          overflowX: "auto",
-          paddingBottom: 4,
-          WebkitOverflowScrolling: "touch",
-        }}
-      >
-        {slides.map((slide, idx) => {
-          const selectedSlide = idx === activeIndex;
-          return (
-            <button
-              key={slide.id}
-              type="button"
-              onClick={() => {
-                setActiveIndex(idx);
-                if (!slide.videoUrl && (slide.kind === "360" || slide.kind === "pov" || slide.kind === "ad")) {
-                  setAutoSpin(slide.kind === "360");
-                } else {
-                  setAutoSpin(false);
-                }
-              }}
+      {/* Tab 2: Real 360° Mouse Turntable + Generated 360° Video */}
+      {activeTab === "video_360" && (
+        <div style={{ display: "grid", gap: 8 }}>
+          {video360Url ? (
+            <video
+              src={video360Url}
+              controls
+              autoPlay
+              loop
+              playsInline
               style={{
-                flex: "0 0 auto",
-                padding: "6px 10px",
-                borderRadius: 7,
-                border: selectedSlide ? "1px solid #e0c486" : "1px solid rgba(255,255,255,0.14)",
-                background: selectedSlide ? "rgba(215, 184, 115, 0.18)" : "rgba(255,255,255,0.04)",
-                color: selectedSlide ? "#f6e2ab" : "#d4cfc5",
-                fontSize: 11,
-                fontWeight: selectedSlide ? 700 : 500,
-                cursor: "pointer",
-                whiteSpace: "nowrap",
+                width: "100%",
+                maxHeight: stageHeight + 40,
+                borderRadius: 12,
+                border: "1px solid rgba(56,189,248,0.35)",
+                background: "#020617",
+              }}
+            />
+          ) : (
+            <div
+              onPointerDown={onTurntablePointerDown}
+              onPointerMove={onTurntablePointerMove}
+              onPointerUp={onTurntablePointerUp}
+              onPointerCancel={onTurntablePointerUp}
+              style={{
+                position: "relative",
+                height: stageHeight,
+                borderRadius: 12,
+                overflow: "hidden",
+                border: "1px solid rgba(56,189,248,0.28)",
+                background: "#070d19",
+                cursor: cleanImages.length > 0 ? (dragging360 ? "grabbing" : "grab") : "default",
+                userSelect: "none",
+                touchAction: "none",
+                display: "grid",
+                placeItems: "center",
               }}
             >
-              {slide.label}
-            </button>
-          );
-        })}
-      </div>
+              {activeImage ? (
+                <img
+                  src={activeImage}
+                  alt={`${title} 360 angle ${Math.round(yawDeg)} deg`}
+                  draggable={false}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    pointerEvents: "none",
+                  }}
+                />
+              ) : (
+                <div style={{ color: "#94a3b8", fontSize: 12, padding: 12, textAlign: "center" }}>
+                  Click &ldquo;Make 360° View&rdquo; to generate a 360° video with RAYSTRA AI.
+                </div>
+              )}
+
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: 8,
+                  left: 10,
+                  right: 10,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "5px 10px",
+                  borderRadius: 8,
+                  background: "rgba(2, 6, 23, 0.78)",
+                  color: "#e0f2fe",
+                  fontSize: 11,
+                }}
+              >
+                <span>Drag mouse horizontally to orbit 360° · Angle {Math.round(yawDeg)}°</span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setYawDeg(0);
+                    setActiveIndex(0);
+                  }}
+                  style={{
+                    background: "transparent",
+                    border: 0,
+                    color: "#7dd3fc",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 3,
+                    fontSize: 11,
+                  }}
+                >
+                  <RotateCcw size={11} /> Reset
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 3: Real 4K Ultra HD POV Ad Video */}
+      {activeTab === "pov_4k" && (
+        <div style={{ display: "grid", gap: 8 }}>
+          {pov4kUrl ? (
+            <video
+              src={pov4kUrl}
+              controls
+              autoPlay
+              loop
+              playsInline
+              style={{
+                width: "100%",
+                maxHeight: stageHeight + 50,
+                borderRadius: 12,
+                border: "1px solid rgba(52,211,153,0.35)",
+                background: "#020617",
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                height: stageHeight,
+                borderRadius: 12,
+                border: "1px solid rgba(52,211,153,0.25)",
+                background: "linear-gradient(180deg, rgba(6,24,22,0.7), rgba(5,10,20,0.92))",
+                display: "grid",
+                placeItems: "center",
+                padding: 14,
+                textAlign: "center",
+                gap: 8,
+              }}
+            >
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#a7f3d0" }}>
+                RAYSTRA AI 4K Ultra HD POV Ad Video
+              </div>
+              <div style={{ fontSize: 11.5, color: "#cbd5e1", maxWidth: 380 }}>
+                {generatingKind === "listing_pov_4k"
+                  ? "Creating 4K Ultra HD POV ad video with RAYSTRA AI..."
+                  : "Click \"Make 4K POV Ad\" to generate a first-person 4K ad video from this listing."}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {genStatus && (
+        <div style={{ fontSize: 11, color: "#cbd5e1", padding: "6px 10px", borderRadius: 8, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}>
+          {genStatus}
+        </div>
+      )}
     </div>
   );
 }
