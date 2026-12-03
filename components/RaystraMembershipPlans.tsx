@@ -53,7 +53,7 @@ export default function RaystraMembershipPlans() {
       }
       const loaded = await ensureRazorpayScript();
       if (!loaded || !window.Razorpay) {
-        throw new Error("Razorpay checkout failed to load.");
+        throw new Error("Secure checkout failed to load. Please try again.");
       }
       const rzp = new window.Razorpay({
         key: data.key_id,

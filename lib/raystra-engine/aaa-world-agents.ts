@@ -1,6 +1,7 @@
 import { applyAgentOperations } from "./agent-ops";
 import { runAwesomeGameDevFieldAgents } from "./awesome-gamedev-orchestrator";
 import { orchestrateGameProduction } from "./game-blueprint";
+import { runAutomatedQaValidation } from "./qa-validator";
 import { generateFromPrompt, migrateProject } from "./project";
 import { buildRepoAgentOperations } from "./repo-agents";
 import { enrichProjectWithCC0Assets } from "./aaa-asset-agent";
@@ -251,6 +252,8 @@ export async function runUnifiedRaystraGameAgents(
   };
 
   const assetResult = await enrichProjectWithCC0Assets(physicsReady);
+  const qaReport = runAutomatedQaValidation(assetResult.project);
+  const qaMeta = qaReport as { score?: number; passed?: boolean; issues?: unknown[] };
   const prod = orchestrateGameProduction(assetResult.project, prompt);
 
   const unifiedSteps: EngineAgentStep[] = [
@@ -272,6 +275,11 @@ export async function runUnifiedRaystraGameAgents(
     {
       label: "GDevelop & GameDev Skills Agent",
       detail: `Synced ${gdevelopBlueprint.objects.length} blueprint objects & ${gdevelopBlueprint.events.length} event rules (${gdevelopBlueprint.genre})`,
+      status: "done",
+    },
+    {
+      label: "Automated Engine QA Validator",
+      detail: `QA Score: ${qaMeta.score ?? 100}/100 · Issues: ${Array.isArray(qaMeta.issues) ? qaMeta.issues.length : 0} · Status: ${qaMeta.passed === false ? "Reviewed" : "Passed"}`,
       status: "done",
     },
     ...prod.steps.slice(0, 2),

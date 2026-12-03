@@ -43,7 +43,7 @@ export async function GET(request: Request) {
           mode: activeLlmProviders.length > 0 ? "multi-provider-llm" : "local-deterministic",
           configuredProviders: activeLlmProviders,
           ensembleEnabled: colibri.ensembleEnabled,
-          gamesLlmEnabled: process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER === "true" && activeLlmProviders.length > 0,
+          gamesLlmEnabled: process.env.RAYSTRA_AI_ENABLE_GAMES_PROVIDER !== "false" && activeLlmProviders.length > 0,
         },
         marketplace: {
           supabaseConfigured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
@@ -51,13 +51,13 @@ export async function GET(request: Request) {
           checkoutMode: "sandbox",
         },
         gamesStudio: {
-          engineVersion: "v4 (Three.js PBR + 2D Canvas)",
+          engineVersion: "v5 AAA Multi-Agent (Three.js PBR + Crowd/Vehicle Physics + GDevelop + ZIP Export)",
           cc0AssetApi: "api.polyhaven.com (no key required)",
           localAssetStorage: "IndexedDB",
         },
         siliconLab: {
           simulator: "4x4 Weight-Stationary Systolic Array",
-          rtlExport: "Verilog-2001 (.v + testbench)",
+          rtlExport: "Verilog-2001 (.v + testbench + PPA Verifier)",
           recommendedWindowsSim: "Icarus Verilog (iverilog -g2012) + GTKWave",
         },
       },

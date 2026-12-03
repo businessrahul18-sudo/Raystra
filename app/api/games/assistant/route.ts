@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { callRaystraLLM, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
+import { callRaystraLLM, callRaystraLLMEnsemble, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
 import { buildAAAOpenWorldProject, runUnifiedRaystraGameAgents } from "@/lib/raystra-engine/aaa-world-agents";
 import { applyAgentOperations, extractJsonObject } from "@/lib/raystra-engine/agent-ops";
 import { applyNaturalCommand } from "@/lib/raystra-engine/commands";
@@ -10,7 +10,7 @@ import {
   buildRepoAgentOperations
 } from "@/lib/raystra-engine/repo-agents";
 import { AWESOME_GAMEDEV_REPO_URL, AWESOME_GAMEDEV_SKILLS } from "@/lib/raystra-engine/awesome-gamedev-skills-catalog";
-import { buildAwesomeSkillsPromptDirective, runAwesomeGameDevFieldAgents } from "@/lib/raystra-engine/awesome-gamedev-orchestrator";
+import { buildAwesomeSkillsPromptDirective } from "@/lib/raystra-engine/awesome-gamedev-orchestrator";
 import { applySurgicalProjectEdit, orchestrateGameProduction } from "@/lib/raystra-engine/game-blueprint";
 import type { EngineAgentStep, EngineProject } from "@/lib/raystra-engine/types";
 
@@ -477,16 +477,18 @@ export async function POST(request: Request) {
             : migrateProject(generateFromPrompt(normalizedPrompt)))
         : (existingProject ?? migrateProject(generateFromPrompt(normalizedPrompt)));
 
-      const llm = await callRaystraLLM({
+      const llmOpts = {
         temperature: 0.25,
         maxTokens: 2800,
         timeoutMs: 24000,
+        maxModels: 3,
         messages: [
-          { role: "system", content: buildAgentSystemPrompt(seedProject, normalizedPrompt) },
+          { role: "system" as const, content: buildAgentSystemPrompt(seedProject, normalizedPrompt) },
           ...history,
-          { role: "user", content: message }
+          { role: "user" as const, content: message }
         ]
-      });
+      };
+      const llm = (await callRaystraLLMEnsemble(llmOpts)) ?? (await callRaystraLLM(llmOpts));
 
       if (llm && seedProject) {
         const parsed = extractJsonObject(llm.text);

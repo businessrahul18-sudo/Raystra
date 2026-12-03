@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { callRaystraLLM, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
+import { callRaystraLLM, callRaystraLLMEnsemble, hasConfiguredLlmProvider } from "@/lib/raystra-ai/provider-router";
 import { verifySiliconArchitecture } from "@/lib/raystra-silicon/ppa-verifier";
 import {
   getNodeSpecs,
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
     const fallback = heuristicArchitect(prompt);
 
     if (hasConfiguredLlmProvider()) {
-      const llm = await callRaystraLLM({
+      const llm = (await callRaystraLLMEnsemble({ maxModels: 2,
         temperature: 0.2,
         maxTokens: 700,
         timeoutMs: 18000,
@@ -124,7 +124,7 @@ export async function POST(request: Request) {
           },
           { role: "user", content: prompt }
         ]
-      });
+      })) ?? (await callRaystraLLM({ temperature: 0.2, maxTokens: 700, timeoutMs: 18000, messages: [{ role: "system", content: "You are RAYSTRA Silicon Architect. Return ONLY valid JSON with config, rationale, and tradeOffs." }, { role: "user", content: prompt }] }));
 
       if (llm) {
         const parsed = extractJson(llm.text);
@@ -138,10 +138,12 @@ export async function POST(request: Request) {
             ? parsed.tradeOffs.filter((t): t is string => typeof t === "string" && t.trim().length > 0).slice(0, 4)
             : fallback.tradeOffs;
 
+          const verification = await verifySiliconArchitecture(config);
           return NextResponse.json({
             config,
             rationale,
             tradeOffs: tradeOffs.length ? tradeOffs : fallback.tradeOffs,
+            verification,
             provider: llm.provider,
             model: llm.model
           });
@@ -149,8 +151,10 @@ export async function POST(request: Request) {
       }
     }
 
+    const verification = await verifySiliconArchitecture(fallback.config);
     return NextResponse.json({
       ...fallback,
+      verification,
       provider: "local-architect",
       model: "deterministic-ppa-v1"
     });

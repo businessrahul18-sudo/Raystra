@@ -42,7 +42,7 @@ function CheckoutContent() {
   const [result, setResult] = useState<PaymentResult | null>(null);
   /* CUSTOM_PROVIDER_CHECKOUT_UI */
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "card" | "netbanking" | "sandbox">("upi");
-  const [upiId, setUpiId] = useState("");
+  const [upiId] = useState("");
   const [paymentMode, setPaymentMode] = useState<PaymentMode>("booking_deposit");
   const [depositPercent, setDepositPercent] = useState<number>(MIN_BOOKING_DEPOSIT_PERCENT);
   const [fxRates, setFxRates] = useState<Record<string, number> | null>(null);
@@ -131,13 +131,13 @@ function CheckoutContent() {
       if (sessionError || !data.session) {
         setNeedsLogin(true);
         setError("Please log in before checkout: /login?returnTo=%2Fcheckout");
-        setError("Please log in with your buyer account before starting Razorpay checkout.");
+        setError("Please log in with your buyer account before starting secure checkout.");
         setLoading(false);
         return;
       }
 
       const loaded = await loadRazorpayScript();
-      if (!loaded) throw new Error("Unable to load Razorpay checkout script.");
+      if (!loaded) throw new Error("Unable to load secure checkout gateway.");
 
       const cleanListingId = String(listing.id || listingId).replace(/^db-/, "");
       const orderRes = await fetch("/api/payments/razorpay/order", {
@@ -153,7 +153,7 @@ function CheckoutContent() {
         }),
       });
       const orderPayload = await orderRes.json();
-      if (!orderRes.ok) throw new Error(orderPayload.error || "Unable to create Razorpay order.");
+      if (!orderRes.ok) throw new Error(orderPayload.error || "Unable to create payment order.");
 
       const w = window as unknown as {
         Razorpay: new (opts: Record<string, unknown>) => {
@@ -205,13 +205,13 @@ function CheckoutContent() {
       });
 
       rzp.on("payment.failed", (failResp) => {
-        setError(failResp?.error?.description || "Razorpay payment failed or was cancelled.");
+        setError(failResp?.error?.description || "Payment failed or was cancelled.");
         setLoading(false);
       });
 
       rzp.open();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to start Razorpay payment.");
+      setError(e instanceof Error ? e.message : "Unable to start secure payment.");
       setLoading(false);
     }
   }

@@ -1,3 +1,4 @@
+import RaystraCommandPalette from "@/components/RaystraCommandPalette";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import RaystraAssistant from "@/components/RaystraAssistant";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <RaystraThemeToggle />
         <RaystraAssistant />
+              <RaystraCommandPalette />
       </body>
     </html>
   );
