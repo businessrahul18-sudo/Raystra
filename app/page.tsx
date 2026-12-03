@@ -17,14 +17,39 @@ import RaystraLogo from "@/components/RaystraLogo";
 import RaystraHomeChat from "@/components/RaystraHomeChat";
 import RaystraAccountMenu from "@/components/RaystraAccountMenu";
 import RaystraMembershipPlans from "@/components/RaystraMembershipPlans";
+import { RaystraFooter } from "@/components/RaystraShell";
 import "./raystra-interactions.css";
 import "./raystra-redesign.css";
 
 const hubs = [
-  { title: "Marketplace", tag: "VAULT", href: "/marketplace", Icon: Gem },
-  { title: "Games Studio", tag: "ARCADE", href: "/games-studio", Icon: Gamepad2 },
-  { title: "Silicon Lab", tag: "SILICON", href: "/silicon", Icon: Cpu },
-  { title: "RAYSTRA AI", tag: "CORE", href: "#raystra-ai", Icon: Sparkles },
+  {
+    title: "Marketplace",
+    tag: "VAULT",
+    note: "Verified luxury assets & AI compute with 360° & POV",
+    href: "/marketplace",
+    Icon: Gem,
+  },
+  {
+    title: "Games Studio",
+    tag: "ARCADE",
+    note: "AI-driven 3D/2D worlds, live play & exports",
+    href: "/games-studio",
+    Icon: Gamepad2,
+  },
+  {
+    title: "Silicon Lab",
+    tag: "SILICON",
+    note: "Systolic AI array simulator & Verilog-2001 RTL",
+    href: "/silicon",
+    Icon: Cpu,
+  },
+  {
+    title: "RAYSTRA AI",
+    tag: "CORE",
+    note: "Persistent memory assistant across all hubs",
+    href: "#raystra-ai",
+    Icon: Sparkles,
+  },
 ];
 
 const quickLinks = [
@@ -93,13 +118,13 @@ export default function HomePage() {
       </header>
 
       <div className="rs-container">
-        <section className="rs-hero" style={{ paddingTop: 56, paddingBottom: 36 }}>
+        <section className="rs-hero rs-anim-fade" style={{ paddingTop: 52, paddingBottom: 34 }}>
           <h1 className="rs-hero-title">
             Welcome to <em>RAYSTRA</em>
           </h1>
 
-          <p className="rs-hero-desc" style={{ marginBottom: 26 }}>
-            Marketplace · Games Studio · Silicon Lab · RAYSTRA AI
+          <p className="rs-hero-desc" style={{ marginBottom: 24 }}>
+            Commerce, 3D game creation, silicon R&amp;D, and persistent AI in one workspace.
           </p>
 
           <div id="raystra-ai" style={{ width: "100%" }}>
@@ -107,22 +132,25 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="rs-section" aria-label="RAYSTRA divisions" style={{ paddingTop: 12 }}>
+        <section className="rs-section" aria-label="RAYSTRA divisions" style={{ paddingTop: 10 }}>
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(225px, 1fr))",
               gap: 12,
             }}
           >
-            {hubs.map(({ title, tag, href, Icon }) => (
+            {hubs.map(({ title, tag, note, href, Icon }, idx) => (
               <Link
                 key={title}
                 href={href}
+                className="rs-anim-card"
                 style={{
+                  animationDelay: `${idx * 70}ms`,
                   display: "flex",
-                  alignItems: "center",
+                  flexDirection: "column",
                   justifyContent: "space-between",
+                  gap: 10,
                   padding: "16px 18px",
                   borderRadius: 14,
                   background: "rgba(255,255,255,0.025)",
@@ -131,16 +159,19 @@ export default function HomePage() {
                   color: "#f6f1e3",
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <span className="rs-div-icon">
-                    <Icon size={18} />
-                  </span>
-                  <div>
-                    <div style={{ fontSize: 10, letterSpacing: 1.6, color: "#dfc27b" }}>{tag}</div>
-                    <div style={{ fontSize: 15, fontWeight: 700 }}>{title}</div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span className="rs-div-icon">
+                      <Icon size={18} />
+                    </span>
+                    <div>
+                      <div style={{ fontSize: 10, letterSpacing: 1.6, color: "#dfc27b" }}>{tag}</div>
+                      <div style={{ fontSize: 15, fontWeight: 700 }}>{title}</div>
+                    </div>
                   </div>
+                  <ArrowUpRight size={16} color="#dfc27b" />
                 </div>
-                <ArrowUpRight size={16} color="#dfc27b" />
+                <p style={{ margin: 0, fontSize: 12, color: "#b6ae9c", lineHeight: 1.45 }}>{note}</p>
               </Link>
             ))}
           </div>
@@ -154,11 +185,13 @@ export default function HomePage() {
               gap: 10,
             }}
           >
-            {quickLinks.map(({ title, href, Icon }) => (
+            {quickLinks.map(({ title, href, Icon }, idx) => (
               <Link
                 key={title}
                 href={href}
+                className="rs-anim-card"
                 style={{
+                  animationDelay: `${180 + idx * 55}ms`,
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
@@ -179,6 +212,8 @@ export default function HomePage() {
           </div>
         </section>
       </div>
+
+      <RaystraFooter />
     </main>
   );
 }
