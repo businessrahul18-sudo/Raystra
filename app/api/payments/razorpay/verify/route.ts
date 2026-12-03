@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
 
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = body;
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return NextResponse.json({ error: "Missing Razorpay payment verification fields." }, { status: 400 });
+      return NextResponse.json({ error: "Missing payment verification fields." }, { status: 400 });
     }
 
     const expectedSignature = crypto

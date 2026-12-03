@@ -1,4 +1,5 @@
 "use client";
+import { RaystraFooter } from "@/components/RaystraShell";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -275,6 +276,7 @@ export default function RaystraResearchWorkbench() {
           </section>
         )}
       </div>
+          <RaystraFooter />
     </main>
   );
 }

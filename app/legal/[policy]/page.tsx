@@ -1,3 +1,4 @@
+import { RaystraFooter } from "@/components/RaystraShell";
 import React from "react";
 import Link from "next/link";
 import RaystraLogo from "@/components/RaystraLogo";
@@ -53,7 +54,7 @@ export default async function LegalPolicyPage({
               <p>
                 We collect account details, booking deposit metadata, gameplay telemetry, hardware
                 design inputs, and support inquiries. Payments are processed securely via authorized
-                payment gateways such as Razorpay; {BRAND} does not store raw card numbers or CVVs.
+                verified payment gateways; {BRAND} does not store raw card numbers or CVVs.
               </p>
               <h2>2. How We Use Information</h2>
               <p>
@@ -119,6 +120,7 @@ export default async function LegalPolicyPage({
           )}
         </article>
       </div>
+          <RaystraFooter />
     </main>
   );
 }

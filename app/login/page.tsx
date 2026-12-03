@@ -1,5 +1,7 @@
-
 "use client";
+import { RaystraFooter } from "@/components/RaystraShell";
+
+
 import RaystraLogo from "@/components/RaystraLogo";
 import "@/app/raystra-redesign.css";
 
@@ -454,6 +456,7 @@ export default function LoginPage() {
           Secure account access · RAYSTRA Global Marketplace
         </p>
       </div>
+          <RaystraFooter />
     </main>
   );
 }
