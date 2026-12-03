@@ -9,7 +9,6 @@ import {
   Menu,
   Package,
   PlusCircle,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Store,
@@ -17,83 +16,22 @@ import {
 import RaystraLogo from "@/components/RaystraLogo";
 import RaystraHomeChat from "@/components/RaystraHomeChat";
 import RaystraAccountMenu from "@/components/RaystraAccountMenu";
-import RaystraFxConverter from "@/components/RaystraFxConverter";
 import RaystraMembershipPlans from "@/components/RaystraMembershipPlans";
 import "./raystra-interactions.css";
 import "./raystra-redesign.css";
 
-const divisions = [
-  {
-    id: "01",
-    className: "rs-vault",
-    tag: "RAYSTRA VAULT",
-    title: "Luxury & AI Compute Exchange",
-    description:
-      "Private, verified marketplace for supercars, yachts, aircraft, business equity and enterprise GPU clusters with live FX rates.",
-    cta: "Explore Marketplace",
-    href: "/marketplace",
-    Icon: Gem,
-  },
-  {
-    id: "02",
-    className: "rs-arcade",
-    tag: "RAYSTRA ARCADE",
-    title: "Games Studio & Engine v4",
-    description:
-      "Build 3D PBR and 2D worlds through conversational AI, test live in-browser with enemy AI, and export playable HTML5 builds.",
-    cta: "Open Games Studio",
-    href: "/games-studio",
-    Icon: Gamepad2,
-  },
-  {
-    id: "03",
-    className: "rs-silicon",
-    tag: "RAYSTRA SILICON",
-    title: "Fabless Silicon R&D Lab",
-    description:
-      "Configure INT4/INT8/FP8 systolic AI arrays, visualize neuron pulses cycle-by-cycle, and download open-source Verilog-2001 RTL.",
-    cta: "Open Silicon Lab",
-    href: "/silicon",
-    Icon: Cpu,
-  },
-  {
-    id: "04",
-    className: "rs-core",
-    tag: "RAYSTRA CORE",
-    title: "Modular RAYSTRA AI Core",
-    description:
-      "Search approved inventory, orchestrate multi-step game edits, and route tasks across replaceable AI model adapters.",
-    cta: "Ask RAYSTRA AI",
-    href: "#raystra-ai",
-    Icon: Sparkles,
-  },
+const hubs = [
+  { title: "Marketplace", tag: "VAULT", href: "/marketplace", Icon: Gem },
+  { title: "Games Studio", tag: "ARCADE", href: "/games-studio", Icon: Gamepad2 },
+  { title: "Silicon Lab", tag: "SILICON", href: "/silicon", Icon: Cpu },
+  { title: "RAYSTRA AI", tag: "CORE", href: "#raystra-ai", Icon: Sparkles },
 ];
 
 const quickLinks = [
-  {
-    title: "Buyer Dashboard",
-    text: "Enquiries, memberships and active orders",
-    href: "/buyer-dashboard",
-    Icon: ShoppingBag,
-  },
-  {
-    title: "Sell an Asset",
-    text: "List luxury assets or enterprise AI compute",
-    href: "/sell",
-    Icon: PlusCircle,
-  },
-  {
-    title: "Seller Dashboard",
-    text: "Manage listings, enquiries and verification",
-    href: "/seller-dashboard",
-    Icon: Store,
-  },
-  {
-    title: "My Orders",
-    text: "Track booking deposits and purchase status",
-    href: "/my-orders",
-    Icon: Package,
-  },
+  { title: "Buyer Dashboard", href: "/buyer-dashboard", Icon: ShoppingBag },
+  { title: "Sell an Asset", href: "/sell", Icon: PlusCircle },
+  { title: "Seller Dashboard", href: "/seller-dashboard", Icon: Store },
+  { title: "My Orders", href: "/my-orders", Icon: Package },
 ];
 
 export default function HomePage() {
@@ -130,7 +68,8 @@ export default function HomePage() {
             </Link>
           </nav>
 
-          <div className="rs-header-right">
+          <div className="rs-header-right" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <RaystraMembershipPlans />
             <RaystraAccountMenu />
             <details className="rs-mobile-menu">
               <summary aria-label="Open menu">
@@ -154,191 +93,92 @@ export default function HomePage() {
       </header>
 
       <div className="rs-container">
-        <section className="rs-hero">
-          <div className="rs-hero-badge">
-            <span className="rs-hero-dot" />
-            <span>RAYSTRA PLATFORM &middot; ALL-IN-ONE ECOSYSTEM</span>
-          </div>
-
+        <section className="rs-hero" style={{ paddingTop: 56, paddingBottom: 36 }}>
           <h1 className="rs-hero-title">
             Welcome to <em>RAYSTRA</em>
           </h1>
 
-          <p className="rs-hero-desc">
-            Luxury &amp; AI Compute · 3D Games · Fabless Silicon · Raystra AI
+          <p className="rs-hero-desc" style={{ marginBottom: 26 }}>
+            Marketplace · Games Studio · Silicon Lab · RAYSTRA AI
           </p>
 
-          <div className="rs-chat-shell" id="raystra-ai" style={{ maxWidth: 740, margin: "24px auto 18px" }}>
-            <div className="rs-chat-inner">
-              <RaystraHomeChat compact />
-            </div>
-          </div>
-
-          <div className="rs-hero-signals">
-            <span>
-              <ShieldCheck size={14} /> Verified private exchange
-            </span>
-            <span>
-              <Gamepad2 size={14} /> Engine v4 3D/2D runtime
-            </span>
-            <span>
-              <Cpu size={14} /> Open-source AI silicon RTL
-            </span>
+          <div id="raystra-ai" style={{ width: "100%" }}>
+            <RaystraHomeChat />
           </div>
         </section>
 
-        <section className="rs-section" aria-label="RAYSTRA platform divisions">
-          <div className="rs-section-head">
-            <div>
-              <span className="rs-kicker">THE PLATFORM</span>
-              <h2>Four divisions. One unified vision.</h2>
-            </div>
-            <p>
-              Four hubs · One account · Core free + Pro upgrades
-            </p>
-          </div>
-
-          <div className="rs-divisions-grid">
-            {divisions.map(({ id, className, tag, title, description, cta, href, Icon }) => (
-              <Link key={id} href={href} className={`rs-div-card ${className}`}>
-                <div className="rs-div-top">
+        <section className="rs-section" aria-label="RAYSTRA divisions" style={{ paddingTop: 12 }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+              gap: 12,
+            }}
+          >
+            {hubs.map(({ title, tag, href, Icon }) => (
+              <Link
+                key={title}
+                href={href}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "16px 18px",
+                  borderRadius: 14,
+                  background: "rgba(255,255,255,0.025)",
+                  border: "1px solid rgba(255,255,255,0.09)",
+                  textDecoration: "none",
+                  color: "#f6f1e3",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                   <span className="rs-div-icon">
-                    <Icon size={20} />
-                  </span>
-                  <span className="rs-div-tag">
-                    {id} &middot; {tag}
-                  </span>
-                </div>
-
-                <div className="rs-div-body">
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </div>
-
-                <span className="rs-div-link">
-                  {cta} <ArrowUpRight size={15} />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-                <section className="rs-section" aria-label="Raystra memberships">
-          <div className="rs-section-head">
-            <div>
-              <span className="rs-kicker">MEMBERSHIP</span>
-              <h2>Free core. Pro power.</h2>
-            </div>
-            <p>Core tools free · Extraordinary AI, media &amp; deal perks via Razorpay</p>
-          </div>
-          <RaystraMembershipPlans />
-        </section>
-
-        <section className="rs-section" aria-label="Workspace and live FX">
-          <div className="rs-section-head">
-            <div>
-              <span className="rs-kicker">WORKSPACE &amp; TOOLS</span>
-              <h2>Everything you manage, one step away.</h2>
-            </div>
-            <p>
-              Jump into your private enquiries, listings, orders, and live multi-currency FX rates.
-            </p>
-          </div>
-
-          <div className="rs-quick-grid">
-            {quickLinks.map(({ title, text, href, Icon }) => (
-              <Link key={title} href={href} className="rs-quick-card">
-                <div className="rs-quick-left">
-                  <span className="rs-quick-icon">
-                    <Icon size={17} />
+                    <Icon size={18} />
                   </span>
                   <div>
-                    <strong>{title}</strong>
-                    <small>{text}</small>
+                    <div style={{ fontSize: 10, letterSpacing: 1.6, color: "#dfc27b" }}>{tag}</div>
+                    <div style={{ fontSize: 15, fontWeight: 700 }}>{title}</div>
                   </div>
                 </div>
-                <ArrowUpRight size={16} className="rs-quick-arrow" />
+                <ArrowUpRight size={16} color="#dfc27b" />
               </Link>
             ))}
           </div>
-
-          <div id="currency" className="rs-fx-frame">
-            <RaystraFxConverter />
-          </div>
         </section>
 
-        <section className="rs-cta">
-          <div>
-            <span className="rs-kicker">BEGIN WITH RAYSTRA</span>
-            <h2>Extraordinary starts with a single step.</h2>
-          </div>
-          <div className="rs-cta-actions">
-            <Link href="/login?mode=signup&returnTo=%2F" className="rs-btn-primary">
-              Create Account <ArrowUpRight size={15} />
-            </Link>
-            <Link href="/marketplace" className="rs-btn-secondary">
-              Marketplace
-            </Link>
-            <Link href="/games-studio" className="rs-btn-secondary">
-              Games Studio
-            </Link>
-            <Link href="/silicon" className="rs-btn-secondary">
-              Silicon Lab
-            </Link>
+        <section className="rs-section" aria-label="Quick workspace links" style={{ paddingTop: 8 }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+              gap: 10,
+            }}
+          >
+            {quickLinks.map(({ title, href, Icon }) => (
+              <Link
+                key={title}
+                href={href}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "12px 14px",
+                  borderRadius: 12,
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.07)",
+                  textDecoration: "none",
+                  color: "#e5dfd1",
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                }}
+              >
+                <Icon size={16} color="#dfc27b" />
+                <span>{title}</span>
+              </Link>
+            ))}
           </div>
         </section>
       </div>
-
-      <footer className="rs-footer">
-        <div className="rs-container">
-          <div className="rs-footer-grid">
-            <div className="rs-footer-brand">
-              <Link href="/" className="rs-logo-wrap" aria-label="RAYSTRA home">
-                <RaystraLogo size={34} />
-              </Link>
-              <p>
-                Unified intelligence across private luxury commerce, AI game creation, and fabless
-                silicon architecture.
-              </p>
-            </div>
-
-            <div className="rs-footer-col">
-              <h4>Divisions</h4>
-              <ul>
-                <li><Link href="/marketplace">Marketplace (Vault)</Link></li>
-                <li><Link href="/games-studio">Games Studio</Link></li>
-                <li><Link href="/play">Play Arcade</Link></li>
-                <li><Link href="/silicon">Silicon Lab</Link></li>
-              </ul>
-            </div>
-
-            <div className="rs-footer-col">
-              <h4>Workspace</h4>
-              <ul>
-                <li><Link href="/sell">Sell an Asset</Link></li>
-                <li><Link href="/buyer-dashboard">Buyer Dashboard</Link></li>
-                <li><Link href="/seller-dashboard">Seller Dashboard</Link></li>
-                <li><Link href="/my-orders">My Orders</Link></li>
-                <li><Link href="/login">Account Login</Link></li>
-              </ul>
-            </div>
-
-            <div className="rs-footer-col">
-              <h4>Legal</h4>
-              <ul>
-                <li><Link href="/legal/privacy-policy">Privacy Policy</Link></li>
-                <li><Link href="/legal/terms">Terms &amp; Conditions</Link></li>
-                <li><Link href="/legal/refund-booking-policy">Refund &amp; Booking Policy</Link></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="rs-footer-bottom">
-            <span>&copy; 2026 RAYSTRA. All rights reserved.</span>
-            <span>AI &middot; COMMERCE &middot; GAMES &middot; SILICON</span>
-          </div>
-        </div>
-      </footer>
     </main>
   );
 }

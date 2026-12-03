@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Crown, Sparkles } from "lucide-react";
+import { Check, Crown, Sparkles, X } from "lucide-react";
 import { BUYER_MEMBERSHIP_TIERS, type MembershipTierSpec } from "@/lib/raystra-commerce/plans";
 
 declare global {
@@ -30,12 +30,13 @@ async function ensureRazorpayScript(): Promise<boolean> {
 }
 
 export default function RaystraMembershipPlans() {
+  const [open, setOpen] = useState(false);
   const [loadingCode, setLoadingCode] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string>("");
 
   async function handleCheckout(tier: MembershipTierSpec) {
     if (tier.inrAmount <= 0) {
-      setStatusMsg("Free Core is active. All standard Raystra tools are ready.");
+      setStatusMsg("Free Core is active.");
       return;
     }
     setLoadingCode(tier.code);
@@ -63,7 +64,7 @@ export default function RaystraMembershipPlans() {
         order_id: data.order.id,
         theme: { color: "#d7b873" },
         handler: (resp: { razorpay_payment_id?: string }) => {
-          setStatusMsg(`${tier.name} unlocked · Payment ID: ${resp.razorpay_payment_id || "Confirmed"}`);
+          setStatusMsg(`${tier.name} active · ${resp.razorpay_payment_id || "Confirmed"}`);
         },
       });
       rzp.open();
@@ -75,78 +76,156 @@ export default function RaystraMembershipPlans() {
   }
 
   return (
-    <div style={{ display: "grid", gap: 14 }}>
-      <div
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
         style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: 14,
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 6,
+          padding: "7px 14px",
+          borderRadius: 999,
+          border: "1px solid rgba(223, 194, 123, 0.42)",
+          background: "rgba(223, 194, 123, 0.12)",
+          color: "#f0d99a",
+          fontSize: 12,
+          fontWeight: 700,
+          letterSpacing: 0.4,
+          cursor: "pointer",
         }}
       >
-        {BUYER_MEMBERSHIP_TIERS.map((tier) => {
-          const isPaid = tier.inrAmount > 0;
-          return (
-            <div
-              key={tier.code}
-              style={{
-                background: isPaid ? "rgba(215, 184, 115, 0.06)" : "rgba(255, 255, 255, 0.025)",
-                border: isPaid ? "1px solid rgba(223, 194, 123, 0.36)" : "1px solid rgba(255, 255, 255, 0.1)",
-                borderRadius: 14,
-                padding: 18,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                gap: 14,
-              }}
-            >
+        <Crown size={13} color="#dfc27b" />
+        <span>Upgrade</span>
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Upgrade RAYSTRA"
+          onClick={() => setOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "rgba(5, 6, 10, 0.82)",
+            backdropFilter: "blur(10px)",
+            display: "grid",
+            placeItems: "center",
+            padding: 16,
+            overflowY: "auto",
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: 960,
+              background: "#0d0f16",
+              border: "1px solid rgba(223, 194, 123, 0.32)",
+              borderRadius: 18,
+              padding: 22,
+              display: "grid",
+              gap: 16,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 10, letterSpacing: 1.8, fontWeight: 700, color: "#dfc27b", textTransform: "uppercase" }}>
-                    {tier.badge}
-                  </span>
-                  {isPaid ? <Crown size={15} color="#dfc27b" /> : <Sparkles size={15} color="#9fb3c8" />}
-                </div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#f6f1e3", marginTop: 8 }}>{tier.name}</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: "#dfc27b", marginTop: 4 }}>{tier.priceLabel}</div>
-                <div style={{ fontSize: 11.5, color: "#b6ae9c", marginTop: 4 }}>{tier.commissionOrRoyalty}</div>
-
-                <ul style={{ listStyle: "none", padding: 0, margin: "12px 0 0", display: "grid", gap: 6 }}>
-                  {tier.highlights.map((h) => (
-                    <li key={h} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, color: "#e5dfd1" }}>
-                      <Check size={13} color="#8fd694" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div style={{ fontSize: 11, letterSpacing: 2, color: "#dfc27b", fontWeight: 700 }}>RAYSTRA MEMBERSHIP</div>
+                <div style={{ fontSize: 20, fontWeight: 700, color: "#f6f1e3", marginTop: 2 }}>Upgrade your plan</div>
               </div>
-
               <button
                 type="button"
-                disabled={loadingCode === tier.code}
-                onClick={() => void handleCheckout(tier)}
+                aria-label="Close upgrade modal"
+                onClick={() => setOpen(false)}
                 style={{
-                  width: "100%",
-                  padding: "10px 14px",
-                  borderRadius: 10,
-                  border: isPaid ? 0 : "1px solid rgba(255,255,255,0.18)",
-                  background: isPaid ? "linear-gradient(100deg, #b89a54, #f0d99a, #c4a65e)" : "rgba(255,255,255,0.06)",
-                  color: isPaid ? "#0b0c10" : "#f6f1e3",
-                  fontWeight: 700,
-                  fontSize: 12.5,
+                  background: "rgba(255,255,255,0.06)",
+                  border: "1px solid rgba(255,255,255,0.14)",
+                  color: "#f6f1e3",
+                  borderRadius: 999,
+                  width: 34,
+                  height: 34,
+                  display: "grid",
+                  placeItems: "center",
                   cursor: "pointer",
                 }}
               >
-                {loadingCode === tier.code ? "Opening Razorpay..." : isPaid ? `Upgrade · ${tier.priceLabel}` : "Free Included"}
+                <X size={16} />
               </button>
             </div>
-          );
-        })}
-      </div>
-      {statusMsg && (
-        <div style={{ fontSize: 12.5, color: "#f0d99a", padding: "10px 14px", borderRadius: 10, border: "1px solid rgba(223,194,123,0.3)", background: "rgba(223,194,123,0.08)" }}>
-          {statusMsg}
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(205px, 1fr))",
+                gap: 12,
+              }}
+            >
+              {BUYER_MEMBERSHIP_TIERS.map((tier) => {
+                const isPaid = tier.inrAmount > 0;
+                return (
+                  <div
+                    key={tier.code}
+                    style={{
+                      background: isPaid ? "rgba(215, 184, 115, 0.06)" : "rgba(255, 255, 255, 0.025)",
+                      border: isPaid ? "1px solid rgba(223, 194, 123, 0.36)" : "1px solid rgba(255, 255, 255, 0.1)",
+                      borderRadius: 14,
+                      padding: 16,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: 12,
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <span style={{ fontSize: 10, letterSpacing: 1.6, fontWeight: 700, color: "#dfc27b" }}>{tier.badge}</span>
+                        {isPaid ? <Crown size={14} color="#dfc27b" /> : <Sparkles size={14} color="#9fb3c8" />}
+                      </div>
+                      <div style={{ fontSize: 17, fontWeight: 700, color: "#f6f1e3", marginTop: 6 }}>{tier.name}</div>
+                      <div style={{ fontSize: 21, fontWeight: 800, color: "#dfc27b", marginTop: 2 }}>{tier.priceLabel}</div>
+                      <ul style={{ listStyle: "none", padding: 0, margin: "10px 0 0", display: "grid", gap: 6 }}>
+                        {tier.highlights.map((h) => (
+                          <li key={h} style={{ display: "flex", alignItems: "flex-start", gap: 6, fontSize: 11.5, color: "#e5dfd1" }}>
+                            <Check size={13} color="#8fd694" style={{ flexShrink: 0, marginTop: 2 }} />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={loadingCode === tier.code}
+                      onClick={() => void handleCheckout(tier)}
+                      style={{
+                        width: "100%",
+                        padding: "9px 12px",
+                        borderRadius: 9,
+                        border: isPaid ? 0 : "1px solid rgba(255,255,255,0.18)",
+                        background: isPaid ? "linear-gradient(100deg, #b89a54, #f0d99a, #c4a65e)" : "rgba(255,255,255,0.06)",
+                        color: isPaid ? "#0b0c10" : "#f6f1e3",
+                        fontWeight: 700,
+                        fontSize: 12,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {loadingCode === tier.code ? "Opening..." : isPaid ? `Get ${tier.name}` : "Current Plan"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {statusMsg && (
+              <div style={{ fontSize: 12, color: "#f0d99a", padding: "9px 12px", borderRadius: 9, border: "1px solid rgba(223,194,123,0.3)", background: "rgba(223,194,123,0.08)" }}>
+                {statusMsg}
+              </div>
+            )}
+          </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
