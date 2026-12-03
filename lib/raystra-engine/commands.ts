@@ -383,3 +383,10 @@ export function applyNaturalCommand(current: EngineProject, raw: string, selecte
 export function checkEntityClusterDensity(project: EngineProject, x: number, z: number, radius = 90) {
   return evaluateSpatialProximity(project.entities.map((e) => ({ x: e.x, z: e.z })), x, z, radius);
 }
+
+export function findUnobstructedSpawnOffset(project: EngineProject, x: number, z: number): { x: number; z: number } {
+  const check = checkEntityClusterDensity(project, x, z, 65);
+  if (check.withinRadiusCount === 0) return { x, z };
+  const step = check.withinRadiusCount * 48;
+  return { x: x + step, z: z + (check.withinRadiusCount % 2 === 0 ? 32 : -32) };
+}

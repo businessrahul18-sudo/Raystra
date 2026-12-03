@@ -1,3 +1,4 @@
+import { attachAutoListingMedia } from "@/lib/raystra-ai/listing-media-auto";
 
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";

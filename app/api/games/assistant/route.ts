@@ -51,8 +51,6 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-const _unusedEnsemble = callRaystraLLMEnsemble;
-const _unusedColibri = getColibriConfig;
 export async function GET() {
   return NextResponse.json({
     engine: "RAYSTRA Games Engine",
