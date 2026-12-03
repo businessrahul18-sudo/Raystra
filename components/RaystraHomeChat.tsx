@@ -1,5 +1,7 @@
 "use client";
 
+import RaystraLogo from "@/components/RaystraLogo";
+
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -14,7 +16,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import RaystraLogo from "@/components/RaystraLogo";
 
 type Listing = {
   id: string;
@@ -459,18 +460,24 @@ export default function RaystraHomeChat({ compact = false }: { compact?: boolean
               {m.role === "assistant" && (
                 <div
                   style={{
-                    width: 30,
-                    height: 30,
+                    minWidth: 34,
+                    height: 34,
                     borderRadius: 999,
-                    background: "rgba(223, 194, 123, 0.1)",
-                    border: "1px solid rgba(223, 194, 123, 0.35)",
-                    display: "grid",
-                    placeItems: "center",
+                    background: "rgba(223, 194, 123, 0.12)",
+                    border: "1px solid rgba(223, 194, 123, 0.38)",
+                    padding: "0 10px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                     flexShrink: 0,
                     marginTop: 2,
+                    fontSize: 10.5,
+                    fontWeight: 800,
+                    letterSpacing: 1.1,
+                    color: "#f0d99a",
                   }}
                 >
-                  <RaystraLogo size={20} />
+                  RAYSTRA
                 </div>
               )}
 
@@ -545,7 +552,7 @@ export default function RaystraHomeChat({ compact = false }: { compact?: boolean
 
           {busy && (
             <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#b6ae9c", fontSize: 13 }}>
-              <RaystraLogo size={18} />
+              <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.1, color: "#dfc27b" }}>RAYSTRA</span>
               <span>Thinking…</span>
             </div>
           )}
