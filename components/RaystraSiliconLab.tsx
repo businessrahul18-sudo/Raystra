@@ -37,6 +37,7 @@ import {
   type SiliconProcessNode
 } from "../lib/raystra-silicon/verilog-gen";
 import SiliconArchitectPanel from "./SiliconArchitectPanel";
+import SiliconHologramViewport from "./SiliconHologramViewport";
 import "../app/silicon/silicon.css";
 
 const PRESETS: Array<{ label: string; config: SiliconConfig }> = [
@@ -242,7 +243,15 @@ export default function RaystraSiliconLab() {
           </div>
         </section>
 
-        <SiliconArchitectPanel config={config} onApplyConfig={(next) => setConfig(next)} />
+                <SiliconHologramViewport
+          coreName={config.coreName}
+          processNode={config.processNode}
+          precision={config.precision}
+          arraySize={config.arraySize}
+          clockMhz={config.clockMhz}
+          sramKb={config.sramKb}
+        />
+<SiliconArchitectPanel config={config} onApplyConfig={(next) => setConfig(next)} />
 
         {/* Architecture KPI Estimates */}
         <section className="av-sil-kpis" aria-label="Estimated hardware metrics">
