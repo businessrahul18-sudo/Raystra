@@ -1,5 +1,7 @@
 "use client";
 
+import RaystraGDevelopShowcase from "@/components/RaystraGDevelopShowcase";
+
 import Link from "next/link";
 import { RAYSTRA_SOFTWARE_BILL_OF_MATERIALS } from "@/lib/raystra-engine/license-sbom";
 import { runAutomatedQaValidation, type QaValidationReport } from "@/lib/raystra-engine/qa-validator";
@@ -1083,22 +1085,10 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
               <div className="av-focus-inner">
                 {messages.length === 0 ? (
                   <>
-                    <div className="av-hero-greeting">
-                      <span className="av-hero-kicker"><Sparkles size={12} /> RAYSTRA Game Creator</span>
-                      <h1>What will you build today?</h1>
-                      <p>&ldquo;Every great world starts with a single idea.&rdquo;</p>
-                    </div>
-                    <div className="av-prompt-grid">
-                      {STARTER_PROMPTS.map((item) => (
-                        <button key={item.title} className="av-prompt-card" onClick={() => void sendPrompt(item.prompt)}>
-                          <strong>
-                            {item.title}
-                            <span className="av-badge">{item.tag}</span>
-                          </strong>
-                          <span>{item.prompt}</span>
-                        </button>
-                      ))}
-                    </div>
+                    <RaystraGDevelopShowcase
+                      presets={STARTER_PROMPTS}
+                      onSelectPrompt={(p) => void sendPrompt(p)}
+                    />
                   </>
                 ) : (
                   renderMessages()
