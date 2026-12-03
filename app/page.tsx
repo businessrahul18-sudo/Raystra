@@ -18,6 +18,7 @@ import RaystraLogo from "@/components/RaystraLogo";
 import RaystraHomeChat from "@/components/RaystraHomeChat";
 import RaystraAccountMenu from "@/components/RaystraAccountMenu";
 import RaystraFxConverter from "@/components/RaystraFxConverter";
+import RaystraMembershipPlans from "@/components/RaystraMembershipPlans";
 import "./raystra-interactions.css";
 import "./raystra-redesign.css";
 
@@ -164,8 +165,7 @@ export default function HomePage() {
           </h1>
 
           <p className="rs-hero-desc">
-            Luxury &amp; AI compute commerce, conversational 3D game creation, and open-source
-            fabless silicon R&amp;D &mdash; unified under one intelligent platform.
+            Luxury &amp; AI Compute · 3D Games · Fabless Silicon · Raystra AI
           </p>
 
           <div className="rs-chat-shell" id="raystra-ai" style={{ maxWidth: 740, margin: "24px auto 18px" }}>
@@ -194,8 +194,7 @@ export default function HomePage() {
               <h2>Four divisions. One unified vision.</h2>
             </div>
             <p>
-              Navigate directly into any RAYSTRA division without clutter &mdash; every tool shares
-              your unified account and AI core.
+              Four hubs · One account · Core free + Pro upgrades
             </p>
           </div>
 
@@ -222,6 +221,17 @@ export default function HomePage() {
               </Link>
             ))}
           </div>
+        </section>
+
+                <section className="rs-section" aria-label="Raystra memberships">
+          <div className="rs-section-head">
+            <div>
+              <span className="rs-kicker">MEMBERSHIP</span>
+              <h2>Free core. Pro power.</h2>
+            </div>
+            <p>Core tools free · Extraordinary AI, media &amp; deal perks via Razorpay</p>
+          </div>
+          <RaystraMembershipPlans />
         </section>
 
         <section className="rs-section" aria-label="Workspace and live FX">

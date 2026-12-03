@@ -34,7 +34,7 @@ export function calculateCheckoutBreakdown(
       depositPercent: 100,
       payableNow: roundMoney(safePrice),
       remainingBalance: 0,
-      settlementSummary: "Full asset settlement (100%). Proceed directly to verification and transfer coordination."
+      settlementSummary: "Full settlement (100%).",
     };
   }
 
@@ -52,7 +52,7 @@ export function calculateCheckoutBreakdown(
     depositPercent: clampedPercent,
     payableNow,
     remainingBalance,
-    settlementSummary: `Booking reservation (${clampedPercent}% deposit). Remaining ${100 - clampedPercent}% balance is settled after RAYSTRA inspection, seller confirmation, and closing paperwork.`
+    settlementSummary: `${clampedPercent}% booking deposit · ${100 - clampedPercent}% balance on closing.`,
   };
 }
 
@@ -61,6 +61,7 @@ export type MembershipTierSpec = {
   name: string;
   badge: string;
   priceLabel: string;
+  inrAmount: number;
   depositRule: string;
   commissionOrRoyalty: string;
   highlights: string[];
@@ -69,138 +70,148 @@ export type MembershipTierSpec = {
 export const BUYER_MEMBERSHIP_TIERS: MembershipTierSpec[] = [
   {
     code: "private",
-    name: "Private",
-    badge: "FREE ACCESS",
+    name: "Free Core",
+    badge: "FREE",
     priceLabel: "₹0 / Free",
-    depositRule: "10% min. booking deposit or 100% full checkout",
-    commissionOrRoyalty: "Standard buyer verification",
+    inrAmount: 0,
+    depositRule: "10%+ booking or 100% full",
+    commissionOrRoyalty: "Core features unlocked",
     highlights: [
-      "Browse approved luxury assets & AI compute listings",
-      "Lock real listings with 10%+ booking deposit or pay in full",
-      "Free game creation & local test builds in Games Studio"
-    ]
+      "AI Chat · 360° & POV Media Strip",
+      "Games Studio Core · Silicon Lab",
+      "Standard Marketplace & 10%+ booking",
+    ],
   },
   {
     code: "signature",
-    name: "Signature",
-    badge: "POPULAR",
-    priceLabel: "Invitation / Tiered",
-    depositRule: "Priority 10% booking hold (72-hour lock)",
-    commissionOrRoyalty: "Access to seller-approved member discounts",
+    name: "Raystra Pro",
+    badge: "PRO · PAID",
+    priceLabel: "₹999 / mo",
+    inrAmount: 999,
+    depositRule: "Priority 10% hold",
+    commissionOrRoyalty: "Ensemble AI + 360/Ad Boost",
     highlights: [
-      "Priority concierge & private inspection coordination",
-      "Unlock seller-approved member-exclusive offers",
-      "Early access to new AI compute clusters & rare assets"
-    ]
+      "Multi-Model Ensemble AI & faster studio runs",
+      "Priority 360°, POV & Ad Showcase renders",
+      "Member-exclusive offers & early drops",
+    ],
   },
   {
     code: "obsidian",
     name: "Obsidian",
-    badge: "HIGH PRIORITY",
-    priceLabel: "Private Allocation",
-    depositRule: "Flexible 10%+ escrow-coordinated booking",
-    commissionOrRoyalty: "Dedicated acquisition advisor + Studio Pro perks",
+    badge: "ELITE · PAID",
+    priceLabel: "₹4,999 / mo",
+    inrAmount: 4999,
+    depositRule: "Escrow-ready booking",
+    commissionOrRoyalty: "2% Games royalty · Priority desk",
     highlights: [
-      "Dedicated relationship manager for cross-border closing",
-      "Off-market sourcing for jets, yachts, equity & GPU clusters",
-      "Includes reduced 2% Games Studio publishing royalty"
-    ]
+      "Off-market sourcing & acquisition desk",
+      "2% Games Studio publishing royalty",
+      "Dedicated compute & studio priority",
+    ],
   },
   {
     code: "founders_circle",
     name: "Founders Circle",
-    badge: "BESPOKE",
-    priceLabel: "By Approval Only",
-    depositRule: "Bespoke multi-stage settlement terms",
-    commissionOrRoyalty: "Lowest ecosystem fees across all 4 divisions",
+    badge: "SOVEREIGN · PAID",
+    priceLabel: "₹14,999 / mo",
+    inrAmount: 14999,
+    depositRule: "Custom settlement terms",
+    commissionOrRoyalty: "Lowest platform fees across all 4 hubs",
     highlights: [
-      "Direct founder-desk introductions & private viewings",
-      "Bespoke member offers & priority Silicon Lab R&D advisory",
-      "Preferred 2% commercial publishing tier in Games Studio"
-    ]
-  }
+      "Direct founder desk & private viewings",
+      "Full Silicon R&D & custom workflows",
+      "Lowest fees across Marketplace, Games & AI",
+    ],
+  },
 ];
 
 export const SELLER_MEMBERSHIP_TIERS: MembershipTierSpec[] = [
   {
     code: "standard_seller",
-    name: "Standard Seller",
-    badge: "FREE LISTING",
+    name: "Free Seller",
+    badge: "FREE",
     priceLabel: "₹0 Upfront",
-    depositRule: "Receives verified 10%+ buyer booking holds via RAYSTRA",
-    commissionOrRoyalty: "5% standard success fee (or negotiated agreement)",
+    inrAmount: 0,
+    depositRule: "10%+ buyer booking holds",
+    commissionOrRoyalty: "5% success fee",
     highlights: [
-      "Submit unlimited luxury assets & AI compute hardware for admin review",
-      "Protected against non-serious buyers via 10%+ booking deposit flow",
-      "Custom negotiated fee agreements supported per category or listing"
-    ]
+      "List assets & compute · Auto 360/POV/Ad",
+      "Verified buyer enquiries & booking holds",
+      "Seller dashboard & order tracking",
+    ],
   },
   {
     code: "signature_seller",
-    name: "Signature Seller",
-    badge: "GROWTH TIER",
-    priceLabel: "Verified Partner",
-    depositRule: "Fast-track deposit clearance & priority closing desk",
-    commissionOrRoyalty: "3% preferred success fee",
+    name: "Pro Seller",
+    badge: "PRO · PAID",
+    priceLabel: "₹999 / mo",
+    inrAmount: 999,
+    depositRule: "Fast-track hold clearance",
+    commissionOrRoyalty: "3% success fee",
     highlights: [
-      "Create Member-Exclusive Offers directly for Signature/Obsidian buyers",
-      "Priority approval queue and verified seller trust badge",
-      "Dedicated buyer qualification before private viewings"
-    ]
+      "Member-exclusive offers & priority review",
+      "Boosted 360° & Ad Showcase placement",
+      "Verified partner badge",
+    ],
   },
   {
     code: "private_partner",
     name: "Private Partner",
-    badge: "INSTITUTIONAL",
-    priceLabel: "Enterprise / Fleet",
-    depositRule: "Custom milestone & institutional settlement workflow",
-    commissionOrRoyalty: "2% institutional success fee",
+    badge: "ELITE · PAID",
+    priceLabel: "₹4,999 / mo",
+    inrAmount: 4999,
+    depositRule: "Institutional closing",
+    commissionOrRoyalty: "2% success fee",
     highlights: [
-      "Designed for dealerships, charter fleets, M&A desks & GPU data centers",
-      "Full access to Member-Exclusive Offers & private buyer allocations",
-      "Dedicated RAYSTRA closing & legal coordination"
-    ]
-  }
+      "Fleets, real estate, M&A & GPU racks",
+      "Dedicated closing & deal coordination",
+      "Priority buyer allocation",
+    ],
+  },
 ];
 
 export const GAMES_PUBLISHING_TIERS: MembershipTierSpec[] = [
   {
     code: "free_builder",
     name: "Free Builder",
-    badge: "BUILD FREE",
+    badge: "FREE",
     priceLabel: "₹0 Forever",
+    inrAmount: 0,
     depositRule: "No card required",
-    commissionOrRoyalty: "0% (Personal / prototype use)",
+    commissionOrRoyalty: "0% prototype",
     highlights: [
-      "Unlimited 3D PBR & 2D game creation in RAYSTRA Games Studio",
-      "Free AI Game Agent + Poly Haven CC0 3D library + local HTML5 test export",
-      "Build and iterate freely until ready for commercial launch"
-    ]
+      "3D PBR & 2D builder · Poly Haven CC0",
+      "AI Game Agent · HTML5 test export",
+      "Multilingual prompts (Hindi/Hinglish/EN)",
+    ],
   },
   {
     code: "indie_launch",
-    name: "Indie Commercial Launch",
+    name: "Indie Launch",
     badge: "PAY AS YOU EARN",
     priceLabel: "₹0 Upfront",
-    depositRule: "Commercial release license",
-    commissionOrRoyalty: "5% of gross game earnings",
+    inrAmount: 0,
+    depositRule: "Commercial release",
+    commissionOrRoyalty: "5% game revenue",
     highlights: [
-      "Publish playable games publicly on RAYSTRA Game Center",
-      "Zero upfront launch cost — RAYSTRA earns only when your game earns",
-      "Standard monetization & analytics dashboard"
-    ]
+      "Publish games on Raystra Game Center",
+      "Zero upfront fee · earn on launch",
+      "Live play & analytics",
+    ],
   },
   {
     code: "studio_pro",
-    name: "RAYSTRA Studio Pro",
-    badge: "LOWEST ROYALTY",
-    priceLabel: "Pro Membership",
-    depositRule: "Priority commercial release",
-    commissionOrRoyalty: "2% of gross game earnings",
+    name: "Studio Pro",
+    badge: "PRO · PAID",
+    priceLabel: "₹999 / mo",
+    inrAmount: 999,
+    depositRule: "Priority release",
+    commissionOrRoyalty: "2% game revenue",
     highlights: [
-      "Keep 98% of commercial game revenue (only 2% platform share)",
-      "Featured placement in RAYSTRA Game Center & cloud project sync",
-      "Priority AI compute allocation & verified studio badge"
-    ]
-  }
+      "Keep 98% revenue (2% platform share)",
+      "Character, physics & motion agents",
+      "Featured Game Center spotlight",
+    ],
+  },
 ];
