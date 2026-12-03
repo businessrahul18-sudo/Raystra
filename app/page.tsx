@@ -1,10 +1,7 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
-  BrainCircuit,
-  Camera,
   Cpu,
-  Crown,
   Gamepad2,
   Gem,
   Home,
@@ -19,7 +16,9 @@ import RaystraLogo from "@/components/RaystraLogo";
 import RaystraHomeChat from "@/components/RaystraHomeChat";
 import RaystraAccountMenu from "@/components/RaystraAccountMenu";
 import RaystraMembershipPlans from "@/components/RaystraMembershipPlans";
-import RaystraScrollReveal from "@/components/RaystraScrollReveal";
+import RaystraHeroField from "@/components/RaystraHeroField";
+import RaystraArchitectureFlow from "@/components/RaystraArchitectureFlow";
+import RaystraWhyBento from "@/components/RaystraWhyBento";
 import { RaystraFooter } from "@/components/RaystraShell";
 import "./raystra-interactions.css";
 import "./raystra-redesign.css";
@@ -45,33 +44,6 @@ const hubs = [
     note: "Systolic AI array simulator & Verilog-2001 RTL",
     href: "/silicon",
     Icon: Cpu,
-  },
-];
-
-const scrollFeatures = [
-  {
-    step: "01 · VISUAL MEDIA",
-    title: "Auto 360°, POV & Listing Ads",
-    detail: "Every existing and new listing includes interactive 360° orbit, POV walkthroughs, and ad reels.",
-    Icon: Camera,
-  },
-  {
-    step: "02 · SPATIAL 3D ENGINE",
-    title: "Games Studio v4 & Collision Guard",
-    detail: "Generate 3D/2D scenes, avoid entity crowding with spatial checks, and play in-browser.",
-    Icon: Gamepad2,
-  },
-  {
-    step: "03 · PERSISTENT MEMORY",
-    title: "Long-Term Chat & Memory Recall",
-    detail: "Reopen any past chat thread anytime while RAYSTRA AI remembers preferences long-term.",
-    Icon: BrainCircuit,
-  },
-  {
-    step: "04 · FREEMIUM + PRO",
-    title: "Core Free · Pro Upgrades via Razorpay",
-    detail: "Core tools stay free while Pro, Obsidian, and Founders tiers unlock extra power via Upgrade.",
-    Icon: Crown,
   },
 ];
 
@@ -141,17 +113,23 @@ export default function HomePage() {
       </header>
 
       <div className="rs-container">
-        <section className="rs-hero rs-anim-fade" style={{ paddingTop: 52, paddingBottom: 34 }}>
-          <h1 className="rs-hero-title">
-            Welcome to <em>RAYSTRA</em>
-          </h1>
+        <section
+          className="rs-hero rs-anim-fade"
+          style={{ position: "relative", paddingTop: 52, paddingBottom: 38, overflow: "hidden", borderRadius: 20 }}
+        >
+          <RaystraHeroField />
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <h1 className="rs-hero-title">
+              Welcome to <em>RAYSTRA</em>
+            </h1>
 
-          <p className="rs-hero-desc" style={{ marginBottom: 24 }}>
-            Commerce, 3D game creation, silicon R&amp;D, and persistent AI in one workspace.
-          </p>
+            <p className="rs-hero-desc" style={{ marginBottom: 24 }}>
+              Commerce, 3D game creation, silicon R&amp;D, and persistent AI in one workspace.
+            </p>
 
-          <div id="raystra-ai" style={{ width: "100%" }}>
-            <RaystraHomeChat />
+            <div id="raystra-ai" style={{ width: "100%" }}>
+              <RaystraHomeChat />
+            </div>
           </div>
         </section>
 
@@ -200,83 +178,55 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="rs-section" aria-label="Inside RAYSTRA" style={{ paddingTop: 14 }}>
-          <RaystraScrollReveal>
-            <div style={{ marginBottom: 14 }}>
-              <span className="rs-kicker">INSIDE RAYSTRA</span>
-              <h2 style={{ margin: "4px 0 0", fontSize: 22 }}>How the platform works</h2>
-            </div>
-          </RaystraScrollReveal>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-              gap: 12,
-            }}
-          >
-            {scrollFeatures.map(({ step, title, detail, Icon }, idx) => (
-              <RaystraScrollReveal key={title} delayMs={idx * 90}>
-                <div
-                  className="rs-anim-card"
-                  style={{
-                    height: "100%",
-                    padding: "16px 18px",
-                    borderRadius: 14,
-                    background: "rgba(255,255,255,0.022)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                    display: "grid",
-                    gap: 8,
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <span style={{ fontSize: 10, letterSpacing: 1.5, color: "#dfc27b", fontWeight: 700 }}>
-                      {step}
-                    </span>
-                    <Icon size={16} color="#dfc27b" />
-                  </div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: "#f6f1e3" }}>{title}</div>
-                  <p style={{ margin: 0, fontSize: 12, color: "#b6ae9c", lineHeight: 1.5 }}>{detail}</p>
-                </div>
-              </RaystraScrollReveal>
-            ))}
+        <section className="rs-section" aria-label="How RAYSTRA works" style={{ paddingTop: 14 }}>
+          <div style={{ marginBottom: 12 }}>
+            <span className="rs-kicker">ARCHITECTURE FLOW</span>
+            <h2 style={{ margin: "4px 0 0", fontSize: 22 }}>How RAYSTRA works</h2>
           </div>
+          <RaystraArchitectureFlow />
+        </section>
+
+        <section className="rs-section" aria-label="Why RAYSTRA" style={{ paddingTop: 14 }}>
+          <div style={{ marginBottom: 12 }}>
+            <span className="rs-kicker">WHY RAYSTRA</span>
+            <h2 style={{ margin: "4px 0 0", fontSize: 22 }}>Built for speed &amp; scale</h2>
+          </div>
+          <RaystraWhyBento />
         </section>
 
         <section className="rs-section" aria-label="Quick workspace links" style={{ paddingTop: 8 }}>
-          <RaystraScrollReveal delayMs={120}>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-                gap: 10,
-              }}
-            >
-              {quickLinks.map(({ title, href, Icon }) => (
-                <Link
-                  key={title}
-                  href={href}
-                  className="rs-anim-card"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    padding: "12px 14px",
-                    borderRadius: 12,
-                    background: "rgba(255,255,255,0.02)",
-                    border: "1px solid rgba(255,255,255,0.07)",
-                    textDecoration: "none",
-                    color: "#e5dfd1",
-                    fontSize: 13.5,
-                    fontWeight: 600,
-                  }}
-                >
-                  <Icon size={16} color="#dfc27b" />
-                  <span>{title}</span>
-                </Link>
-              ))}
-            </div>
-          </RaystraScrollReveal>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+              gap: 10,
+            }}
+          >
+            {quickLinks.map(({ title, href, Icon }, idx) => (
+              <Link
+                key={title}
+                href={href}
+                className="rs-anim-card"
+                style={{
+                  animationDelay: `${160 + idx * 55}ms`,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "12px 14px",
+                  borderRadius: 12,
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.07)",
+                  textDecoration: "none",
+                  color: "#e5dfd1",
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                }}
+              >
+                <Icon size={16} color="#dfc27b" />
+                <span>{title}</span>
+              </Link>
+            ))}
+          </div>
         </section>
       </div>
 
