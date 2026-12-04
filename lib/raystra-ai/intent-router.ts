@@ -237,7 +237,7 @@ function detectSubCategoryBrief(message: string, category: string | null): { nam
   if (/\b(game|games|2d|3d|aaa|game development|game dev|gaming studio|multiplayer|engine|rpg|horror|racing|platformer|shooter)\b/i.test(value)) {
     return {
       name: "Games Studio Engine",
-      guidance: "Provide concrete gameplay loop, level pacing, enemy AI behavior, camera/controls, and browser 3D PBR / 2D HTML5 runtime specs.",
+      guidance: "Act as an unrestricted AAA & Indie Large Game Developer with NO artificial scope limits. Design massive open-world maps, multi-biome environments, full NPC/traffic/crowd AI, combat & weapon systems, physics, quests, economy, and complete production-ready 3D/2D game code and architecture.",
       isGeneral: false
     };
   }
@@ -302,7 +302,7 @@ export async function runRaystraCommand(
   if (subCategory.isGeneral && !platformMode) {
     const llmGeneral = await callRaystraLLM({
       temperature: 0.65,
-      maxTokens: 2800,
+      maxTokens: 4096,
       timeoutMs: 25000,
       messages: [
         {
@@ -322,7 +322,7 @@ export async function runRaystraCommand(
 
     if (llmGeneral && llmGeneral.text.trim()) {
       return {
-        reply: llmGeneral.text.trim().slice(0, 14000),
+        reply: llmGeneral.text.trim().slice(0, 32000),
         action: "none",
         listings: [],
         provider: llmGeneral.provider,
@@ -335,7 +335,7 @@ export async function runRaystraCommand(
   // Platform Concierge Mode (Marketplace / Games Studio / Silicon Lab)
   const llm = await callRaystraLLM({
     temperature: 0.65,
-    maxTokens: 1400,
+    maxTokens: 4096,
     timeoutMs: 18000,
     messages: [
       {
@@ -375,9 +375,9 @@ export async function runRaystraCommand(
   const rawClean = llm.text.replace(/```json|```/gi, "").trim();
   const reply =
     parsed && typeof parsed.reply === "string" && parsed.reply.trim()
-      ? parsed.reply.trim().slice(0, 8000)
+      ? parsed.reply.trim().slice(0, 32000)
       : rawClean && !rawClean.startsWith("{")
-        ? rawClean.slice(0, 8000)
+        ? rawClean.slice(0, 32000)
         : fallback.reply;
 
   return {

@@ -1,4 +1,5 @@
 "use client";
+import RaystraMarkdown from "./RaystraMarkdown";
 
 import RaystraLogo from "@/components/RaystraLogo";
 
@@ -506,7 +507,7 @@ export default function RaystraHomeChat({ compact = false }: { compact?: boolean
                   lineHeight: 1.6,
                 }}
               >
-                <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{m.text}</p>
+                <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{(m.role === "assistant") ? <RaystraMarkdown content={String(m.text ?? "")} /> : m.text}</p>
 
                 {!!m.listings?.length && (
                   <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
