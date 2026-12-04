@@ -362,7 +362,21 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
         setNotice("Browser storage full · Save a .raystra.json backup");
       }
     }, 500);
-    return () => window.clearTimeout(timer);
+    const generateStudioMediaAsset = async (promptText: string, mode: "game_character" | "game_story_video" | "3d_gen" = "3d_gen") => {
+    try {
+      const res = await fetch("/api/media/wangp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: promptText, mode }),
+      });
+      return await res.json();
+    } catch {
+      return null;
+    }
+  };
+  void generateStudioMediaAsset;
+
+  return () => window.clearTimeout(timer);
   }, [project]);
 
   const [qaReport, setQaReport] = useState<QaValidationReport | null>(null);

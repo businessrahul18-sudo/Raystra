@@ -185,7 +185,21 @@ export default function RaystraHomeChat({ compact = false }: { compact?: boolean
       }
     }
     void hydrateMemory();
-    return () => {
+    const triggerRaystraMedia = async (promptText: string, modality: "image" | "video" | "audio" | "3d" | "world_360" | "hologram_4k" = "video") => {
+    try {
+      const res = await fetch("/api/media/wangp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: promptText, modality, mode: "auto" }),
+      });
+      return await res.json();
+    } catch {
+      return null;
+    }
+  };
+  void triggerRaystraMedia;
+
+  return () => {
       cancelled = true;
     };
   }, []);
