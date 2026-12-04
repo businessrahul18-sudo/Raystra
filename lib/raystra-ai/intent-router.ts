@@ -106,6 +106,12 @@ function isDiscoveryQuery(message: string): boolean {
   );
 }
 
+function isPlatformSpecificQuery(message: string, category: string | null): boolean {
+  if (category) return true;
+  const v = message.toLowerCase();
+  return /\b(raystra|marketplace|listing|listings|seller|buyer|escrow|razorpay|order|orders|verilog|rtl|systolic|tapeout|fabless|silicon lab|npu|games studio|2d|3d|aaa|game dev|gaming studio|multiplayer|engine)\b/i.test(v);
+}
+
 function selectListings(message: string, listings: RaystraListing[]): RaystraListing[] {
   const category = categoryForQuery(message);
   let matches = listings;
@@ -161,7 +167,7 @@ function fallbackReply(message: string, matches: RaystraListing[]): { reply: str
   if (/\b(game|games|2d|3d|aaa|game development|game dev|gaming studio|multiplayer|engine)\b/i.test(value)) {
     return {
       reply:
-        "RAYSTRA Games Studio runs our conversational Engine v4 with a live 3D PBR & 2D browser runtime, sound-sensitive enemy AI, CC0 3D asset browser, and standalone web HTML5 export. Would you like to open Games Studio?",
+        "RAYSTRA Games Studio runs our conversational Engine with a live 3D PBR & 2D browser runtime, sound-sensitive enemy AI, 3D asset browser, and standalone web HTML5 export. Would you like to open Games Studio?",
       action: "games_studio"
     };
   }
@@ -210,51 +216,56 @@ function fallbackReply(message: string, matches: RaystraListing[]): { reply: str
     return { reply: "Open your Seller Dashboard to manage approved listings, verification status, and buyer enquiries.", action: "seller_dashboard" };
   }
   if (/\b(login|log in|sign in|sign up|register|create account)\b/i.test(value)) {
-    return { reply: "You can sign in or create an RAYSTRA account whenever you are ready.", action: "login" };
+    return { reply: "You can sign in or create a RAYSTRA account whenever you are ready.", action: "login" };
   }
   return {
     reply:
-      "I am RAYSTRA AI. I can search approved luxury assets & enterprise AI compute listings, launch a 3D/2D game in Games Studio, or open RAYSTRA Silicon Lab to design AI accelerator RTL.",
+      "RAYSTRA AI is ready to answer your question—please check that your AI provider key is active so I can generate the full response.",
     action: "none"
   };
 }
 
-
-function detectSubCategoryBrief(message: string, category: string | null): { name: string; guidance: string } {
+function detectSubCategoryBrief(message: string, category: string | null): { name: string; guidance: string; isGeneral: boolean } {
   const value = message.toLowerCase();
   if (/\b(verilog|rtl|systolic|tapeout|fabless|design chip|chip design|silicon lab|npu|int4|int8|fp8)\b/i.test(value)) {
     return {
       name: "Silicon R&D Lab",
-      guidance: "Focus on systolic array dimensions, precision (INT4/INT8/FP8/FP16), MAC throughput, SRAM bandwidth, and clean Verilog-2001 RTL architecture."
+      guidance: "Focus on systolic array dimensions, precision (INT4/INT8/FP8/FP16), MAC throughput, SRAM bandwidth, and clean Verilog-2001 RTL architecture.",
+      isGeneral: false
     };
   }
   if (/\b(game|games|2d|3d|aaa|game development|game dev|gaming studio|multiplayer|engine|rpg|horror|racing|platformer|shooter)\b/i.test(value)) {
     return {
-      name: "Games Studio Engine v4",
-      guidance: "Provide concrete gameplay loop, level pacing, enemy AI behavior, camera/controls, and browser 3D PBR / 2D HTML5 runtime specs."
+      name: "Games Studio Engine",
+      guidance: "Provide concrete gameplay loop, level pacing, enemy AI behavior, camera/controls, and browser 3D PBR / 2D HTML5 runtime specs.",
+      isGeneral: false
     };
   }
   if (/\b(checkout|book now|buy now|deposit|razorpay|upi|escrow|order|orders|refund)\b/i.test(value)) {
     return {
       name: "Checkout & Private Settlement",
-      guidance: "Explain Book Now (minimum 10% reservation deposit with remaining balance post-verification) vs Buy Now (100% full settlement) and RAYSTRA verification."
+      guidance: "Explain Book Now (minimum 10% reservation deposit with remaining balance post-verification) vs Buy Now (100% full settlement) and RAYSTRA verification.",
+      isGeneral: false
     };
   }
   if (/\b(sell|list|seller|verification|kyc|commission|fee agreement)\b/i.test(value)) {
     return {
       name: "Seller Desk & Verification",
-      guidance: "Guide sellers on preparing provenance, condition grading, high-resolution imagery, and submitting through the Seller Portal for admin review."
+      guidance: "Guide sellers on preparing provenance, condition grading, high-resolution imagery, and submitting through the Seller Portal for admin review.",
+      isGeneral: false
     };
   }
   if (category) {
     return {
       name: category,
-      guidance: `Act as a specialist advisor for ${category}. Compare only the supplied approvedListings accurately by price, currency, condition, location, and seller verification status.`
+      guidance: `Act as a specialist advisor for ${category}. Compare only the supplied approvedListings accurately by price, currency, condition, location, and seller verification status.`,
+      isGeneral: false
     };
   }
   return {
-    name: "RAYSTRA Concierge",
-    guidance: "Help the user navigate RAYSTRA Marketplace, Games Studio, Silicon R&D Lab, or private acquisition workflows clearly and concisely."
+    name: "RAYSTRA Intelligence",
+    guidance: "Answer ANY topic (accounting/Tally Prime, GST, programming, business, science, history, writing, math, daily life) completely and thoroughly like Gemini and ChatGPT. Do NOT restrict yourself to RAYSTRA Marketplace/Games/Silicon and NEVER refuse educational or general questions.",
+    isGeneral: true
   };
 }
 
@@ -270,9 +281,11 @@ export async function runRaystraCommand(
     );
   const previousDiscovery = [...priorUserMessages].reverse().find((item) => isDiscoveryQuery(item));
   const contextualQuery = followUp && previousDiscovery ? `${previousDiscovery} ${message}` : message;
-  const matches = selectListings(contextualQuery, approvedListings);
+  const category = categoryForQuery(contextualQuery);
+  const platformMode = isPlatformSpecificQuery(contextualQuery, category);
+  const matches = platformMode ? selectListings(contextualQuery, approvedListings) : [];
   const fallback = fallbackReply(message, matches);
-  const subCategory = detectSubCategoryBrief(contextualQuery, categoryForQuery(contextualQuery));
+  const subCategory = detectSubCategoryBrief(contextualQuery, category);
 
   if (!hasConfiguredLlmProvider()) {
     return {
@@ -285,21 +298,55 @@ export async function runRaystraCommand(
     };
   }
 
+  // General & Educational Mode: Direct Markdown output in Gemini + ChatGPT style (no JSON truncation)
+  if (subCategory.isGeneral && !platformMode) {
+    const llmGeneral = await callRaystraLLM({
+      temperature: 0.65,
+      maxTokens: 2800,
+      timeoutMs: 25000,
+      messages: [
+        {
+          role: "system",
+          content: [
+            "You are RAYSTRA AI — a full-capability general-purpose AI assistant combining ChatGPT's direct, structured clarity with Gemini's thorough, practical depth.",
+            "CRITICAL RULE: You CAN and MUST answer EVERY user question across all domains (Tally Prime, GST, accounting, commerce, coding, PowerShell, business, science, study guides, creative writing, math, and general knowledge).",
+            "NEVER say 'I don't have the ability to give a detailed tutorial' or redirect the user to RAYSTRA Marketplace, Games Studio, or Silicon Lab unless they specifically ask about those.",
+            "Formatting Style (Gemini + ChatGPT): Start immediately with the direct answer in sentence 1 (no robotic filler). Use clean Markdown headings (##, ###), bold key terms, numbered step-by-step walkthroughs, shortcut tables or bullet lists, and real-world practical examples.",
+            "Mirror the user's language naturally: if they write in Hinglish/Hindi, reply in clear Hinglish/Hindi (keeping technical terms in English); if in English, reply in crisp English."
+          ].join(" ")
+        },
+        ...history.slice(-10).map((item) => ({ role: item.role, content: item.content.slice(0, 1600) })),
+        { role: "user", content: message }
+      ]
+    });
+
+    if (llmGeneral && llmGeneral.text.trim()) {
+      return {
+        reply: llmGeneral.text.trim().slice(0, 14000),
+        action: "none",
+        listings: [],
+        provider: llmGeneral.provider,
+        model: llmGeneral.model,
+        subCategory: "RAYSTRA Intelligence"
+      };
+    }
+  }
+
+  // Platform Concierge Mode (Marketplace / Games Studio / Silicon Lab)
   const llm = await callRaystraLLM({
     temperature: 0.65,
-    maxTokens: 700,
-    timeoutMs: 15000,
+    maxTokens: 1400,
+    timeoutMs: 18000,
     messages: [
       {
         role: "system",
         content: [
-          "You are RAYSTRA AI — an intelligent, warm, sharp, and natural conversational collaborator for RAYSTRA (Marketplace, Games Studio, Fabless Silicon R&D Lab, and Research Core).",
-          "Speak like a helpful human peer, never like a scripted customer-support bot or template form. Avoid robotic openers like 'Sure! To list your exceptional asset...'.",
+          "You are RAYSTRA AI — an intelligent, warm, sharp conversational collaborator for RAYSTRA (Marketplace, Games Studio, Fabless Silicon R&D Lab, and General Intelligence).",
+          "Combine ChatGPT's direct clarity and clean headings/bullets with Gemini's practical depth.",
           "Mirror the user's language and vibe naturally: if they write in Hinglish or Hindi, reply in natural Hinglish/Hindi; if in English, reply in clear, engaging English.",
-          "Remember context across the conversation, answer direct questions first, and offer a thoughtful next step when helpful. Never include raw URL slashes like /sell or /marketplace in your reply text.",
+          "Remember context across the conversation, answer direct questions first, and never include raw URL slashes like /sell or /marketplace in your reply text.",
           "Factual Grounding: Only reference items present in approvedListings; never invent prices, listings, or completed orders.",
           `Active focus: ${subCategory.name}. ${subCategory.guidance}`,
-          "Epistemic & Safety Rules: Never claim Artificial Superintelligence (ASI) has been achieved, never claim autonomous clinical diagnosis or real-world surgical capability, and clearly state limitations when asked about unproven or high-stakes capabilities.",
           'Output format: Return ONLY valid JSON (no markdown fences): { "reply": string, "action": "marketplace"|"sell"|"buyer_dashboard"|"seller_dashboard"|"orders"|"login"|"games_studio"|"silicon"|"none" }.',
           "approvedListings: " + JSON.stringify(matches)
         ].join(" ")
@@ -328,9 +375,9 @@ export async function runRaystraCommand(
   const rawClean = llm.text.replace(/```json|```/gi, "").trim();
   const reply =
     parsed && typeof parsed.reply === "string" && parsed.reply.trim()
-      ? parsed.reply.trim().slice(0, 1800)
+      ? parsed.reply.trim().slice(0, 8000)
       : rawClean && !rawClean.startsWith("{")
-        ? rawClean.slice(0, 1800)
+        ? rawClean.slice(0, 8000)
         : fallback.reply;
 
   return {
