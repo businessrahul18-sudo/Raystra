@@ -265,7 +265,7 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
           newest.width = 54;
           newest.height = 54;
           newest.depth = 54;
-          commit(nextProj, `Spawned CC0 3D model “${item.name}” in scene`);
+          commit(nextProj, `Spawned 3D model “${item.name}” in scene`);
           setSelected(newest.id);
         }
       }
@@ -2100,7 +2100,7 @@ export default function RaystraEngineWorkbench({ initialMode = "chat" }: { initi
       {/* Slim Bottom Status Bar */}
       <footer className="av-status-bar">
         <span>{notice}</span>
-        <span>RAYSTRA Engine v4 · {project.entities.length} objects · {project.levels.length} levels · {project.assets.length} assets</span>
+        <span>RAYSTRA AI Game Studio · {project.entities.length} objects · {project.levels.length} levels · {project.assets.length} assets</span>
       </footer>
     </main>
   );
