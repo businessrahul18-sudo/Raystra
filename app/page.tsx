@@ -22,6 +22,7 @@ import RaystraWhyBento from "@/components/RaystraWhyBento";
 import { RaystraFooter } from "@/components/RaystraShell";
 import "./raystra-interactions.css";
 import "./raystra-redesign.css";
+import RaystraVisualShowcase from "@/components/RaystraVisualShowcase";
 
 const hubs = [
   {
@@ -230,6 +231,7 @@ export default function HomePage() {
         </section>
       </div>
 
+      <RaystraVisualShowcase compact />
       <RaystraFooter />
     </main>
   );
