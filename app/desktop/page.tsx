@@ -179,8 +179,16 @@ export default function RaystraDesktopAppPage() {
       window.speechSynthesis.cancel();
       const profile = RAYSTRA_AVATARS[avatarId];
       const utter = new SpeechSynthesisUtterance(text);
-      utter.pitch = profile.voiceStyle.pitch;
-      utter.rate = profile.voiceStyle.rate;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const hasHindi = /[\u0900-\u097F]/.test(text);
+      const preferred =
+        voices.find((v) => hasHindi && /hi-IN|hindi/i.test(v.lang + " " + v.name)) ||
+        voices.find((v) => /en-IN|india|female|zira|priya|aria|neerja/i.test(v.lang + " " + v.name)) ||
+        voices[0];
+      if (preferred) utter.voice = preferred;
+      utter.lang = hasHindi ? "hi-IN" : "en-IN";
+      utter.pitch = Math.min(1.45, Number((profile.voiceStyle.pitch * 1.12).toFixed(2)));
+      utter.rate = Number((profile.voiceStyle.rate * 0.98).toFixed(2));
       utter.onstart = () => setSpeakingId(avatarId);
       utter.onend = () => setSpeakingId(null);
       utter.onerror = () => setSpeakingId(null);
@@ -519,75 +527,27 @@ export default function RaystraDesktopAppPage() {
               </div>
             </div>
 
-            {/* Moods, Movement & Voice Test Controls */}
-            <div style={{ display: "grid", gap: 8 }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-                <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 700 }}>Movement:</span>
-                {(["walk", "idle", "point", "talk", "celebrate"] as AvatarAction[]).map((act) => (
-                  <button
-                    key={act}
-                    type="button"
-                    onClick={() => setAction(act)}
-                    style={{
-                      padding: "4px 9px",
-                      borderRadius: 8,
-                      border: action === act ? "1px solid #38bdf8" : "1px solid rgba(255,255,255,0.12)",
-                      background: action === act ? "rgba(56,189,248,0.18)" : "rgba(255,255,255,0.03)",
-                      color: "#e2e8f0",
-                      fontSize: 11,
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                    }}
-                  >
-                    {act === "walk" && <Footprints size={11} />}
-                    {act.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-                <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 700 }}>Mood:</span>
-                {(["happy", "curious", "teaching", "focused", "excited", "calm"] as AvatarMood[]).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setMood(m)}
-                    style={{
-                      padding: "4px 9px",
-                      borderRadius: 8,
-                      border: mood === m ? "1px solid #fb923c" : "1px solid rgba(255,255,255,0.12)",
-                      background: mood === m ? "rgba(251,146,60,0.18)" : "rgba(255,255,255,0.03)",
-                      color: "#e2e8f0",
-                      fontSize: 11,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {m}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => speakAvatarVoice(primaryAvatar, RAYSTRA_AVATARS[primaryAvatar].voiceStyle.greeting)}
-                  style={{
-                    marginLeft: "auto",
-                    padding: "5px 10px",
-                    borderRadius: 8,
-                    border: "1px solid rgba(52,211,153,0.45)",
-                    background: "rgba(52,211,153,0.15)",
-                    color: "#a7f3d0",
-                    fontSize: 11,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  <Volume2 size={12} /> Test {RAYSTRA_AVATARS[primaryAvatar].name} Voice
-                </button>
-              </div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 11.5, color: "#94a3b8" }}>
+              <span>Expressions &amp; walk adapt automatically to your conversation.</span>
+              <button
+                type="button"
+                onClick={() => speakAvatarVoice(primaryAvatar, RAYSTRA_AVATARS[primaryAvatar].voiceStyle.greeting)}
+                style={{
+                  padding: "5px 10px",
+                  borderRadius: 8,
+                  border: "1px solid rgba(52,211,153,0.45)",
+                  background: "rgba(52,211,153,0.15)",
+                  color: "#a7f3d0",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                }}
+              >
+                <Volume2 size={12} /> Hear {RAYSTRA_AVATARS[primaryAvatar].name}
+              </button>
             </div>
           </div>
 
