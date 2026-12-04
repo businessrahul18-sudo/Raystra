@@ -11,6 +11,11 @@ import {
   type VerificationOutcome
 } from "@/lib/raystra-ai/verifier/core";
 
+function isDetailedTutorialPrompt(raw: string): boolean {
+  const q = raw.toLowerCase().trim();
+  return /\b(teach|tutorial|guide|explain|detailed|detail|everything|complete|course|learn|step by step|step-by-step|tally|gst|ledger|voucher|balance sheet)\b/.test(q);
+}
+
 function extractVerifiableMath(message: string): string | null {
   const trimmed = message.trim();
   if (/https?:\/\//i.test(trimmed) || trimmed.length > 300) return null;
