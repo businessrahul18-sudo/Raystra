@@ -10,7 +10,6 @@ type StatusData = {
 
 const ROUTES = [
   { label: "RAYSTRA Home", path: "/", tag: "Hub" },
-  { label: "RAYSTRA App (Cuba, Maruti & Chiku)", path: "/desktop", tag: "PC & Mobile" },
   { label: "Games Studio (AAA Creator)", path: "/games-studio", tag: "3D & 2D" },
   { label: "Games Engine IDE", path: "/games-studio/engine", tag: "Editor" },
   { label: "Play Showcase", path: "/play", tag: "Live" },

@@ -20,6 +20,7 @@ import RaystraHeroField from "@/components/RaystraHeroField";
 import RaystraArchitectureFlow from "@/components/RaystraArchitectureFlow";
 import RaystraWhyBento from "@/components/RaystraWhyBento";
 import { RaystraFooter } from "@/components/RaystraShell";
+import RaystraCompanionSection from "@/components/RaystraCompanionSection";
 import "./raystra-interactions.css";
 import "./raystra-redesign.css";
 
@@ -230,6 +231,7 @@ export default function HomePage() {
         </section>
       </div>
 
+      <RaystraCompanionSection />
       <RaystraFooter />
     </main>
   );
