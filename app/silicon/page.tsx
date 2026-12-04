@@ -1,8 +1,11 @@
 import RaystraSiliconLab from "@/components/RaystraSiliconLab";
 import { RaystraFooter } from "@/components/RaystraShell";
-import RaystraVisualShowcase from "@/components/RaystraVisualShowcase";
 
-export default function SiliconLabPage() {
-  return (<><RaystraSiliconLab /><RaystraVisualShowcase compact />
-      <RaystraFooter /></>);
+export default function SiliconPage() {
+  return (
+    <>
+      <RaystraSiliconLab />
+      <RaystraFooter />
+    </>
+  );
 }

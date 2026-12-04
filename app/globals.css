@@ -1017,3 +1017,16 @@ button {
 @media(max-width:700px){.av-header{height:72px;padding:0 17px}.av-main-nav{display:none}.av-account-menu summary>span:not(.av-avatar),.av-account-menu summary>b{display:none}.av-mobile-menu{display:block}.av-account-panel{right:0}.av-hero{padding:58px 17px 36px;min-height:auto}.av-hero h1{letter-spacing:-2px}.av-hero-sub{font-size:12px}.av-hero-chat{height:58px;margin-bottom:42px;padding-left:17px;font-size:12px}.av-division-cards{grid-template-columns:1fr;gap:13px}.av-division-card{min-height:175px}.av-card-art{height:120px;font-size:75px}.av-card-copy h3{font-size:19px}.av-card-copy p{font-size:11px}.av-trust-strip{width:100%;padding:12px 9px;gap:8px;justify-content:center}.av-trust-strip span{display:flex;align-items:center;font-size:11px}.av-trust-strip b{font-size:8px;margin-left:4px}.av-trust-strip i{height:18px}.av-hero-foot{font-size:7px;gap:10px}.av-platform-intro,.av-section-head{padding:65px 22px 28px;display:block}.av-platform-intro>p,.av-section-head>p{margin-top:22px}.av-feature-grid{padding:25px 17px 65px;grid-template-columns:1fr 1fr;gap:9px}.av-feature-grid article{padding:17px 13px;min-height:250px}.av-feature-grid h3{font-size:14px;margin-top:30px}.av-feature-grid p{font-size:10px}.av-quick-grid{padding:0 17px;grid-template-columns:1fr 1fr;gap:8px}.av-quick-grid>a{padding:14px 10px;gap:8px}.av-quick-grid b{font-size:10px}.av-quick-grid small{font-size:8px}.av-bottom-cta{padding:65px 18px}.av-footer{padding:28px 18px}.av-footer>p{display:none}}
 @media(max-width:390px){.av-feature-grid,.av-quick-grid{grid-template-columns:1fr}.av-trust-strip span{font-size:9px}.av-trust-strip b{font-size:7px}.av-card-art{flex-basis:29%;width:29%}}
 @media(prefers-reduced-motion:reduce){.av-home *{scroll-behavior:auto!important;transition:none!important}}
+
+button:not(:disabled),
+a[role="button"],
+.raystra-btn-glow {
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+button:not(:disabled):hover,
+a[role="button"]:hover,
+.raystra-btn-glow:hover {
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.42), 0 0 28px rgba(223, 194, 123, 0.22);
+}

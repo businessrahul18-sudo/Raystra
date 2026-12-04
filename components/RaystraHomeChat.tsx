@@ -760,6 +760,22 @@ export default function RaystraHomeChat({ compact = false }: { compact?: boolean
                           : "1px solid rgba(255,255,255,0.06)",
                       }}
                     >
+      <style>{`
+        .raystra-chat-glow {
+          box-shadow: 0 0 24px rgba(56, 189, 248, 0.22), 0 0 48px rgba(223, 194, 123, 0.12), inset 0 0 18px rgba(56, 189, 248, 0.08) !important;
+          border-color: rgba(56, 189, 248, 0.45) !important;
+        }
+        .raystra-chat-glow button,
+        .raystra-glow-btn {
+          box-shadow: 0 0 14px rgba(56, 189, 248, 0.28), 0 0 24px rgba(223, 194, 123, 0.14);
+          transition: box-shadow 180ms ease, transform 180ms ease, border-color 180ms ease;
+        }
+        .raystra-chat-glow button:hover,
+        .raystra-glow-btn:hover {
+          box-shadow: 0 0 20px rgba(56, 189, 248, 0.52), 0 0 34px rgba(223, 194, 123, 0.28);
+          transform: translateY(-1px);
+        }
+      `}</style>
                       {renamingId === t.id ? (
                         <div style={{ display: "flex", alignItems: "center", gap: 6, flex: 1 }}>
                           <input

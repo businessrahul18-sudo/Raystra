@@ -3,7 +3,6 @@ import { RaystraFooter } from "@/components/RaystraShell";
 
 import { useState } from "react";
 import Link from "next/link";
-import RaystraVisualShowcase from "@/components/RaystraVisualShowcase";
 
 type TabId = "orchestrate" | "reason" | "code" | "arxiv" | "memory" | "dataset" | "eval";
 
@@ -277,7 +276,6 @@ export default function RaystraResearchWorkbench() {
           </section>
         )}
       </div>
-          <RaystraVisualShowcase compact />
       <RaystraFooter />
     </main>
   );

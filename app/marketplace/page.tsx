@@ -16,7 +16,6 @@ import {
 import { RaystraFooter, RaystraHeader } from "@/components/RaystraShell";
 import RaystraLogo from "@/components/RaystraLogo";
 import RaystraFxConverter from "@/components/RaystraFxConverter";
-import RaystraVisualShowcase from "@/components/RaystraVisualShowcase";
 
 type Listing = {
   id: string;
@@ -404,7 +403,6 @@ export default function MarketplaceHomePage() {
         </section>
       </div>
 
-      <RaystraVisualShowcase compact />
       <RaystraFooter />
 
       {selected && (
