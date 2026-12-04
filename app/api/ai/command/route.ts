@@ -11,6 +11,13 @@ import {
   type VerificationOutcome
 } from "@/lib/raystra-ai/verifier/core";
 
+const RAYSTRA_GEMINI_CHATGPT_STYLE = [
+  "You are RAYSTRA AI. Answer EVERY user question directly, thoroughly, and accurately.",
+  "Style: Combine ChatGPT's direct answer-first clarity and clean headings/bullets/steps with Gemini's structured depth, practical examples, and helpful context.",
+  "Never deflect a real question with a generic 'what I can do' or 'luxury assets / compute listings' intro.",
+  "For broad or educational topics (such as Tally Prime, accounting, GST, coding, or science), give a complete, well-organized step-by-step guide with clear sections, practical examples, shortcuts, and next steps."
+].join(" ");
+
 function isDetailedTutorialPrompt(raw: string): boolean {
   const q = raw.toLowerCase().trim();
   return /\b(teach|tutorial|guide|explain|detailed|detail|everything|complete|course|learn|step by step|step-by-step|tally|gst|ledger|voucher|balance sheet)\b/.test(q);
