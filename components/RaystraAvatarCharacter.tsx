@@ -4,7 +4,7 @@ import React from "react";
 import { RAYSTRA_AVATARS, type AvatarAction, type AvatarId, type AvatarMood } from "@/lib/raystra-ai/avatars";
 
 type RaystraAvatarCharacterProps = {
-  avatarId: AvatarId;
+  avatarId?: AvatarId;
   mood?: AvatarMood;
   action?: AvatarAction;
   taskActive?: boolean;
@@ -15,7 +15,7 @@ type RaystraAvatarCharacterProps = {
 };
 
 export default function RaystraAvatarCharacter({
-  avatarId,
+  avatarId = "maruti",
   mood = "happy",
   action = "idle",
   taskActive = false,
@@ -24,42 +24,23 @@ export default function RaystraAvatarCharacter({
   selected = false,
   onClick,
 }: RaystraAvatarCharacterProps) {
-  const profile = RAYSTRA_AVATARS[avatarId];
-  const isBlue = avatarId === "cuba" || avatarId === "chiku";
-  const skinMain = isBlue ? "#89c4e1" : "#f2ad7e";
-  const skinShade = isBlue ? "#5f9ec0" : "#cf8253";
-  const skinLight = isBlue ? "#c4e8f8" : "#fdd5b8";
+  const profile = RAYSTRA_AVATARS[avatarId] || RAYSTRA_AVATARS.maruti;
+  const moving = Boolean(
+    taskActive || speaking || action === "walk" || action === "point" || action === "talk" || action === "celebrate"
+  );
 
-  const moving = Boolean(taskActive || speaking || action === "walk" || action === "point" || action === "talk" || action === "celebrate");
-
-  const legLeftAnim = moving ? "raystraLegLeft 0.78s ease-in-out infinite" : "none";
-  const legRightAnim = moving ? "raystraLegRight 0.78s ease-in-out infinite" : "none";
-  const armLeftAnim =
-    action === "point" && moving
-      ? "raystraArmPoint 0.9s ease-in-out infinite"
-      : moving
-      ? "raystraArmSwingA 0.78s ease-in-out infinite"
-      : "none";
-  const armRightAnim = moving ? "raystraArmSwingB 0.78s ease-in-out infinite" : "none";
+  const legLeftAnim = moving ? "marutiLegL 0.78s ease-in-out infinite" : "none";
+  const legRightAnim = moving ? "marutiLegR 0.78s ease-in-out infinite" : "none";
+  const armRightAnim = moving ? "marutiArmGada 0.78s ease-in-out infinite" : "none";
+  const tailAnim = moving ? "marutiTailWag 0.9s ease-in-out infinite" : "none";
   const bodyAnim =
     !moving
       ? "none"
       : speaking || action === "talk"
-      ? "raystraBodyTalk 0.45s ease-in-out infinite"
+      ? "marutiTalk 0.45s ease-in-out infinite"
       : action === "celebrate"
-      ? "raystraBodyJump 0.8s ease-in-out infinite"
-      : "raystraBodyStride 0.78s ease-in-out infinite";
-
-  const mouthEl =
-    speaking || action === "talk" ? (
-      <path d="M 91 93 Q 100 105 109 93 Q 100 97 91 93 Z" fill="#e11d48" stroke="#1e293b" strokeWidth="2" />
-    ) : mood === "curious" ? (
-      <ellipse cx="100" cy="95" rx="4" ry="4.8" fill="#fb7185" stroke="#1e293b" strokeWidth="2" />
-    ) : mood === "focused" ? (
-      <path d="M 93 95 Q 100 93 107 95" stroke="#1e293b" strokeWidth="2.3" strokeLinecap="round" fill="none" />
-    ) : (
-      <path d="M 90 92 Q 100 100 110 92" stroke="#1e293b" strokeWidth="2.3" strokeLinecap="round" fill="none" />
-    );
+      ? "marutiJump 0.8s ease-in-out infinite"
+      : "marutiStride 0.78s ease-in-out infinite";
 
   return (
     <div
@@ -77,42 +58,36 @@ export default function RaystraAvatarCharacter({
       }}
     >
       <style>{`
-        @keyframes raystraBodyStride {
+        @keyframes marutiStride {
           0%, 100% { transform: translateY(0px) rotate(0deg); }
-          25% { transform: translateY(-5px) rotate(-1.5deg); }
-          75% { transform: translateY(-5px) rotate(1.5deg); }
+          25% { transform: translateY(-5px) rotate(-1.4deg); }
+          75% { transform: translateY(-5px) rotate(1.4deg); }
         }
-        @keyframes raystraBodyTalk {
+        @keyframes marutiTalk {
           0%, 100% { transform: translateY(0px) scale(1); }
           50% { transform: translateY(-3px) scale(1.02); }
         }
-        @keyframes raystraBodyJump {
+        @keyframes marutiJump {
           0%, 100% { transform: translateY(0px); }
-          45% { transform: translateY(-11px); }
+          45% { transform: translateY(-12px); }
         }
-        @keyframes raystraLegLeft {
+        @keyframes marutiLegL {
           0%, 100% { transform: rotate(0deg); }
-          25% { transform: rotate(18deg); }
-          75% { transform: rotate(-18deg); }
+          25% { transform: rotate(16deg); }
+          75% { transform: rotate(-16deg); }
         }
-        @keyframes raystraLegRight {
+        @keyframes marutiLegR {
           0%, 100% { transform: rotate(0deg); }
-          25% { transform: rotate(-18deg); }
-          75% { transform: rotate(18deg); }
+          25% { transform: rotate(-16deg); }
+          75% { transform: rotate(16deg); }
         }
-        @keyframes raystraArmSwingA {
+        @keyframes marutiArmGada {
           0%, 100% { transform: rotate(0deg); }
-          25% { transform: rotate(-22deg); }
-          75% { transform: rotate(20deg); }
+          50% { transform: rotate(-7deg); }
         }
-        @keyframes raystraArmSwingB {
+        @keyframes marutiTailWag {
           0%, 100% { transform: rotate(0deg); }
-          25% { transform: rotate(20deg); }
-          75% { transform: rotate(-22deg); }
-        }
-        @keyframes raystraArmPoint {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-34deg); }
+          50% { transform: rotate(10deg); }
         }
       `}</style>
 
@@ -120,213 +95,220 @@ export default function RaystraAvatarCharacter({
         style={{
           animation: bodyAnim,
           filter: selected
-            ? `drop-shadow(0 0 14px ${profile.accentColor})`
-            : "drop-shadow(0 14px 20px rgba(0,0,0,0.55))",
+            ? "drop-shadow(0 0 18px rgba(251,146,60,0.65))"
+            : "drop-shadow(0 16px 24px rgba(0,0,0,0.6))",
         }}
       >
-        <svg width="190" height="268" viewBox="0 0 200 284" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="236" height="332" viewBox="0 0 240 340" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id={`avSkin-${avatarId}`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={skinLight} />
-              <stop offset="50%" stopColor={skinMain} />
-              <stop offset="100%" stopColor={skinShade} />
+            <linearGradient id="mSkin" x1="0.2" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stopColor="#fbd3b4" />
+              <stop offset="55%" stopColor="#eeb084" />
+              <stop offset="100%" stopColor="#cb8355" />
             </linearGradient>
-            <linearGradient id={`avCloth-${avatarId}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#000000" stopOpacity="0.22" />
+            <linearGradient id="mHoodie" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#e67e22" />
+              <stop offset="55%" stopColor="#c86419" />
+              <stop offset="100%" stopColor="#94430c" />
             </linearGradient>
-            <linearGradient id="avGold" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fde68a" />
-              <stop offset="50%" stopColor="#f59e0b" />
-              <stop offset="100%" stopColor="#b45309" />
+            <linearGradient id="mCargo" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#6b6e58" />
+              <stop offset="60%" stopColor="#525543" />
+              <stop offset="100%" stopColor="#3a3d2f" />
+            </linearGradient>
+            <linearGradient id="mGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fef08a" />
+              <stop offset="45%" stopColor="#eab308" />
+              <stop offset="100%" stopColor="#a16207" />
+            </linearGradient>
+            <linearGradient id="mShirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#faf5eb" />
+              <stop offset="100%" stopColor="#dfd5c5" />
             </linearGradient>
           </defs>
 
-          <ellipse cx="100" cy="272" rx="48" ry="8" fill="rgba(0,0,0,0.42)" />
+          {/* Ground Contact Shadow */}
+          <ellipse cx="122" cy="324" rx="64" ry="10" fill="rgba(0,0,0,0.45)" />
 
-          {/* Maruti Monkey Tail */}
-          {avatarId === "maruti" && (
+          {/* Curved Monkey Tail on Left-Back */}
+          <g style={{ transformOrigin: "88px 232px", animation: tailAnim }}>
             <path
-              d="M 74 196 C 36 196, 30 156, 52 150 C 65 147, 68 163, 56 167"
-              stroke="#b87344"
-              strokeWidth="7.5"
+              d="M 88 232 C 46 238, 36 196, 56 184 C 70 176, 78 193, 65 201"
+              stroke="#8c5432"
+              strokeWidth="10"
               strokeLinecap="round"
               fill="none"
             />
-          )}
-
-          {/* Cuba Long Flowing Hair */}
-          {avatarId === "cuba" && (
             <path
-              d="M 58 64 C 44 100, 48 138, 66 152 L 134 152 C 152 138, 156 100, 142 64 Z"
-              fill="#171d29"
+              d="M 88 232 C 47 237, 38 197, 56 185 C 68 178, 75 193, 64 200"
+              stroke="#c98557"
+              strokeWidth="6.5"
+              strokeLinecap="round"
+              fill="none"
             />
-          )}
-
-          {/* Articulated Left Leg */}
-          <g style={{ transformOrigin: "83px 182px", animation: legLeftAnim }}>
-            <rect x="72" y="182" width="22" height="58" rx="8" fill={avatarId === "maruti" ? "#545b47" : "#222733"} />
-            <rect x="66" y="198" width="9" height="23" rx="3" fill={avatarId === "maruti" ? "#434938" : "#181c26"} />
-            {avatarId === "cuba" && <rect x="68" y="204" width="4" height="15" rx="2" fill="#f97316" />}
-            <rect x="64" y="238" width="34" height="19" rx="8.5" fill={avatarId === "maruti" ? "#ea580c" : avatarId === "chiku" ? "#f8fafc" : "#1e293b"} />
-            <rect x="63" y="251" width="36" height="7" rx="3.5" fill="#ffffff" />
           </g>
 
-          {/* Articulated Right Leg */}
-          <g style={{ transformOrigin: "117px 182px", animation: legRightAnim }}>
-            <rect x="106" y="182" width="22" height="58" rx="8" fill={avatarId === "maruti" ? "#545b47" : "#222733"} />
-            <rect x="125" y="198" width="9" height="23" rx="3" fill={avatarId === "maruti" ? "#434938" : "#181c26"} />
-            <rect x="102" y="238" width="34" height="19" rx="8.5" fill={avatarId === "maruti" ? "#ea580c" : avatarId === "chiku" ? "#f8fafc" : "#1e293b"} />
-            <rect x="101" y="251" width="36" height="7" rx="3.5" fill="#ffffff" />
+          {/* Back Leg (Character's Right Leg - Left side in view) */}
+          <g style={{ transformOrigin: "100px 218px", animation: legLeftAnim }}>
+            <path d="M 85 216 L 114 216 L 111 286 L 83 286 Z" fill="url(#mCargo)" stroke="#23251d" strokeWidth="2.2" />
+            {/* Side Cargo Pocket */}
+            <rect x="78" y="236" width="11" height="26" rx="3.5" fill="#464939" stroke="#23251d" strokeWidth="1.8" />
+            <path d="M 78 243 L 89 243" stroke="#23251d" strokeWidth="1.6" />
+            {/* Back Sneaker */}
+            <rect x="76" y="283" width="38" height="22" rx="9" fill="#f8fafc" stroke="#1e293b" strokeWidth="2" />
+            <path d="M 79 293 Q 95 288 112 293" stroke="#d97706" strokeWidth="3.5" fill="none" />
+            <rect x="74" y="300" width="42" height="8" rx="4" fill="#334155" />
           </g>
 
-          {/* Torso Outfits */}
-          {avatarId === "cuba" && (
-            <g>
-              <path d="M 64 118 L 136 118 L 142 186 L 58 186 Z" fill="#171b24" />
-              <path d="M 64 118 L 136 118 L 142 186 L 58 186 Z" fill={`url(#avCloth-${avatarId})`} />
-              <path d="M 80 118 Q 100 148 120 118" stroke="#7c2d12" strokeWidth="4.2" strokeDasharray="3 3" fill="none" />
-              <rect x="73" y="112" width="13" height="14" rx="5" fill="#334155" />
-              <rect x="114" y="112" width="13" height="14" rx="5" fill="#334155" />
-              <path d="M 116 142 L 116 156 M 111 146 Q 116 151 121 146" stroke="url(#avGold)" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M 62 176 L 73 200" stroke="#f97316" strokeWidth="6.5" strokeLinecap="round" />
-            </g>
-          )}
-
-          {avatarId === "maruti" && (
-            <g>
-              <path d="M 66 118 L 134 118 L 138 186 L 62 186 Z" fill="#f7f1e5" />
-              <path d="M 62 118 L 88 118 L 88 186 L 58 186 Z" fill="#ea580c" />
-              <path d="M 112 118 L 138 118 L 142 186 L 112 186 Z" fill="#ea580c" />
-              <circle cx="100" cy="144" r="5.5" fill="url(#avGold)" />
-            </g>
-          )}
-
-          {avatarId === "chiku" && (
-            <g>
-              <path d="M 65 118 L 135 118 L 139 186 L 61 186 Z" fill="#faf7f0" />
-              <path d="M 75 118 L 129 166" stroke="#1e293b" strokeWidth="7.5" strokeLinecap="round" />
-              <rect x="106" y="148" width="27" height="17" rx="6" fill="#0f172a" />
-            </g>
-          )}
-
-          {/* Articulated Left Arm & Prop */}
-          <g style={{ transformOrigin: "58px 124px", animation: armLeftAnim }}>
-            <rect
-              x="49"
-              y="122"
-              width="18"
-              height="38"
-              rx="8.5"
-              fill={avatarId === "maruti" ? "#ea580c" : avatarId === "chiku" ? "#faf7f0" : "#171b24"}
-            />
-            <circle cx="58" cy="166" r="7.5" fill={`url(#avSkin-${avatarId})`} />
-            {avatarId === "cuba" && (
-              <g>
-                <line x1="42" y1="52" x2="42" y2="264" stroke="url(#avGold)" strokeWidth="4.8" strokeLinecap="round" />
-                <path d="M 42 28 L 42 56 M 30 39 Q 30 55 42 55 Q 54 55 54 39" stroke="#fbbf24" strokeWidth="4.2" strokeLinecap="round" fill="none" />
-              </g>
-            )}
-            {avatarId === "maruti" && (
-              <g>
-                <line x1="54" y1="116" x2="96" y2="152" stroke="url(#avGold)" strokeWidth="5.2" strokeLinecap="round" />
-                <circle cx="48" cy="106" r="19" fill="url(#avGold)" stroke="#fef08a" strokeWidth="2" />
-              </g>
-            )}
+          {/* Front Stepping Leg (Character's Left Leg - Right side in view) */}
+          <g style={{ transformOrigin: "138px 218px", animation: legRightAnim }}>
+            <path d="M 121 216 L 154 216 L 157 290 L 122 290 Z" fill="url(#mCargo)" stroke="#23251d" strokeWidth="2.2" />
+            {/* Knee Fold Lines */}
+            <path d="M 126 254 Q 140 258 151 252" stroke="#2f3226" strokeWidth="2" strokeLinecap="round" fill="none" />
+            {/* Right Cargo Pocket */}
+            <rect x="150" y="236" width="11" height="27" rx="3.5" fill="#464939" stroke="#23251d" strokeWidth="1.8" />
+            {/* Chunky Foreground Streetwear Sneaker */}
+            <rect x="117" y="286" width="46" height="26" rx="11" fill="#fafaf9" stroke="#1e293b" strokeWidth="2.2" />
+            <path d="M 121 297 Q 140 290 159 298" stroke="#d97706" strokeWidth="4.5" fill="none" />
+            <line x1="132" y1="290" x2="148" y2="290" stroke="#475569" strokeWidth="2.2" strokeLinecap="round" />
+            <line x1="131" y1="294" x2="149" y2="294" stroke="#475569" strokeWidth="2.2" strokeLinecap="round" />
+            <rect x="115" y="306" width="50" height="10" rx="5" fill="#1e293b" />
           </g>
 
-          {/* Articulated Right Arm & Bansuri */}
-          <g style={{ transformOrigin: "142px 124px", animation: armRightAnim }}>
-            <rect
-              x="133"
-              y="122"
-              width="18"
-              height="38"
-              rx="8.5"
-              fill={avatarId === "maruti" ? "#ea580c" : avatarId === "chiku" ? "#faf7f0" : "#171b24"}
-            />
-            <circle cx="142" cy="166" r="7.5" fill={`url(#avSkin-${avatarId})`} />
-            {avatarId === "chiku" && (
-              <g>
-                <line x1="126" y1="164" x2="176" y2="182" stroke="url(#avGold)" strokeWidth="4.8" strokeLinecap="round" />
-                <circle cx="144" cy="170.5" r="1.5" fill="#78350f" />
-                <circle cx="152" cy="173.5" r="1.5" fill="#78350f" />
-                <circle cx="160" cy="176.5" r="1.5" fill="#78350f" />
-              </g>
-            )}
+          {/* Inner Cream T-Shirt & Gold Pendant Necklace */}
+          <path d="M 84 142 L 156 142 L 160 220 L 80 220 Z" fill="url(#mShirt)" stroke="#292524" strokeWidth="2" />
+          <path d="M 96 184 Q 120 190 144 182" stroke="#b8ae9e" strokeWidth="2" strokeLinecap="round" fill="none" />
+          {/* Necklace & Medallion */}
+          <path d="M 103 142 Q 120 166 137 142" stroke="#eab308" strokeWidth="2.4" fill="none" />
+          <circle cx="120" cy="166" r="6.5" fill="url(#mGold)" stroke="#78350f" strokeWidth="1.6" />
+
+          {/* Open Burnt-Orange Zip Hoodie */}
+          <path d="M 79 140 L 106 142 L 104 222 L 75 222 Z" fill="url(#mHoodie)" stroke="#3b1a06" strokeWidth="2.2" />
+          <path d="M 134 142 L 161 140 L 165 222 L 136 222 Z" fill="url(#mHoodie)" stroke="#3b1a06" strokeWidth="2.2" />
+          {/* Hoodie Collar Lapels */}
+          <path d="M 95 136 L 107 154 L 97 160 Z" fill="#b45309" stroke="#3b1a06" strokeWidth="1.8" />
+          <path d="M 145 136 L 133 154 L 143 160 Z" fill="#b45309" stroke="#3b1a06" strokeWidth="1.8" />
+
+          {/* Left Arm (Right side in view) with Hand in Cargo Pocket */}
+          <path d="M 155 144 C 172 154, 174 186, 156 216 L 143 212 C 154 190, 152 168, 146 156 Z" fill="url(#mHoodie)" stroke="#3b1a06" strokeWidth="2.2" />
+          <ellipse cx="149" cy="215" rx="7" ry="5.5" fill="url(#mSkin)" stroke="#431407" strokeWidth="1.6" />
+
+          {/* Golden Gada + Right Arm Resting on Shoulder (Left side in view) */}
+          <g style={{ transformOrigin: "86px 150px", animation: armRightAnim }}>
+            {/* Gada Shaft */}
+            <line x1="64" y1="138" x2="115" y2="180" stroke="url(#mGold)" strokeWidth="7.5" strokeLinecap="round" />
+            <line x1="64" y1="138" x2="115" y2="180" stroke="#713f12" strokeWidth="1.6" strokeLinecap="round" />
+            <circle cx="116" cy="181" r="4.5" fill="url(#mGold)" stroke="#713f12" strokeWidth="1.5" />
+
+            {/* Gada Ornate Dome Head */}
+            <g transform="rotate(-38 56 131)">
+              <ellipse cx="56" cy="131" rx="25" ry="22" fill="url(#mGold)" stroke="#713f12" strokeWidth="2.4" />
+              <ellipse cx="56" cy="131" rx="14" ry="21" fill="none" stroke="#a16207" strokeWidth="1.8" />
+              <line x1="31" y1="131" x2="81" y2="131" stroke="#713f12" strokeWidth="2.2" />
+              <path d="M 56 105 L 52 110 L 60 110 Z" fill="#fef08a" stroke="#713f12" strokeWidth="1.4" />
+            </g>
+
+            {/* Hoodie Sleeve Holding Gada */}
+            <path d="M 82 144 C 62 156, 62 184, 88 182 L 95 168 C 80 168, 80 158, 90 152 Z" fill="url(#mHoodie)" stroke="#3b1a06" strokeWidth="2.2" />
+            {/* Gripping Hand */}
+            <circle cx="93" cy="164" r="9" fill="url(#mSkin)" stroke="#431407" strokeWidth="1.8" />
+            <path d="M 88 161 L 97 161 M 88 165 L 97 165" stroke="#7c2d12" strokeWidth="1.6" strokeLinecap="round" />
           </g>
 
-          {/* Head & Details */}
-          <rect x="91" y="104" width="18" height="16" rx="7" fill={skinShade} />
-          <circle cx="62" cy="84" r="8.5" fill={`url(#avSkin-${avatarId})`} />
-          <circle cx="138" cy="84" r="8.5" fill={`url(#avSkin-${avatarId})`} />
-          <circle cx="62" cy="92.5" r="3" stroke="#fbbf24" strokeWidth="2" fill="none" />
-          <circle cx="138" cy="92.5" r="3" stroke="#fbbf24" strokeWidth="2" fill="none" />
-          <rect x="64" y="42" width="72" height="67" rx="32" fill={`url(#avSkin-${avatarId})`} />
+          {/* Neck */}
+          <rect x="110" y="126" width="20" height="18" rx="7" fill="#d48c5e" />
 
-          {avatarId === "cuba" && (
-            <g>
-              <circle cx="100" cy="27" r="16" fill="#171d29" />
-              <path d="M 64 64 C 64 38, 136 38, 136 64 C 122 51, 78 51, 64 64 Z" fill="#171d29" />
-              <path d="M 74 32 A 10.5 10.5 0 1 0 87 44 A 8.5 8.5 0 1 1 74 32 Z" fill="#f8fafc" />
-              <line x1="90" y1="55" x2="110" y2="55" stroke="#f8fafc" strokeWidth="2.1" strokeLinecap="round" />
-              <line x1="90" y1="59.5" x2="110" y2="59.5" stroke="#f8fafc" strokeWidth="2.1" strokeLinecap="round" />
-              <circle cx="100" cy="64" r="2.3" fill="#ef4444" />
-            </g>
+          {/* Back Hair Volume */}
+          <path d="M 74 86 C 64 106, 68 126, 82 132 L 158 132 C 172 126, 176 106, 166 86 Z" fill="#171b24" />
+
+          {/* Ears & Gold Hoop Earrings */}
+          <ellipse cx="77" cy="100" rx="9" ry="11" fill="url(#mSkin)" stroke="#431407" strokeWidth="1.8" />
+          <ellipse cx="163" cy="100" rx="9" ry="11" fill="url(#mSkin)" stroke="#431407" strokeWidth="1.8" />
+          <circle cx="77" cy="111" r="4" stroke="#eab308" strokeWidth="2.4" fill="none" />
+          <circle cx="163" cy="111" r="4" stroke="#eab308" strokeWidth="2.4" fill="none" />
+
+          {/* Cute Rounded Chibi Face */}
+          <rect x="79" y="54" width="82" height="76" rx="36" fill="url(#mSkin)" stroke="#431407" strokeWidth="2" />
+
+          {/* Top Hair Bun & Front Hair Locks */}
+          <circle cx="120" cy="34" r="17" fill="#171b24" stroke="#090d16" strokeWidth="2" />
+          <path d="M 105 43 Q 120 47 135 43" stroke="#eab308" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+          <path d="M 78 84 C 76 52, 164 52, 162 84 C 148 68, 92 68, 78 84 Z" fill="#171b24" />
+          <path d="M 82 72 Q 74 82 79 92" stroke="#171b24" strokeWidth="5" strokeLinecap="round" fill="none" />
+          <path d="M 158 72 Q 166 82 161 92" stroke="#171b24" strokeWidth="5" strokeLinecap="round" fill="none" />
+
+          {/* Ornate Golden Mukut Crown with Red Jewel */}
+          <path
+            d="M 81 66 Q 100 56 120 42 Q 140 56 159 66 L 154 73 Q 120 62 86 73 Z"
+            fill="url(#mGold)"
+            stroke="#713f12"
+            strokeWidth="2"
+          />
+          <circle cx="120" cy="56" r="5.5" fill="#dc2626" stroke="#fef08a" strokeWidth="1.8" />
+          <circle cx="102" cy="63" r="2.6" fill="#fef08a" />
+          <circle cx="138" cy="63" r="2.6" fill="#fef08a" />
+
+          {/* Sacred Tilak on Forehead */}
+          <path d="M 116 68 L 116 82 Q 120 85 124 82 L 124 68" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+          <line x1="120" y1="70" x2="120" y2="82" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" />
+
+          {/* Confident Cute Eyebrows */}
+          <path
+            d={mood === "focused" ? "M 91 88 L 109 92" : "M 91 89 Q 100 84 109 90"}
+            stroke="#171b24"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d={mood === "focused" ? "M 131 92 L 149 88" : "M 131 90 Q 140 84 149 89"}
+            stroke="#171b24"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+
+          {/* Large Expressive Eyes with Warm Amber Iris & Highlights */}
+          <ellipse cx="100" cy="99" rx="7.5" ry="8.5" fill="#1c1917" />
+          <circle cx="100" cy="100" r="5" fill="#5c2d16" />
+          <circle cx="100" cy="99" r="3.4" fill="#090d16" />
+          <circle cx="97.5" cy="96" r="2.8" fill="#ffffff" />
+          <circle cx="102.5" cy="102.5" r="1.3" fill="#fde68a" />
+
+          <ellipse cx="140" cy="99" rx="7.5" ry="8.5" fill="#1c1917" />
+          <circle cx="140" cy="100" r="5" fill="#5c2d16" />
+          <circle cx="140" cy="99" r="3.4" fill="#090d16" />
+          <circle cx="137.5" cy="96" r="2.8" fill="#ffffff" />
+          <circle cx="142.5" cy="102.5" r="1.3" fill="#fde68a" />
+
+          {/* Cute Nose & Soft Blush */}
+          <path d="M 118 105 Q 120 107 122 105" stroke="#8c4a27" strokeWidth="2" strokeLinecap="round" fill="none" />
+          <ellipse cx="89" cy="108" rx="5.5" ry="3" fill="rgba(244,63,94,0.34)" />
+          <ellipse cx="151" cy="108" rx="5.5" ry="3" fill="rgba(244,63,94,0.34)" />
+
+          {/* Cute Confident Smile / Speaking Mouth */}
+          {speaking || action === "talk" ? (
+            <path d="M 110 114 Q 120 126 130 114 Q 120 118 110 114 Z" fill="#e11d48" stroke="#3b1a06" strokeWidth="2" />
+          ) : (
+            <path d="M 109 114 Q 120 122 131 113" stroke="#3b1a06" strokeWidth="2.6" strokeLinecap="round" fill="none" />
           )}
-
-          {avatarId === "maruti" && (
-            <g>
-              <path d="M 64 64 C 64 38, 136 38, 136 64 C 120 52, 80 52, 64 64 Z" fill="#1b202b" />
-              <path d="M 72 45 L 100 21 L 128 45 Z" fill="url(#avGold)" stroke="#fef08a" strokeWidth="1.8" />
-              <circle cx="100" cy="36" r="4.2" fill="#dc2626" />
-              <path d="M 97 53 L 97 65 M 103 53 L 103 65 M 100 55 L 100 65" stroke="#f8fafc" strokeWidth="2.1" strokeLinecap="round" />
-            </g>
-          )}
-
-          {avatarId === "chiku" && (
-            <g>
-              <path d="M 62 66 C 58 36, 142 36, 138 66 C 122 51, 78 51, 62 66 Z" fill="#171d29" />
-              <circle cx="70" cy="54" r="8.5" fill="#171d29" />
-              <circle cx="130" cy="54" r="8.5" fill="#171d29" />
-              <ellipse cx="128" cy="32" rx="10.5" ry="14.5" transform="rotate(24 128 32)" fill="#10b981" />
-              <ellipse cx="128" cy="32" rx="5.2" ry="8.5" transform="rotate(24 128 32)" fill="#1d4ed8" />
-              <circle cx="128" cy="32" r="2.6" fill="#fbbf24" />
-              <path d="M 98 54 L 100 65 L 102 54" stroke="#f8fafc" strokeWidth="2.1" fill="none" />
-            </g>
-          )}
-
-          <path d="M 77 73 Q 85 69 92 73" stroke="#1e293b" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M 108 73 Q 115 69 123 73" stroke="#1e293b" strokeWidth="2.5" strokeLinecap="round" />
-
-          <ellipse cx="85" cy="82" rx="6.2" ry="7" fill="#0f172a" />
-          <circle cx="82.8" cy="79.5" r="2.4" fill="#ffffff" />
-          <circle cx="87.2" cy="84.5" r="1.2" fill="#bae6fd" />
-
-          <ellipse cx="115" cy="82" rx="6.2" ry="7" fill="#0f172a" />
-          <circle cx="112.8" cy="79.5" r="2.4" fill="#ffffff" />
-          <circle cx="117.2" cy="84.5" r="1.2" fill="#bae6fd" />
-
-          <ellipse cx="75" cy="90" rx="5" ry="2.8" fill="rgba(251,113,133,0.42)" />
-          <ellipse cx="125" cy="90" rx="5" ry="2.8" fill="rgba(251,113,133,0.42)" />
-
-          {mouthEl}
         </svg>
       </div>
 
       <div
         style={{
-          marginTop: -4,
-          padding: "4px 12px",
+          marginTop: -6,
+          padding: "5px 15px",
           borderRadius: 999,
-          background: selected ? profile.accentColor : "rgba(15, 23, 42, 0.9)",
-          color: selected ? "#06101d" : "#f8fafc",
+          background: "rgba(234, 88, 12, 0.22)",
+          color: "#ffedd5",
           border: `1px solid ${profile.accentColor}`,
-          fontSize: 11.5,
+          fontSize: 12,
           fontWeight: 800,
+          letterSpacing: "0.04em",
         }}
       >
-        {profile.name}
+        Maruti
       </div>
     </div>
   );
