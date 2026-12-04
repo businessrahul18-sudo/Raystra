@@ -48,7 +48,6 @@ export default function RaystraCommandPalette() {
     return q ? ROUTES.filter((r) => r.label.toLowerCase().includes(q) || r.tag.toLowerCase().includes(q)) : ROUTES;
   }, [query]);
 
-  const providers = status?.divisions?.aiCore?.configuredProviders ?? [];
 
   return (
     <>

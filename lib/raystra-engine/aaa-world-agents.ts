@@ -254,24 +254,30 @@ export async function runUnifiedRaystraGameAgents(
 
   const assetResult = await enrichProjectWithCC0Assets(physicsReady);
   const heroEntity = assetResult.project.entities.find((e) => e.kind === "player") ?? assetResult.project.entities[0];
-  const [charMedia, storyMedia] = await Promise.all([
-    runWanGpMediaTask({
-      mode: "game_character",
-      preset: "character_turnaround",
-      prompt: `${assetResult.project.title} lead character ${heroEntity?.name || "Protagonist"} in ${assetResult.project.genre} ${assetResult.project.dimension} world: ${prompt}`,
-      gameTitle: assetResult.project.title,
-      characterName: heroEntity?.name || "Protagonist",
-      aspectRatio: "1:1",
-    }),
-    runWanGpMediaTask({
-      mode: "game_story_video",
-      preset: "story_cutscene",
-      prompt: `Opening story cutscene for ${assetResult.project.title} (${assetResult.project.genre}): ${prompt}`,
-      gameTitle: assetResult.project.title,
-      aspectRatio: "16:9",
-      durationSec: 8,
-    }),
+  const racedMedia = await Promise.race([
+    Promise.all([
+      runWanGpMediaTask({
+        mode: "game_character",
+        preset: "character_turnaround",
+        prompt: `${assetResult.project.title} lead character ${heroEntity?.name || "Protagonist"} in ${assetResult.project.genre} ${assetResult.project.dimension} world: ${prompt}`,
+        gameTitle: assetResult.project.title,
+        characterName: heroEntity?.name || "Protagonist",
+        aspectRatio: "1:1",
+      }),
+      runWanGpMediaTask({
+        mode: "game_story_video",
+        preset: "story_cutscene",
+        prompt: `Opening story cutscene for ${assetResult.project.title} (${assetResult.project.genre}): ${prompt}`,
+        gameTitle: assetResult.project.title,
+        aspectRatio: "16:9",
+        durationSec: 8,
+      }),
+    ]),
+    new Promise<[null, null]>((resolve) => setTimeout(() => resolve([null, null]), 4500)),
   ]);
+  const [charMedia, storyMedia] = racedMedia;
+  const charMediaUrl = (charMedia as { mediaUrl?: string | null } | null)?.mediaUrl;
+  const storyMediaUrl = (storyMedia as { mediaUrl?: string | null } | null)?.mediaUrl;
   const compiledAssets = [...assetResult.project.assets];
   const existingAssetIds = new Set(compiledAssets.map((a) => a.id));
   if (!existingAssetIds.has("wangp_char_concept")) {
@@ -280,7 +286,7 @@ export async function runUnifiedRaystraGameAgents(
       name: `RAYSTRA AI Character: ${heroEntity?.name || "Protagonist"}`,
       mimeType: "image/png",
       size: 1024 * 512,
-      dataUrl: charMedia.mediaUrl || undefined,
+      dataUrl: charMediaUrl || undefined,
       category: "image",
     });
   }
@@ -290,7 +296,7 @@ export async function runUnifiedRaystraGameAgents(
       name: `RAYSTRA AI Story Cutscene: ${assetResult.project.title}`,
       mimeType: "video/mp4",
       size: 1024 * 2048,
-      dataUrl: storyMedia.mediaUrl || undefined,
+      dataUrl: storyMediaUrl || undefined,
       category: "video",
     });
   }

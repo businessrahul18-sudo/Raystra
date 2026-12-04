@@ -37,7 +37,8 @@ const listingTypes: { value: ListingType; title: string; description: string; ic
 
 export default function SellPage() {
   const [listingType, setListingType] = useState<ListingType>("sale");
-  const [stepMode, setStepMode] = useState<"choose" | "details">("choose");
+  const [stepMode] = useState<"choose" | "details">("choose");
+  void stepMode;
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

@@ -61,7 +61,6 @@ type FeeAgreement = {
 
 const gold = "#d4b56b";
 const muted = "#a9a293";
-const background = "#090909";
 const panelBackground = "#11110f";
 const borderColor = "#302d25";
 

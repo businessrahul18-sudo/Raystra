@@ -95,7 +95,7 @@ function normalizeCasualEdit(raw: string): string {
   return raw;
 }
 
-function buildOpenWorldCityProject(rawPrompt: string, selectedId?: string): EngineProject | null {
+export function buildOpenWorldCityProject(rawPrompt: string, selectedId?: string): EngineProject | null {
   const seed = migrateProject(generateFromPrompt("Create a 3D open world city action game"));
   if (!seed) return null;
 

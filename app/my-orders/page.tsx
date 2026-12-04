@@ -39,7 +39,6 @@ type Order = {
   } | null;
 };
 
-const GOLD = "#d5b574";
 
 function money(value: number | string, currency: string) {
   try {
